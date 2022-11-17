@@ -1,0 +1,33 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Municipality;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Address>
+ */
+class AddressFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition()
+    {
+        return [
+            'person_name' => fake()->name,
+            'postal_code' => fake()->postcode,
+            'municipality_id' => Municipality::all()->random()->id,
+            'user_id' => User::all()->random()->id,
+            'colony' => fake()->streetName,
+            'street_name' => fake()->streetAddress,
+            'number_street' => fake()->streetName,
+            'number_building' => fake()->buildingNumber,
+            'references' => fake()->text,
+            ];
+    }
+}

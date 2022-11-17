@@ -15,12 +15,13 @@ return new class extends Migration
     {
         Schema::create('property_details', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('property_id')->constrained('properties');
             $table->string('latitude',200);
             $table->string('longitude',200);
             $table->integer('age');
             $table->integer('rooms');
             $table->integer('parking');
-            $table->integer('remodel');
+            $table->boolean('remodel');
             $table->integer('bathroom');
             $table->double('size',9,2);
             $table->timestamps();
