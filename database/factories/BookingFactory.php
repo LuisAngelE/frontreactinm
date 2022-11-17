@@ -17,7 +17,7 @@ class BookingFactory extends Factory
      */
     public function definition()
     {
-        return ['name' => fake()->text, 'date' => fake()->date, 'phone' => fake()->phoneNumber, 'email' => fake()->companyEmail, 'property_id' => Property::all()->random()->id
+        return ['name' => fake()->text(50), 'date' => fake()->date, 'phone' => fake()->phoneNumber, 'email' => fake()->companyEmail, 'property_id' => Property::all()->random()->id
             ,];
     }
 }

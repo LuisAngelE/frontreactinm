@@ -24,7 +24,7 @@ class PropertyFactory extends Factory
             'description' => fake()->sentence,
             'user_id' => User::all()->random()->id,
             'category_id' => Category::all()->random()->id,
-            'status' => fake()->shuffleArray(array(1,2,3))
+            'status' => fake()->numberBetween(array(1,2,3))
         ];
     }
 }

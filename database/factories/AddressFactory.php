@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Municipality;
+use App\Models\Property;
+use App\Models\State;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,7 +24,8 @@ class AddressFactory extends Factory
             'person_name' => fake()->name,
             'postal_code' => fake()->postcode,
             'municipality_id' => Municipality::all()->random()->id,
-            'user_id' => User::all()->random()->id,
+            'property_id' => Property::all()->random()->id,
+            'state_id' => State::all()->random()->id,
             'colony' => fake()->streetName,
             'street_name' => fake()->streetAddress,
             'number_street' => fake()->streetName,

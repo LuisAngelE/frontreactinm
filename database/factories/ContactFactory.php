@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,12 +17,6 @@ class ContactFactory extends Factory
      */
     public function definition()
     {
-        return [
-            'fb'=>fake()->url,
-'linkedin'=>fake()->url,
-'instagram'=>fake()->url,
-'whatsapp'=>fake()->url,
-'phone'=>fake()->phoneNumber
-        ];
+        return ['fb' => fake()->url, 'linkedin' => fake()->url, 'instagram' => fake()->url, 'whatsapp' => fake()->url, 'phone' => fake()->phoneNumber, 'user_id' => User::all()->random()->id];
     }
 }

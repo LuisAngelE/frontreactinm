@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('postal_code');
             $table->foreignId('state_id')->constrained('states');
             $table->foreignId('municipality_id')->constrained('municipalities');
-            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('property_id')->constrained('properties');
             $table->string('colony'); //ciudad
             $table->string('street_name');
             $table->string('number_street'); //numero exterior

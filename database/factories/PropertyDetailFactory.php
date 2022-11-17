@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Property;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,9 +23,10 @@ class PropertyDetailFactory extends Factory
             'age'=>fake()->randomDigit(),
             'rooms'=>fake()->randomDigit(),
             'parking'=>fake()->randomDigit(),
-            'remodel'=>fake()->shuffle(array(0, 1)),
+            'remodel'=>1,
             'bathroom'=>fake()->randomDigit(),
-            'size'=>fake()->randomFloat(),
+            'size'=>fake()->randomFloat(2,100,1000),
+            'property_id'=>Property::all()->random()->id,
         ];
     }
 }
