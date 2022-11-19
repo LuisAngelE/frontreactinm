@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\BaseController;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+
+class AuthController extends BaseController
+{
+
+    public array $registerRules;
+    public array $loginRules;
+    public array $ruleMessages;
+
+    public function __construct()
+    {
+        $this->middleware('auth:sanctum')->except(['login', 'register']);
+
+        $this->registerRules = ['name' => 'required|string|max:24', 'email' => 'required|unique:users|string|email|max:255', 'password' => 'required|string|min:8'];
+        $this->ruleMessages = ['required' => 'El campo :attribute es requerido.', 'unique' => 'El campo :attribute ya está en uso.',
+
+        ];
+    }
+
+    public function register(Request $request)
+    {
+
+        $request->validate($this->registerRules, $this->ruleMessages);
+        $user = User::create(['name' => $request->input('name'), 'email' => $request->input('email'), 'password' => Hash::make($request->input('password'))]);
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
+    }
+
+    public function login(Request $request)
+    {
+        if (!Auth::attempt($request->only('email', 'password')))
+            return $this->errorResponse('Credenciales incorrectas. Intenta de nuevo', 401);
+
+        $user = User::where('email', $request->input('email'))->firstOrFail();
+        $token = $user->createToken('auth_token')->plainTextToken;
+        return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'user' => $user,]);
+    }
+
+    public function logout()
+    {
+        auth()->user()->tokens()->delete();
+        return $this->successResponse(['message' => 'Su sesión ha sido cerrada']);
+    }
+
+
+//    public function verifyPassword(Request $request)
+//    {
+//        $user = Auth::user();
+//
+//
+//        $validator = Validator::make($request->all(), ['old_password' => 'required|min:8', 'password_confirmation' => 'required|min:8|same:password', 'password' => 'required|string|min:8']);
+//        if ($validator->fails()) return $this->errorResponse($validator->errors()->all(), 400); else if (!Hash::check($request->old_password, $user->password)) return $this->errorResponse('Contraseña incorrecta', 401); else if ($request->password != $request->password_confirmation) return $this->errorResponse('Contraseña no igual', 401); else if ($request->password == $request->old_password) return $this->errorResponse('Contraseña no puede ser igual a la anterior', 401); else {
+//
+//            $user->password = Hash::make($request['password']);
+//            $user->save();
+//            return $this->successResponse(['message' => 'Se ha asignado la contraseña correctamente']);
+//        }
+//
+//
+//    }
+
+
+}
