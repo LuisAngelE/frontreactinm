@@ -12,9 +12,9 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('property_types', function (Blueprint $table) {
+        Schema::create('property_rules', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('type_id')->constrained('types');
+            $table->foreignId('rule_id')->constrained('rules');
             $table->foreignId('property_id')->constrained('properties');
             $table->double('final_price', 9,2);
             $table->double('old_price', 9,2);

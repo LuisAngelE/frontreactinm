@@ -2,11 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\Type;
+use App\Models\Rule;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-class TypeSeeder extends Seeder
+
+class RuleSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -15,13 +16,13 @@ class TypeSeeder extends Seeder
      */
     public function run()
     {
-      Type::create([
+      Rule::create([
           'name' => 'Renta'
       ]);
-      Type::create([
+      Rule::create([
           'name' => 'Venta'
       ]);
-      Type::create([
+      Rule::create([
           'name' => 'Ambos'
       ]);
     }

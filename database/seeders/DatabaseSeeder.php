@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             CategorySeeder::class,
-            TypeSeeder::class,
+            RuleSeeder::class,
             StateSeeder::class,
             MunicipalitySeeder::class
 
@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
         \App\Models\PropertyDetail::factory(10)->create();
         \App\Models\Booking::factory(10)->create();
         \App\Models\Address::factory(10)->create();
-        \App\Models\PropertyType::factory(10)->create();
+        \App\Models\PropertyRule::factory(10)->create();
 
         // \App\Models\User::factory()->create([
         //     'name' => 'Test User',
