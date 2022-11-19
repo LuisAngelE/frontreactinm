@@ -7,5 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Property extends Model
 {
+
+    const DRAFT = 1;
+    const PENDING = 2;
+    const PUBLISHED  = 3;
     use HasFactory;
+    protected $fillable = [
+        'name',
+        'address',
+        'description',
+        'user_id',
+        'category_id',
+        'status',
+    ];
 }

@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Property;
+use Illuminate\Http\Request;
+
+class PropertyController extends BaseController
+{
+
+    public function save(Request $request)
+    {
+
+        $request->validate([
+            'name' => 'required',
+            'address' => 'required',
+            'description' => 'required',
+            'category_id' => 'required',
+        ]);
+
+        $property = Property::create([
+            'name' => $request->input('name'),
+            'address' => $request->input('address'),
+            'description' => $request->input('description'),
+            'category_id' => $request->input('category_id'),
+            'user_id' => auth()->user()->id,
+            'status' => Property::PENDING,
+        ]);
+
+        return $this->successResponse(['data' => $property], 201);
+    }
+}
