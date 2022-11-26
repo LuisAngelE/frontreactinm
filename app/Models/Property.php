@@ -20,4 +20,9 @@ class Property extends Model
         'category_id',
         'status',
     ];
+
+    public function address()
+    {
+        return $this->morphOne(Address::class, 'addressable');
+    }
 }
