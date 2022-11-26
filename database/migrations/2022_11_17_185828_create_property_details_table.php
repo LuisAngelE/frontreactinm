@@ -15,7 +15,8 @@ return new class extends Migration
     {
         Schema::create('property_details', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('property_id')->constrained('properties');
+//            $table->foreignId('property_id')->constrained('properties');
+            $table->morphs('detailable');
             $table->string('latitude',200);
             $table->string('longitude',200);
             $table->integer('age');
