@@ -30,7 +30,7 @@ class CategoryController extends BaseController
 
     public function update(Request $request, $id){
         $request->validate([
-            'name' => 'required',
+            'name' => 'required|unique:categories',
         ]);
         $category = Category::findOrFail($id);
         $category->name = $request->input('name');

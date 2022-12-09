@@ -21,15 +21,18 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/logout', [AuthController::class, 'logout']);
 Route::get('/me', [AuthController::class, 'me']);
 
-Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class,'getMunicipalitiesByState' ]);
+    Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class,'getMunicipalitiesByState' ]);
 Route::get('states', [\App\Http\Controllers\StateController::class, 'index']);
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::group(['middleware' => 'auth:sanctum'], function () {
-    Route::apiResource('categories', CategoryController::class);
-    Route::apiResource('properties', PropertyController::class);
-    Route::apiResource('contacts', PropertyController::class);
-});
+//Route::group(['middleware' => 'auth:sanctum'], function () {
+
+    Route::apiResources([
+        'categories' => CategoryController::class,
+        'properties' => PropertyController::class,
+    ]);
+
+//});
