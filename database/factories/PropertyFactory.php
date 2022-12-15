@@ -19,12 +19,12 @@ class PropertyFactory extends Factory
     public function definition()
     {
         return [
-            'name' => fake()->name,
+            'name' => fake()->cityPrefix,
             'address' => fake()->streetAddress,
             'description' => fake()->sentence,
             'user_id' => User::all()->random()->id,
             'category_id' => Category::all()->random()->id,
-            'status' => fake()->numberBetween(array(1,2,3))
+            'status' => fake()->randomElement(array(0,1))
         ];
     }
 }

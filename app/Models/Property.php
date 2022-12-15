@@ -25,6 +25,10 @@ class Property extends Model
     {
         return $this->morphOne(Address::class, 'addressable');
     }
+    public function details()
+    {
+        return $this->morphOne(PropertyDetail::class, 'detailable');
+    }
 
     public function bookings()
     {

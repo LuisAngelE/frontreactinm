@@ -21,10 +21,12 @@ class AddressFactory extends Factory
     public function definition()
     {
         return [
+            'addressable_type'=>Property::class,
+            'addressable_id'=>Property::all()->random()->id,
             'person_name' => fake()->name,
             'postal_code' => fake()->postcode,
             'municipality_id' => Municipality::all()->random()->id,
-            'property_id' => Property::all()->random()->id,
+//            'property_id' => Property::all()->random()->id,
             'state_id' => State::all()->random()->id,
             'colony' => fake()->streetName,
             'street_name' => fake()->streetAddress,

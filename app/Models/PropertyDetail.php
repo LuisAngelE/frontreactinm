@@ -8,4 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class PropertyDetail extends Model
 {
     use HasFactory;
+
+    public function detailable()
+    {
+        return $this->morphTo();
+    }
 }

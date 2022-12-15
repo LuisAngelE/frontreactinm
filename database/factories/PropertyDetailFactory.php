@@ -18,15 +18,17 @@ class PropertyDetailFactory extends Factory
     public function definition()
     {
         return [
+            'detailable_type'=>Property::class,
+            'detailable_id'=>Property::all()->random()->id,
             'latitude'=>fake()->latitude,
             'longitude'=>fake()->longitude,
             'age'=>fake()->randomDigit(),
             'rooms'=>fake()->randomDigit(),
             'parking'=>fake()->randomDigit(),
-            'remodel'=>1,
+            'remodel'=> fake()->randomElement(array(0,1)),
             'bathroom'=>fake()->randomDigit(),
             'size'=>fake()->randomFloat(2,100,1000),
-            'property_id'=>Property::all()->random()->id,
+//            'property_id'=>Property::all()->random()->id,
         ];
     }
 }
