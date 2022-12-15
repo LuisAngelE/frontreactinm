@@ -29,4 +29,23 @@ class PropertyController extends BaseController
 
         return $this->successResponse(['data' => $property], 201);
     }
+
+    public function book(Request $request){
+        $request->validate([
+            'name' => 'required|string',
+            'message' => 'required',
+            'phone' => 'required|string',
+            'email' => 'required|email',
+            'property_id' => 'required',
+        ]);
+
+        $property = Property::findOrFail($request->input('property_id'));
+
+        $property->bookings()->create([
+            'name' => $request->input('name'),
+            'message' => $request->input('message'),
+            'phone' => $request->input('phone'),
+            'email' => $request->input('email'),
+        ]);
+    }
 }

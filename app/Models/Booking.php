@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Booking extends Model
 {
     use HasFactory;
+    protected $fillable = [
+        'name',
+        'message',
+        'phone',
+        'email',
+        'property_id',
+    ];
 }

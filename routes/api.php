@@ -24,6 +24,7 @@ Route::get('/me', [AuthController::class, 'me']);
 Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class,'getMunicipalitiesByState' ]);
 Route::get('states', [\App\Http\Controllers\StateController::class, 'index']);
 Route::get('sale/rules', \App\Http\Controllers\RuleController::class);
+Route::post('property/book', [\App\Http\Controllers\PropertyController::class , 'book']);
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();

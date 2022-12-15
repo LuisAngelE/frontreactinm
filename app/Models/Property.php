@@ -25,4 +25,9 @@ class Property extends Model
     {
         return $this->morphOne(Address::class, 'addressable');
     }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
 }
