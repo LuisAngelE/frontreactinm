@@ -20,7 +20,7 @@ class CategoryController extends BaseController
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => 'required|unique:categories',
         ]);
         $category = Category::create([
             'name' => $request->input('name'),
@@ -35,6 +35,22 @@ class CategoryController extends BaseController
         $category = Category::findOrFail($id);
         $category->name = $request->input('name');
         $category->save();
-        return $this->successResponse(['data' => $category], 201);
+        return $this->successResponse(['data' => $category], 200);
+    }
+    public function destroy($id){
+
+        $category = Category::findOrFail($id);
+
+        if($category->properties()->count() > 0){
+            return $this->errorResponse('No se puede eliminar esta categoria', 409);
+        }
+        $category->delete();
+        return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente' ], 200);
+//        try {
+//
+//        }catch (e){
+//            return $this->successResponse(['message' => 'No se pudo eliminar la categoria' ], 500);
+//
+//        }
     }
 }
