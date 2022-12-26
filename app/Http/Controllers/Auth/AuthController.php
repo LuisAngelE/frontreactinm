@@ -19,7 +19,6 @@ class AuthController extends BaseController
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['login', 'register']);
-
         $this->registerRules = ['name' => 'required|string|max:24', 'email' => 'required|unique:users|string|email|max:255', 'password' => 'required|string|min:8'];
         $this->ruleMessages = ['required' => 'El campo :attribute es requerido.', 'unique' => 'El campo :attribute ya está en uso.',
 
