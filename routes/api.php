@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Route;
         return $request->user();
     });
 
-Route::group(['middleware' => 'auth:sanctum','cors'], function () {
+Route::group(['middleware' => 'auth:sanctum',], function () {
 
     Route::apiResources([
         'categories' => CategoryController::class,
