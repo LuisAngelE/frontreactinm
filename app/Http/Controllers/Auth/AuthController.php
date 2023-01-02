@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,20 +16,17 @@ class AuthController extends BaseController
     public array $registerRules;
     public array $loginRules;
     public array $ruleMessages;
-
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['login', 'register']);
-        $this->registerRules = ['name' => 'required|string|max:24', 'email' => 'required|unique:users|string|email|max:255', 'password' => 'required|string|min:8'];
-        $this->ruleMessages = ['required' => 'El campo :attribute es requerido.', 'unique' => 'El campo :attribute ya está en uso.',
 
-        ];
+
     }
 
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
 
-        $request->validate($this->registerRules, $this->ruleMessages);
+
         $user = User::create(['name' => $request->input('name'), 'email' => $request->input('email'), 'password' => Hash::make($request->input('password'))]);
         $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -45,7 +43,7 @@ class AuthController extends BaseController
 
         $user = User::where('email', $request->input('email'))->firstOrFail();
         $token = $user->createToken('auth_token')->plainTextToken;
-        return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'user' => $user,]);
+        return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
     }
 
     public function logout()
@@ -54,6 +52,10 @@ class AuthController extends BaseController
         return $this->successResponse(['message' => 'Su sesión ha sido cerrada']);
     }
 
+    public function userInfo()
+    {
+        return $this->successResponse(['user' => auth()->user()]);
+    }
 
 //    public function verifyPassword(Request $request)
 //    {

@@ -16,21 +16,21 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login'])->name('login');
-    Route::get('/me', [AuthController::class, 'me']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::get('/me', [AuthController::class, 'me']);
 
-    Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class,'getMunicipalitiesByState' ]);
-    Route::get('states', [\App\Http\Controllers\StateController::class, 'index']);
-    Route::get('sale/rules', \App\Http\Controllers\RuleController::class);
-    Route::post('property/book', [\App\Http\Controllers\PropertyController::class , 'book']);
+Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class, 'getMunicipalitiesByState']);
+Route::get('states', [\App\Http\Controllers\StateController::class, 'index']);
+Route::get('sale/rules', \App\Http\Controllers\RuleController::class);
+Route::post('property/book', [\App\Http\Controllers\PropertyController::class, 'book']);
 
-    Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-        return $request->user();
-    });
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
 
-Route::group(['middleware' => 'auth:sanctum','cors'], function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
+
+Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::apiResources([
         'categories' => CategoryController::class,
