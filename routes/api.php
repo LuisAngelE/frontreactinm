@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Route;
 */
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login'])->name('login');
-    Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
     Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class,'getMunicipalitiesByState' ]);
@@ -31,6 +30,7 @@ use Illuminate\Support\Facades\Route;
     });
 
 Route::group(['middleware' => 'auth:sanctum','cors'], function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::apiResources([
         'categories' => CategoryController::class,
