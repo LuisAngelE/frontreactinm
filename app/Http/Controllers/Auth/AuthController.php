@@ -4,23 +4,25 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Controllers\Auth\VerifyAccount;    ;
+use App\Models\Codes;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 
-class AuthController extends BaseController
+class AuthController extends VerifyAccount
 {
 
     public array $registerRules;
     public array $loginRules;
     public array $ruleMessages;
+
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['login', 'register']);
-
-
     }
 
     public function register(RegisterRequest $request)
@@ -29,8 +31,9 @@ class AuthController extends BaseController
 
         $user = User::create(['name' => $request->input('name'), 'email' => $request->input('email'), 'password' => Hash::make($request->input('password'))]);
         $token = $user->createToken('auth_token')->plainTextToken;
-
+        $this->sendCodeByEmail();
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
+
     }
 
     public function login(Request $request)
@@ -43,7 +46,13 @@ class AuthController extends BaseController
 
         $user = User::where('email', $request->input('email'))->firstOrFail();
         $token = $user->createToken('auth_token')->plainTextToken;
+
+
+        if (!$user->email_verified_at)
+            $this->sendCodeByEmail();
+
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
+
     }
 
     public function logout()
@@ -52,10 +61,13 @@ class AuthController extends BaseController
         return $this->successResponse(['message' => 'Su sesión ha sido cerrada']);
     }
 
-    public function userInfo()
+    public function me()
     {
         return $this->successResponse(['user' => auth()->user()]);
     }
+
+
+
 
 //    public function verifyPassword(Request $request)
 //    {

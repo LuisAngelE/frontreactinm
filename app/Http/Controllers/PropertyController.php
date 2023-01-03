@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 
 class PropertyController extends BaseController
 {
+
+
     public function index(){
         $properties = Property::all();
         return $this->successResponse(['data' => $properties], 201);

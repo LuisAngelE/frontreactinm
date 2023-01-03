@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 
 class CategoryController extends BaseController
 {
+    public function __construct()
+    {
+    $this->middleware('auth:sanctum')->except(['index']);
+    }
+
+
     public function index()
     {
         $categories = Category::select(['id', 'name'])->get();
