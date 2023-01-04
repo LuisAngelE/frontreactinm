@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
 
-class AuthController extends VerifyAccount
+class AuthController extends BaseController
 {
 
     public array $registerRules;
@@ -31,7 +31,9 @@ class AuthController extends VerifyAccount
 
         $user = User::create(['name' => $request->input('name'), 'email' => $request->input('email'), 'password' => Hash::make($request->input('password'))]);
         $token = $user->createToken('auth_token')->plainTextToken;
-        $this->sendCodeByEmail();
+//        $this->sendCodeByEmail();
+        $user->hasVerifiedEmail = false;
+
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
 
     }
@@ -44,14 +46,16 @@ class AuthController extends VerifyAccount
         if (!Auth::attempt($request->only('email', 'password')))
             return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
 
+
         $user = User::where('email', $request->input('email'))->firstOrFail();
         $token = $user->createToken('auth_token')->plainTextToken;
 
+        if ($user->email_verified_at === NULL) 
+            $user->hasVerifiedEmail = false;
+        else
+            $user->hasVerifiedEmail = true;
 
-        if (!$user->email_verified_at)
-            $this->sendCodeByEmail();
-
-        return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
+            return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
 
     }
 
@@ -63,7 +67,9 @@ class AuthController extends VerifyAccount
 
     public function me()
     {
-        return $this->successResponse(['user' => auth()->user()]);
+        $user = auth()->user();
+        $user->hasVerifiedEmail = !$user->email_verified_at;
+        return $this->successResponse(['data' => $user]);
     }
 
 
