@@ -50,7 +50,7 @@ class AuthController extends BaseController
         $user = User::where('email', $request->input('email'))->firstOrFail();
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        if ($user->email_verified_at === NULL) 
+        if ($user->email_verified_at === NULL)
             $user->hasVerifiedEmail = false;
         else
             $user->hasVerifiedEmail = true;
@@ -68,7 +68,11 @@ class AuthController extends BaseController
     public function me()
     {
         $user = auth()->user();
-        $user->hasVerifiedEmail = !$user->email_verified_at;
+
+        if ($user->email_verified_at === NULL)
+            $user->hasVerifiedEmail = false;
+        else
+            $user->hasVerifiedEmail = true;
         return $this->successResponse(['data' => $user]);
     }
 
