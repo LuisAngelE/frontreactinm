@@ -66,6 +66,7 @@ class AuthController extends BaseController
     }
 
     public function me()
+
     {
         $user = auth()->user();
 
