@@ -9,6 +9,16 @@ class PropertyDetail extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'latitude',
+        'longitude',
+        'age',
+        'rooms',
+        'parking',
+        'remodel',
+        'bathroom',
+        'size',
+    ];
     public function detailable()
     {
         return $this->morphTo();

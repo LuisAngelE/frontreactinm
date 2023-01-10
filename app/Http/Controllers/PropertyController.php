@@ -9,34 +9,60 @@ class PropertyController extends BaseController
 {
 
 
-    public function index(){
+    public function index()
+    {
         $properties = Property::all();
         return $this->successResponse(['data' => $properties], 201);
 
     }
+
     public function save(Request $request)
     {
 
-        $request->validate([
-            'name' => 'required',
-            'address' => 'required',
-            'description' => 'required',
-            'category_id' => 'required',
-        ]);
+//        $request->validate([
+//            'name' => 'required',
+////            'address' => 'required',
+//            'description' => 'required',
+//            'category_id' => 'required',
+//        ]);
 
         $property = Property::create([
             'name' => $request->input('name'),
-            'address' => $request->input('address'),
+//            'address' => $request->input('address'),
             'description' => $request->input('description'),
             'category_id' => $request->input('category_id'),
             'user_id' => auth()->user()->id,
             'status' => Property::PENDING,
         ]);
+        $property->rules()->attach(
+            $request->input('rule_id'),
+            ['final_price' => $request->input('final_price'),]);
 
+        $property->details()->create([
+//            'latitude'=> $request->input('latitude',),
+//            'longitude'=> $request->input('longitude',),
+            'age'=> $request->input('age',),
+            'rooms'=> $request->input('rooms',),
+            'parking'=> $request->input('parking',),
+            'remodel'=> $request->input('remodel',),
+            'bathroom'=> $request->input('bathroom',),
+            'size'=> $request->input('size',),
+        ]);
+        $property->address()->create([
+//        'person_name'=> $request->input('person_name'),
+        'postal_code'=> $request->input('postal_code'),
+        'state_id'=> $request->input('state_id'),
+        'municipality_id'=> $request->input('municipality_id'),
+        'colony'=> $request->input('colony'),
+        'street_name'=> $request->input('street_name'),
+        'number_building'=> $request->input('number_building'),
+//        'references'=> $request->input('references'),
+        ]);
         return $this->successResponse(['data' => $property], 201);
     }
 
-    public function book(Request $request){
+    public function book(Request $request)
+    {
         $request->validate([
             'name' => 'required|string',
             'message' => 'required',

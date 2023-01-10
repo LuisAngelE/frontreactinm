@@ -14,7 +14,7 @@ class Property extends Model
     use HasFactory;
     protected $fillable = [
         'name',
-        'address',
+//        'address',
         'description',
         'user_id',
         'category_id',
@@ -33,5 +33,9 @@ class Property extends Model
     public function bookings()
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function rules(){
+        return $this->hasMany(PropertyRule::class);
     }
 }

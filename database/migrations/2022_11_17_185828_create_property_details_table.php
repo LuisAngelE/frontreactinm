@@ -17,8 +17,8 @@ return new class extends Migration
             $table->id();
 //            $table->foreignId('property_id')->constrained('properties');
             $table->morphs('detailable');
-            $table->string('latitude',200);
-            $table->string('longitude',200);
+//            $table->string('latitude',200);
+//            $table->string('longitude',200);
             $table->integer('age');
             $table->integer('rooms');
             $table->integer('parking');

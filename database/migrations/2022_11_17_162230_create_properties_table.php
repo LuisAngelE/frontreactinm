@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('properties', function (Blueprint $table) {
             $table->id();
             $table->string('name',100);
-            $table->string('address',100);
+//            $table->string('address',100);
             $table->string('description',300);
             $table->foreignId('user_id')->constrained('users');
             $table->foreignId('category_id')->constrained('categories');
