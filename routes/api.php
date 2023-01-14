@@ -4,6 +4,9 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\VerifyAccount;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\RuleController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\StateController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -23,9 +26,12 @@ Route::get('/me', [AuthController::class, 'me']);
 Route::post('/logout', [AuthController::class, 'logout']);
 
 Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class, 'getMunicipalitiesByState']);
-Route::get('states', [\App\Http\Controllers\StateController::class, 'index']);
-Route::get('sale/rules', \App\Http\Controllers\RuleController::class);
-Route::post('property/book', [\App\Http\Controllers\PropertyController::class, 'book']);
+Route::get('states', [StateController::class, 'index']);
+Route::get('sale/rules', RuleController::class);
+Route::post('property/book', [PropertyController::class, 'book']);
+Route::get('pending/properties', [PropertyController::class, 'getPendingProperties']);
+Route::post('properties/upload/image', [PropertyController::class, 'saveImageProperty']);
+
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
@@ -33,6 +39,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::resource('properties', PropertyController::class,);
 Route::apiResources([
     'categories' => CategoryController::class,
+    'services' => ServiceController::class,
 ]);
 
 Route::group(['middleware' => 'auth:sanctum'], function () {

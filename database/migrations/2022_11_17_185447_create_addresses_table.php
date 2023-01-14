@@ -23,7 +23,7 @@ return new class extends Migration
             $table->morphs('addressable');
             $table->string('colony'); //ciudad
             $table->string('street_name');
-            $table->string('number_street'); //numero exterior
+//            $table->string('number_street'); //numero exterior
             $table->string('number_building')->nullable(); //numero interior
 //            $table->longText('references');
 //            $table->string('phone'); //numero interior

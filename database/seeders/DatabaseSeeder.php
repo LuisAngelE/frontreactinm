@@ -19,9 +19,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             CategorySeeder::class,
-            RuleSeeder::class,
+            ServiceSeeder::class,
             StateSeeder::class,
-            MunicipalitySeeder::class
+            MunicipalitySeeder::class,
+            ServiceSeeder::class,
 
         ]);
         \App\Models\User::factory(10)->create();

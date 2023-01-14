@@ -20,7 +20,7 @@ class PropertyFactory extends Factory
     {
         return [
             'name' => fake()->cityPrefix,
-            'address' => fake()->streetAddress,
+//            'address' => fake()->streetAddress,
             'description' => fake()->sentence,
             'user_id' => User::all()->random()->id,
             'category_id' => Category::all()->random()->id,

@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Permission;
-use App\Models\Role;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Role;
 
 class RoleSeeder extends Seeder
 {
@@ -17,9 +17,10 @@ class RoleSeeder extends Seeder
     public function run()
     {
         $admin = Role::create(['name' => 'admin']);
-        $advier = Role::create(['name' => 'adviser']);
-        $owner = Role::create(['name' => 'owner']);
+//        $advier = Role::create(['name' => 'adviser']);
+        $owner = Role::create(['name' => 'client']);
 
-
+//        Permission::create(['name' => 'approve properties ']);
+//        Permission::create(['name' => '']);
     }
 }

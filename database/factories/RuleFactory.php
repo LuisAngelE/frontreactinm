@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Models\Rule;
+use App\Models\Service;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Rule>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Service>
  */
 class RuleFactory extends Factory
 {

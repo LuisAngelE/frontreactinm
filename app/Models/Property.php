@@ -21,6 +21,11 @@ class Property extends Model
         'status',
     ];
 
+    protected $hidden = [
+        'created_at',
+        'updated_at',
+    ];
+
     public function address()
     {
         return $this->morphOne(Address::class, 'addressable');
@@ -36,6 +41,10 @@ class Property extends Model
     }
 
     public function rules(){
-        return $this->hasMany(PropertyRule::class);
+        return $this->belongsToMany(Service::class, 'property_services');
+    }
+
+    public function owner(){
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

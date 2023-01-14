@@ -20,8 +20,8 @@ class PropertyDetailFactory extends Factory
         return [
             'detailable_type'=>Property::class,
             'detailable_id'=>Property::all()->random()->id,
-            'latitude'=>fake()->latitude,
-            'longitude'=>fake()->longitude,
+//            'latitude'=>fake()->latitude,
+//            'longitude'=>fake()->longitude,
             'age'=>fake()->randomDigit(),
             'rooms'=>fake()->randomDigit(),
             'parking'=>fake()->randomDigit(),

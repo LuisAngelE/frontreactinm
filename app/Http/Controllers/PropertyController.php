@@ -7,16 +7,20 @@ use Illuminate\Http\Request;
 
 class PropertyController extends BaseController
 {
+    public function __construct()
+    {
+        $this->middleware('auth:sanctum')->except(['index', 'show']);
 
+    }
 
     public function index()
     {
-        $properties = Property::all();
+        $properties = Property::with('address', 'details', 'rules', 'owner')->take(5)->get();
         return $this->successResponse(['data' => $properties], 201);
 
     }
 
-    public function save(Request $request)
+    public function store(Request $request)
     {
 
 //        $request->validate([
@@ -35,27 +39,28 @@ class PropertyController extends BaseController
             'status' => Property::PENDING,
         ]);
         $property->rules()->attach(
-            $request->input('rule_id'),
-            ['final_price' => $request->input('final_price'),]);
+            $request->input('rule_id'), [
+            'final_price' => $request->input('final_price'),
+        ]);
 
         $property->details()->create([
 //            'latitude'=> $request->input('latitude',),
 //            'longitude'=> $request->input('longitude',),
-            'age'=> $request->input('age',),
-            'rooms'=> $request->input('rooms',),
-            'parking'=> $request->input('parking',),
-            'remodel'=> $request->input('remodel',),
-            'bathroom'=> $request->input('bathroom',),
-            'size'=> $request->input('size',),
+            'age' => $request->input('age',),
+            'rooms' => $request->input('rooms',),
+            'parking' => $request->input('parking',),
+            'remodel' => $request->input('remodel',),
+            'bathroom' => $request->input('bathroom',),
+            'size' => $request->input('size',),
         ]);
         $property->address()->create([
 //        'person_name'=> $request->input('person_name'),
-        'postal_code'=> $request->input('postal_code'),
-        'state_id'=> $request->input('state_id'),
-        'municipality_id'=> $request->input('municipality_id'),
-        'colony'=> $request->input('colony'),
-        'street_name'=> $request->input('street_name'),
-        'number_building'=> $request->input('number_building'),
+            'postal_code' => $request->input('postal_code'),
+            'state_id' => $request->input('state_id'),
+            'municipality_id' => $request->input('municipality_id'),
+            'colony' => $request->input('colony'),
+            'street_name' => $request->input('street_name'),
+            'number_building' => $request->input('number_building'),
 //        'references'=> $request->input('references'),
         ]);
         return $this->successResponse(['data' => $property], 201);
@@ -79,5 +84,26 @@ class PropertyController extends BaseController
             'phone' => $request->input('phone'),
             'email' => $request->input('email'),
         ]);
+    }
+
+    public function getPendingProperties()
+    {
+
+        $properties = Property::with('owner')->where('status', Property::PENDING)->latest()->get();
+        return $this->successResponse(['data' => $properties], 201);
+
+    }
+   public function saveImageProperty(Request $request) {
+        dd($request->all());
+
+
+
+   }
+    public function show($id)
+    {
+        $property = Property::with('address', 'details', 'rules', 'owner')->find($id);
+        return $this->successResponse(['data' => $property], 201);
+
+
     }
 }

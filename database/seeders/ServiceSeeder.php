@@ -2,12 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\Rule;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Service;
 use Illuminate\Database\Seeder;
 
 
-class RuleSeeder extends Seeder
+class ServiceSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -16,13 +15,13 @@ class RuleSeeder extends Seeder
      */
     public function run()
     {
-      Rule::create([
+      Service::create([
           'name' => 'Renta'
       ]);
-      Rule::create([
+      Service::create([
           'name' => 'Venta'
       ]);
-      Rule::create([
+      Service::create([
           'name' => 'Ambos'
       ]);
     }

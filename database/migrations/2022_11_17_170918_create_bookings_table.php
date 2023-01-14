@@ -16,7 +16,8 @@ return new class extends Migration
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
             $table->string('name',100);
-            $table->dateTime('date');
+            $table->string('message',400);
+//            $table->dateTime('date');
             $table->string('phone',50);
             $table->string('email',50);
             $table->foreignId('property_id')->constrained('properties');

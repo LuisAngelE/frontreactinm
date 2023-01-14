@@ -19,6 +19,12 @@ class PropertyDetail extends Model
         'bathroom',
         'size',
     ];
+    protected $hidden =[
+      'detailable_type',
+        'detailable_id',
+        'created_at',
+        'updated_at',
+    ];
     public function detailable()
     {
         return $this->morphTo();

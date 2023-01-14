@@ -23,16 +23,16 @@ class AddressFactory extends Factory
         return [
             'addressable_type'=>Property::class,
             'addressable_id'=>Property::all()->random()->id,
-            'person_name' => fake()->name,
+//            'person_name' => fake()->name,
             'postal_code' => fake()->postcode,
             'municipality_id' => Municipality::all()->random()->id,
 //            'property_id' => Property::all()->random()->id,
             'state_id' => State::all()->random()->id,
             'colony' => fake()->streetName,
             'street_name' => fake()->streetAddress,
-            'number_street' => fake()->streetName,
+//            'number_street' => fake()->streetName,
             'number_building' => fake()->buildingNumber,
-            'references' => fake()->text,
+//            'references' => fake()->text,
             ];
     }
 }
