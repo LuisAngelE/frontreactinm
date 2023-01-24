@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\RegisterRequest;
-use App\Http\Controllers\Auth\VerifyAccount;    ;
+use App\Http\Controllers\Auth\VerifyAccount;
+
+;
+
 use App\Models\Codes;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -13,7 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
 
-class AuthController extends BaseController
+class   AuthController extends BaseController
 {
 
     public array $registerRules;
@@ -47,7 +50,7 @@ class AuthController extends BaseController
             return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
 
 
-        $user = User::where('email', $request->input('email'))->firstOrFail();
+        $user = User::with('imageProfile')->where('email', $request->input('email'))->firstOrFail();
         $token = $user->createToken('auth_token')->plainTextToken;
 
         if ($user->email_verified_at === NULL)
@@ -55,7 +58,13 @@ class AuthController extends BaseController
         else
             $user->hasVerifiedEmail = true;
 
-            return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
+
+        if ($user->imageProfile)
+           $user->image  = $this->getS3URL($user->imageProfile->url, 'images');
+        else
+            $user->image  = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Default_pfp.svg/1200px-Default_pfp.svg.png';
+
+        return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
 
     }
 
@@ -74,10 +83,41 @@ class AuthController extends BaseController
             $user->hasVerifiedEmail = false;
         else
             $user->hasVerifiedEmail = true;
+
+        if ($user->imageProfile)
+            $user->image = $this->getS3URL($user->imageProfile->url, 'images');
+        else
+            $user->image = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Default_pfp.svg/1200px-Default_pfp.svg.png';
+
+
         return $this->successResponse(['data' => $user]);
     }
 
+    public function updateProfileImage(Request $request)
+    {
 
+        $this->validate($request, [
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ]);
+
+
+        $user = \auth()->user();
+        if ($request->hasFile('image')) {
+            $image = file_get_contents($request->file('image')->path());
+            $base64Image = base64_encode($image);
+            $url = $this->saveImages($base64Image, "profile", $user->id);
+            $user->imageProfile()->updateOrCreate([
+                "url" => $url,
+            ]);
+//            $this->inValidateCloudFront($url);
+            $user->save();
+//            $user->image->url = $this->getS3URL('profiles', $user->id);
+            return $this->successResponse(['data' => $user]);
+        }
+
+
+        return $this->successResponse(['message' => 'Su Perfil se ha actualizado Correctamente',  200]);
+    }
 
 
 //    public function verifyPassword(Request $request)

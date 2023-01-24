@@ -23,9 +23,6 @@ trait S3ImageManager
     }
     protected function getS3URL($path, $id)
     {
-        $adapter = Storage::disk('s3')->getDriver()->getAdapter();
-        $path = env('AWS_URL') .'/'. env('S3_ENVIRONMENT_CDN'). '/' . $path . '/' . $id;
-
-        return (string)$path;
+        return env('AWS_URL') .'/'. env('S3_ENVIRONMENT_CDN'). '/' . $path . '/' . $id;
     }
 }
