@@ -17,19 +17,22 @@ class CategorySeeder extends Seeder
     {
 
         Category::create([
-            'name' => 'Residencial'
-        ]);
-        Category::create([
-            'name' => 'Comercial'
-        ]);
-        Category::create([
-            'name' => 'Terreno'
-        ]);
-        Category::create([
-            'name' => 'Rancho o finca'
+            'name' => 'Casa'
         ]);
         Category::create([
             'name' => 'Departamento'
+        ]);
+        Category::create([
+            'name' => 'Bodega'
+        ]);
+        Category::create([
+            'name' => 'Local Comercial'
+        ]);
+        Category::create([
+            'name' => 'Terreno/Lote'
+        ]);
+        Category::create([
+            'name' => 'Nave'
         ]);
 
     }

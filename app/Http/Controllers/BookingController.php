@@ -5,25 +5,29 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Property;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\booksend;
 
 class BookingController extends BaseController
 {
 
     public function save(Request $request)
     {
-        $this->validate($request, ['name' => 'required', 'date' => 'required', 'phone' => 'required', 'email' => 'required', 'property_id' => 'required',]);
+        $this->validate($request, ['name' => 'required', 'message' => 'required', 'phone' => 'required', 'email' => 'required', 'property_id' => 'required',]);
 
         $property = Property::findOrFail($request->input('property_id'));
 
-        Booking::create([
+    $booking = Booking::create([
             'name' => $request->input('name'),
-            'date' => $request->input('date'),
+            'message' => $request->input('message'),
             'phone' => $request->input('phone'),
             'email' => $request->input('email'),
             'property_id' => $property->id,
         ]);
 
+        //!Envio de emails a usuarios
+        Mail::to( $request->email)->send(new booksend($booking->email));
 
-        return redirect()->back()->with('success', 'Booking has been sent successfully!');
+        return $this->successResponse(['data' => $contact], 201);
     }
 }
