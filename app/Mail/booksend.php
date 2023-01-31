@@ -18,29 +18,10 @@ class booksend extends Mailable
     {
         $this->booking = $booking;
     }
-    public function envelope()
+
+    public function build()
     {
-        return new Envelope(
-            from: new Address('soporte@wapizima.com.mx', 'Equipo de soporte'),
-//            replyTo: [
-//                new Address('taylor@example.com', 'Taylor Otwell'),
-//            ],
-            subject: 'Verificación de cuenta',
-        );
-    }
-
-    // public function build()
-    // {
-    //     return $this->view('mail.book');
-    // }
-
-    public function content()
-    {
-        return new Content(
-            view: 'mail.book',
-        );
-
-//        return $this->view('mail.forgot-password-code');
+        return $this->view('mail.book');
     }
 
 }

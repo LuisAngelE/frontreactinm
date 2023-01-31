@@ -25,8 +25,7 @@ class BookingController extends BaseController
             'property_id' => $property->id,
         ]);
 
-        //!Envio de emails a usuarios
-        Mail::to( $request->email)->send(new booksend($booking->email));
+        
 
         return $this->successResponse(['data' => $contact], 201);
     }

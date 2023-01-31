@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Property;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\booksend;
 
 class PropertyController extends BaseController
 {
@@ -78,12 +80,15 @@ class PropertyController extends BaseController
 
         $property = Property::findOrFail($request->input('property_id'));
 
-        $property->bookings()->create([
+       $book = $property->bookings()->create([
             'name' => $request->input('name'),
             'message' => $request->input('message'),
             'phone' => $request->input('phone'),
             'email' => $request->input('email'),
         ]);
+
+        //!Envio de emails a usuarios
+        Mail::to( $request->email)->send(new booksend($book));
     }
 
     public function uploadImage(Request $request)
