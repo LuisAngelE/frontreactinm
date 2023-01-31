@@ -86,6 +86,30 @@ class PropertyController extends BaseController
         ]);
     }
 
+    public function uploadImage(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image',
+            'property_id' => 'required',
+        ]);
+
+        $property = Property::findOrFail($request->input('property_id'));
+        if (!$request->hasFile('image'))
+            return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
+        $counter = 0;
+        foreach ($request->file('image') as $imagefile) {
+            $image = file_get_contents($imagefile->path());
+            $base64Image = base64_encode($image);
+            $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $counter);
+            $property->images()->create([
+                "url" => $url,
+            ]);
+            $counter++;
+        }
+
+        return $this->successResponse(['data' => $property], 201);
+    }
+
     public function getPendingProperties()
     {
 
@@ -93,12 +117,14 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 201);
 
     }
-   public function saveImageProperty(Request $request) {
+
+    public function saveImageProperty(Request $request)
+    {
         dd($request->all());
 
 
+    }
 
-   }
     public function show($id)
     {
         $property = Property::with('address', 'details', 'rules', 'owner')->find($id);

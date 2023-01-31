@@ -30,6 +30,7 @@ Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateCont
 Route::get('states', [StateController::class, 'index']);
 Route::get('sale/rules', RuleController::class);
 Route::post('property/book', [PropertyController::class, 'book']);
+Route::post('property/images', [PropertyController::class, 'uploadImage']);
 Route::get('pending/properties', [PropertyController::class, 'getPendingProperties']);
 Route::post('properties/upload/image', [PropertyController::class, 'saveImageProperty']);
 
