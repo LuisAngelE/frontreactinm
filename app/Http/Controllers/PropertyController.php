@@ -11,7 +11,7 @@ class PropertyController extends BaseController
 {
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['index', 'show', 'book']);
+        $this->middleware('auth:sanctum')->except(['index', 'show', 'book','uploadImage']);
 
     }
 
@@ -95,10 +95,11 @@ class PropertyController extends BaseController
     {
         $request->validate([
             'image' => 'required|image',
-            'property_id' => 'required',
+            //'property_id' => 'required',
         ]);
 
-        $property = Property::findOrFail($request->input('property_id'));
+        $id=1;
+        $property = Property::findOrFail($id);
         if (!$request->hasFile('image'))
             return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
         $counter = 0;
