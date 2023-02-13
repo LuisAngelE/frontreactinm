@@ -17,7 +17,7 @@ class PropertyController extends BaseController
 
     public function index()
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner')->take(5)->get();
+        $properties = Property::with('address', 'details', 'rules', 'owner')->latest()->take(5)->get();
         return $this->successResponse(['data' => $properties], 201);
 
     }
