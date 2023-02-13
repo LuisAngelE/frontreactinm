@@ -119,7 +119,7 @@ class PropertyController extends BaseController
     public function getPendingProperties()
     {
 
-        $properties = Property::with('owner')->where('status', Property::PENDING)->latest()->get();
+        $properties = Property::with('owner')->with('address')->where('status', Property::PENDING)->latest()->get();
         return $this->successResponse(['data' => $properties], 201);
 
     }
