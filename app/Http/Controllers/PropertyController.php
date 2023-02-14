@@ -93,6 +93,8 @@ class PropertyController extends BaseController
 
     public function uploadImage(Request $request)
     {
+        return $request->all();
+        
         $request->validate([
             'image' => 'required|image',
             //'property_id' => 'required',

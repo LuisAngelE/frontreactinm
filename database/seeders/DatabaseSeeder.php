@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
         ]);
         \App\Models\User::factory(10)->create();
 //        \App\Models\Contact::factory(10)->create();
-       $properties = \App\Models\Property::factory(40)->create();
+       $properties = \App\Models\Property::factory(1)->create();
 
        foreach ($properties as $property){
            $propertyDetail = PropertyDetail::factory()->create();
