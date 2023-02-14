@@ -91,16 +91,15 @@ class PropertyController extends BaseController
         Mail::to($request->email)->send(new booksend($book));
     }
 
-    public function uploadImage(Request $request)
+    public function uploadImage(Request $request,$property_id)
     {
 
         $request->validate([
             'file' => 'required|image',
-            'property_id' => 'required',
         ]);
 
 //        $id=1;
-        $property = Property::findOrFail($request->input('property_id'));
+        $property = Property::findOrFail($property_id);
 //        if (!$request->hasFile('image'))
 //            return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
         if ($request->hasFile('file')) {
