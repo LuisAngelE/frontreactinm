@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Property;
+use App\Traits\S3ImageManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
 
 class PropertyController extends BaseController
 {
+    use S3ImageManager;
+
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['index', 'show', 'book', 'uploadImage']);
@@ -17,12 +20,23 @@ class PropertyController extends BaseController
 
     public function index()
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner')->latest()->take(5)->get();
-        return $this->successResponse(['data' => $properties], 201);
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->take(5)->get();
+        foreach ($properties as $property) {
+            $count = 1;
+            if($property->images){
+                foreach ($property->images as $image) {
+                    $image->url = $this->getS3URL('properties', $property->name . '_' . $property->id . '_' . $count);
+                    $count++;
+                }
+            }
 
+            return $this->successResponse(['data' => $properties], 201);
+
+        }
     }
 
-    public function store(Request $request)
+    public
+    function store(Request $request)
     {
 
 //        $request->validate([
@@ -68,7 +82,8 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $property], 201);
     }
 
-    public function book(Request $request)
+    public
+    function book(Request $request)
     {
         $request->validate([
             'name' => 'required|string',
@@ -91,7 +106,8 @@ class PropertyController extends BaseController
         Mail::to($request->email)->send(new booksend($book));
     }
 
-    public function uploadImage(Request $request,$property_id)
+    public
+    function uploadImage(Request $request, $property_id)
     {
 
         $request->validate([
@@ -108,8 +124,8 @@ class PropertyController extends BaseController
 
             $image = file_get_contents($request->file('file')->path());
             $base64Image = base64_encode($image);
-            $url = $this->saveImages($base64Image, "properties", $property->name . '_' . $property->id.'_'.$count);
-                        $property->images()->create([
+            $url = $this->saveImages($base64Image, "properties", $property->name . '_' . $property->id . '_' . $count);
+            $property->images()->create([
                 "url" => $url,
             ]);
             return $this->successResponse(['data' => $property], 201);
@@ -132,7 +148,8 @@ class PropertyController extends BaseController
 
     }
 
-    public function getPendingProperties()
+    public
+    function getPendingProperties()
     {
 
         $properties = Property::with('owner')->with('address')->where('status', Property::PENDING)->latest()->get();
@@ -140,14 +157,16 @@ class PropertyController extends BaseController
 
     }
 
-    public function saveImageProperty(Request $request)
+    public
+    function saveImageProperty(Request $request)
     {
         dd($request->all());
 
 
     }
 
-    public function show($id)
+    public
+    function show($id)
     {
         $property = Property::with('address', 'details', 'rules', 'owner')->find($id);
         return $this->successResponse(['data' => $property], 201);
