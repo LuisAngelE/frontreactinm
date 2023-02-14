@@ -11,7 +11,7 @@ class PropertyController extends BaseController
 {
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['index', 'show', 'book','uploadImage']);
+        $this->middleware('auth:sanctum')->except(['index', 'show', 'book', 'uploadImage']);
 
     }
 
@@ -80,7 +80,7 @@ class PropertyController extends BaseController
 
         $property = Property::findOrFail($request->input('property_id'));
 
-       $book = $property->bookings()->create([
+        $book = $property->bookings()->create([
             'name' => $request->input('name'),
             'message' => $request->input('message'),
             'phone' => $request->input('phone'),
@@ -88,34 +88,45 @@ class PropertyController extends BaseController
         ]);
 
         //!Envio de emails a usuarios
-        Mail::to( $request->email)->send(new booksend($book));
+        Mail::to($request->email)->send(new booksend($book));
     }
 
     public function uploadImage(Request $request)
     {
-        return $request->all();
-        
+
         $request->validate([
-            'image' => 'required|image',
-            //'property_id' => 'required',
+            'file' => 'required|image',
+            'property_id' => 'required',
         ]);
 
-        $id=1;
-        $property = Property::findOrFail($id);
-        if (!$request->hasFile('image'))
-            return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
-        $counter = 0;
-        foreach ($request->file('image') as $imagefile) {
-            $image = file_get_contents($imagefile->path());
+//        $id=1;
+        $property = Property::findOrFail($request->input('property_id'));
+//        if (!$request->hasFile('image'))
+//            return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
+        if ($request->hasFile('file')) {
+            $image = file_get_contents($request->file('file')->path());
             $base64Image = base64_encode($image);
-            $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $counter);
-            $property->images()->create([
-                "url" => $url,
-            ]);
-            $counter++;
-        }
+            $url = $this->saveImages($base64Image, "properties", $property->name . '_' . $property->id);
+            return $this->successResponse(['data' => $property], 201);
 
-        return $this->successResponse(['data' => $property], 201);
+        } else
+            return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
+
+//            $property->images()->create([
+//                "url" => $url,
+//            ]);
+//            $counter++;
+
+//        foreach ($request->file('image') as $imagefile) {
+//            $image = file_get_contents($imagefile->path());
+//            $base64Image = base64_encode($image);
+//            $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $counter);
+//            $property->images()->create([
+//                "url" => $url,
+//            ]);
+//            $counter++;
+//        }
+
     }
 
     public function getPendingProperties()

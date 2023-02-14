@@ -38,7 +38,7 @@ Route::post('properties/upload/image', [PropertyController::class, 'saveImagePro
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
-Route::resource('properties', PropertyController::class,);
+Route::resource('properties ', PropertyController::class,);
 Route::apiResources([
     'categories' => CategoryController::class,
     'services' => ServiceController::class,
