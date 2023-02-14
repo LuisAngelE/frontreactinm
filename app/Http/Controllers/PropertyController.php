@@ -168,8 +168,17 @@ class PropertyController extends BaseController
     public
     function show($id)
     {
-        $property = Property::with('address', 'details', 'rules', 'owner')->find($id);
-        return $this->successResponse(['data' => $property], 201);
+        $property = Property::with('address', 'details', 'rules', 'owner', 'images')->find($id);
+
+            $count = 1;
+            if($property->images){
+                foreach ($property->images as $image) {
+                    $image->url = $this->getS3URL('properties', $property->name . '_' . $property->id . '_' . $count);
+                    $count++;
+                }
+            }
+
+            return $this->successResponse(['data' => $property], 201);
 
 
     }
