@@ -99,21 +99,25 @@ class PropertyController extends BaseController
         ]);
 
 //        $id=1;
-        $property = Property::findOrFail($property_id);
+        $property = Property::withCount('images')->findOrFail($property_id);
 //        if (!$request->hasFile('image'))
 //            return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
         if ($request->hasFile('file')) {
+
+            $count = $property->images_count != 0 ? $property->images_count + 1 : 1;
+
             $image = file_get_contents($request->file('file')->path());
             $base64Image = base64_encode($image);
-            $url = $this->saveImages($base64Image, "properties", $property->name . '_' . $property->id);
+            $url = $this->saveImages($base64Image, "properties", $property->name . '_' . $property->id.'_'.$count);
+                        $property->images()->create([
+                "url" => $url,
+            ]);
             return $this->successResponse(['data' => $property], 201);
 
         } else
             return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
 
-//            $property->images()->create([
-//                "url" => $url,
-//            ]);
+
 //            $counter++;
 
 //        foreach ($request->file('image') as $imagefile) {

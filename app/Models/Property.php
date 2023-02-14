@@ -47,4 +47,8 @@ class Property extends Model
     public function owner(){
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function image(){
+        return $this->morphMany(Image::class, 'imageable');
+    }
 }
