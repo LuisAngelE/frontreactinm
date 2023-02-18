@@ -187,9 +187,9 @@ class PropertyController extends BaseController
 
         $property = Property::findOrFail($id);
 
-        if($property->properties()->count() > 0){
-            return $this->errorResponse('No se puede eliminar esta categoria', 409);
-        }
+        // if($property->properties()->count() > 0){
+        //     return $this->errorResponse('No se puede eliminar esta categoria', 409);
+        // }
         $property->delete();
         return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente' ], 200);
 //        try {

@@ -14,8 +14,8 @@ return new class extends Migration {
     {
         Schema::create('property_services', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('service_id')->constrained('services');
-            $table->foreignId('property_id')->constrained('properties');
+            $table->foreignId('service_id')->constrained('services')->onDelete('cascade');
+            $table->foreignId('property_id')->constrained('properties')->onDelete('cascade');
             $table->double('final_price', 9,2);
 //            $table->double('old_price', 9,2);
             $table->timestamps();
