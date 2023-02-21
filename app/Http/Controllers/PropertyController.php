@@ -199,4 +199,17 @@ class PropertyController extends BaseController
 //
 //        }
     }
+
+    // public function update(Request $request, $id){
+    //     $request->validate([
+    //         'name' => 'required|unique:properties',
+    //     ]);
+    //     $property = Property::findOrFail($id);
+    //     $property->name = $request->input('name');
+    //     $property->description = $request->input('description');
+    //     $property->category_id = $request->input('category_id');
+    //     $property->user_id = $request->input('user_id');
+    //     $property->save();
+    //     return $this->successResponse(['data' => $property], 200);
+    // }
 }
