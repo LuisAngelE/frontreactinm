@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends BaseController
 {
@@ -24,7 +25,7 @@ class UserController extends BaseController
         $users = User::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
-            'password' => $request->input('password'),
+            'password' => Hash::make($request->input('password')),
         ]);
         return $this->successResponse(['data' => $users], 201);
     }
@@ -45,7 +46,7 @@ class UserController extends BaseController
         $users = User::findOrFail($id);
         $users->name = $request->input('name');
         $users->email = $request->input('email');
-        $users->password = $request->input('password');
+        $users->password = Hash::make($request->input('password'));
 
         $users->save();
         return $this->successResponse(['data' => $users], 200);
