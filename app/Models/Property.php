@@ -41,7 +41,7 @@ class Property extends Model
     }
 
     public function rules(){
-        return $this->belongsToMany(Service::class, 'property_services')->withPivot('price_final');;
+        return $this->belongsToMany(Service::class, 'property_services',)->as('detail')->withPivot('final_price');
     }
 
     public function owner(){
