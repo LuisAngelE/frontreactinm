@@ -23,7 +23,7 @@ class PropertyController extends BaseController
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->take(5)->get();
         foreach ($properties as $property) {
             $count = 1;
-            if($property->images){
+            if ($property->images) {
                 foreach ($property->images as $image) {
                     $image->url = $this->getS3URL('properties', $property->name . '_' . $property->id . '_' . $count);
                     $count++;
@@ -80,6 +80,40 @@ class PropertyController extends BaseController
 //        'references'=> $request->input('references'),
         ]);
         return $this->successResponse(['data' => $property], 201);
+    }
+
+    public function update(Request $request, $property_id)
+    {
+        $property = Property::findOrFail($property_id);
+
+        $property->update([
+            'name' => $request->input('name'),
+            'description' => $request->input('description'),
+            'category_id' => $request->input('category_id'),
+//            'user_id' => auth()->user()->id,
+            'status' => Property::PENDING
+        ]);
+        $property->rules()->sync([$request->input('rule_id') => ['final_price' => $request->input('final_price')]]);
+        $property->rules()->sync(
+            $request->input('rule_id'), [
+            'final_price' => $request->input('final_price'),
+        ]);
+        $property->details()->update([
+            'age' => $request->input('age',),
+            'rooms' => $request->input('rooms',),
+            'parking' => $request->input('parking',),
+            'remodel' => $request->input('remodel',),
+            'bathroom' => $request->input('bathroom',),
+            'size' => $request->input('size',),
+        ]);
+        $property->address()->update([
+            'postal_code' => $request->input('postal_code'),
+            'state_id' => $request->input('state_id'),
+            'municipality_id' => $request->input('municipality_id'),
+            'colony' => $request->input('colony'),
+            'street_name' => $request->input('street_name'),
+            'number_building' => $request->input('number_building'),
+        ]);
     }
 
     public
@@ -170,20 +204,21 @@ class PropertyController extends BaseController
     {
         $property = Property::with('address', 'details', 'rules', 'owner', 'images')->find($id);
 
-            $count = 1;
-            if($property->images){
-                foreach ($property->images as $image) {
-                    $image->url = $this->getS3URL('properties', $property->name . '_' . $property->id . '_' . $count);
-                    $count++;
-                }
+        $count = 1;
+        if ($property->images) {
+            foreach ($property->images as $image) {
+                $image->url = $this->getS3URL('properties', $property->name . '_' . $property->id . '_' . $count);
+                $count++;
             }
+        }
 
-            return $this->successResponse(['data' => $property], 201);
+        return $this->successResponse(['data' => $property], 201);
 
 
     }
 
-    public function destroy($id){
+    public function destroy($id)
+    {
 
         $property = Property::findOrFail($id);
 
@@ -191,7 +226,7 @@ class PropertyController extends BaseController
         //     return $this->errorResponse('No se puede eliminar esta categoria', 409);
         // }
         $property->delete();
-        return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente' ], 200);
+        return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente'], 200);
 //        try {
 //
 //        }catch (e){
