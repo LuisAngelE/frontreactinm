@@ -13,4 +13,46 @@ class UserController extends BaseController
         return $this->successResponse(['data' => $users],201);
 
     }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|unique:users',
+            'password' => 'required|unique:users'
+        ]);
+        $users = User::create([
+            'name' => $request->input('name'),
+            'email' => $request->input('email'),
+            'password' => $request->input('password'),
+        ]);
+        return $this->successResponse(['data' => $users], 201);
+    }
+
+    public function destroy($id){
+        $users = User::findOrFail($id);
+
+        $users->delete();
+        return $this->successResponse(['message' => 'El usuario se ha eliminado exitosamente' ], 200);
+    }
+
+    public function update(Request $request, $id){
+        // $users->validate([
+        //     'name' => 'required|unique:users',
+        //     'email' => 'required|unique:users',
+        //     'password' => 'required|unique:users',
+        // ]);
+        $users = User::findOrFail($id);
+        $users->name = $request->input('name');
+        $users->email = $request->input('email');
+        $users->password = $request->input('password');
+
+        $users->save();
+        return $this->successResponse(['data' => $users], 200);
+    }
+
+    public function show($id){
+        $users = User::select(['id', 'name', 'email'])->findOrFail($id);
+        return $this->successResponse(['data' => $users]);
+    }
 }
