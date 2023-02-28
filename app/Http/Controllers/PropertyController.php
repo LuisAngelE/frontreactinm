@@ -77,6 +77,7 @@ class PropertyController extends BaseController
             'colony' => $request->input('colony'),
             'street_name' => $request->input('street_name'),
             'number_building' => $request->input('number_building'),
+            'iframe' => $request ->input('iframe'),
 //        'references'=> $request->input('references'),
         ]);
         return $this->successResponse(['data' => $property], 201);

@@ -17,6 +17,7 @@ class Address extends Model
         'street_name',
         'number_building',
         'municipality_id',
+        'iframe'
     ];
     protected $hidden = [
         'addressable_id',

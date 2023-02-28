@@ -14,6 +14,10 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, Billable;
 
+    const admin = 0;
+    const asesor = 1;
+    const usuario =2;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -23,7 +27,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'type_user'
     ];
+
+
 
     /**
      * The attributes that should be hidden for serialization.

@@ -32,6 +32,7 @@ class AddressFactory extends Factory
             'street_name' => fake()->streetAddress,
 //            'number_street' => fake()->streetName,
             'number_building' => fake()->buildingNumber,
+            'iframe' => fake()->sentence,
 //            'references' => fake()->text,
             ];
     }
