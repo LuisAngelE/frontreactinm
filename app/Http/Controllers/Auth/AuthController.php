@@ -36,8 +36,9 @@ class   AuthController extends BaseController
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'password' => Hash::make($request->input('password')),
-            'type_user'=> 1,
+
         ]);
+        //$user 
         $token = $user->createToken('auth_token')->plainTextToken;
 //        $this->sendCodeByEmail();
         $user->hasVerifiedEmail = false;

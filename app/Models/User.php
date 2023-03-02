@@ -14,10 +14,6 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, Billable;
 
-    const admin = 0;
-    const asesor = 1;
-    const usuario =2;
-
     /**
      * The attributes that are mass assignable.
      *
