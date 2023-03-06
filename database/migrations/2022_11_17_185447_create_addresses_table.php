@@ -27,6 +27,7 @@ return new class extends Migration
             $table->string('number_building')->nullable(); //numero interior
 //            $table->longText('references');
 //            $table->string('phone'); //numero interior
+            $table->string('iframe', 300);
             $table->timestamps();
         });
     }

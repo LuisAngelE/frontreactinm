@@ -7,6 +7,7 @@ use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RuleController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StateController;
+use App\Http\Controllers\PermissionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -51,3 +52,5 @@ Route::post('verify-account-check', [VerifyAccount::class, 'verifyCode']);
 
 });
 
+Route::post('/roles', [PermissionController::class, 'roles']);
+Route::post('/asig_rol', [PermissionController::class, 'asig_rol']);
