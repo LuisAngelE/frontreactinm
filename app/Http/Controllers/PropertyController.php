@@ -26,7 +26,8 @@ class PropertyController extends BaseController
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    $image->url = $this->getS3URL('properties',$property->id . '_' . $count);
+//                    $image->url = $this->getS3URL('properties',$property->id . '_' . $count);
+                    $image->url = 'https://cdnc21.mibien.mx/production'.$property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
