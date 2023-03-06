@@ -210,7 +210,7 @@
                                                                          width="600" alt=""
                                                                          data-proportionally-constrained="true"
                                                                          data-responsive="true"
-                                                                         src="https://century21mexico.com/img/c21mx/c21MexWebRGold.svg">
+                                                                         src="https://mibien.mx/wp-content/uploads/2022/10/logo-dorado-mibien-1.png">
                                                                 </td>
                                                             </tr>
                                                             </tbody>
@@ -334,11 +334,11 @@
                                                                             <td style="padding: 0px 5px;"
                                                                                 class="social-icon-column">
                                                                                 <a role="social-icon-link"
-                                                                                   href="https://www.facebook.com/wapizimamexico"
+                                                                                   href="#"
                                                                                    target="_blank"
                                                                                    alt="Facebook"
                                                                                    title="Facebook"
-                                                                                   style="display:inline-block; background-color:#ff81d5; height:21px; width:21px; border-radius:100px; -webkit-border-radius:100px; -moz-border-radius:100px;">
+                                                                                   style="display:inline-block; background-color:#FFD700; height:21px; width:21px; border-radius:100px; -webkit-border-radius:100px; -moz-border-radius:100px;">
                                                                                     <img role="social-icon"
                                                                                          alt="Facebook"
                                                                                          title="Facebook"
@@ -350,11 +350,11 @@
                                                                             <td style="padding: 0px 5px;"
                                                                                 class="social-icon-column">
                                                                                 <a role="social-icon-link"
-                                                                                   href="https://instagram.com/wapizima_oficial?igshid=ymmymta2m2y="
+                                                                                   href="https://www.instagram.com/century21mibien/"
                                                                                    target="_blank"
                                                                                    alt="Instagram"
                                                                                    title="Instagram"
-                                                                                   style="display:inline-block; background-color:#ff81d5; height:21px; width:21px; border-radius:100px; -webkit-border-radius:100px; -moz-border-radius:100px;">
+                                                                                   style="display:inline-block; background-color:#FFD700; height:21px; width:21px; border-radius:100px; -webkit-border-radius:100px; -moz-border-radius:100px;">
                                                                                     <img role="social-icon"
                                                                                          alt="Instagram"
                                                                                          title="Instagram"
