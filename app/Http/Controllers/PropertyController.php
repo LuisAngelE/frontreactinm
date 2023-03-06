@@ -21,13 +21,15 @@ class PropertyController extends BaseController
     public function index()
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->take(5)->get();
+
+        $count = 1;
         foreach ($properties as $property) {
-            $count = 1;
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    $image->url = $this->getS3URL('properties', $property->name . '_' . $property->id . '_' . $count);
+                    $image->url = $this->getS3URL('properties',$property->id . '_' . $count);
                     $count++;
                 }
+                $count = 1;
             }
 
             return $this->successResponse(['data' => $properties], 201);
@@ -155,10 +157,9 @@ class PropertyController extends BaseController
         if ($request->hasFile('file')) {
 
             $count = $property->images_count != 0 ? $property->images_count + 1 : 1;
-
             $image = file_get_contents($request->file('file')->path());
             $base64Image = base64_encode($image);
-            $url = $this->saveImages($base64Image, "properties", $property->name . '_' . $property->id . '_' . $count);
+            $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $count);
             $property->images()->create([
                 "url" => $url,
             ]);
