@@ -7,6 +7,7 @@ use App\Traits\S3ImageManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
+use Illuminate\Support\Facades\Validator;
 
 class PropertyController extends BaseController
 {
@@ -36,52 +37,76 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 201);
     }
 
-    public
-    function store(Request $request)
-    {
+    public function store(Request $request){
 
-//        $request->validate([
-//            'name' => 'required',
-////            'address' => 'required',
-//            'description' => 'required',
-//            'category_id' => 'required',
-//        ]);
+        try{
+            $validator = Validator::make($request->all(),[
+                'name'  => 'required',           
+                'description'  => 'required',
+                'category_id'  => 'required',
+                // 'user_id'  => 'required',
+                // 'status'  => 'required',
+                'rule_id'  => 'required',
+                'final_price'  => 'required',
+                'age'  => 'required',
+                'rooms'  => 'required',
+                'parking'  => 'required',
+                'remodel'  => 'required',
+                'bathroom'  => 'required',
+                'size'  => 'required',
+                'postal_code'  => 'required',
+                'state_id'  => 'required',
+                'municipality_id'  => 'required',
+                'colony' => 'required',
+                'street_name' => 'required',
+                'number_building' => 'required',
+                'iframe' => 'required',
+            ]);
 
-        $property = Property::create([
-            'name' => $request->input('name'),
-//            'address' => $request->input('address'),
-            'description' => $request->input('description'),
-            'category_id' => $request->input('category_id'),
-            'user_id' => auth()->user()->id,
-            'status' => Property::PENDING,
-        ]);
-        $property->rules()->attach(
-            $request->input('rule_id'), [
-            'final_price' => $request->input('final_price'),
-        ]);
+            if($validator->fails()){
+                return response()->json($validator->errors()->all(), 400);
+            }
 
-        $property->details()->create([
-//            'latitude'=> $request->input('latitude',),
-//            'longitude'=> $request->input('longitude',),
-            'age' => $request->input('age',),
-            'rooms' => $request->input('rooms',),
-            'parking' => $request->input('parking',),
-            'remodel' => $request->input('remodel',),
-            'bathroom' => $request->input('bathroom',),
-            'size' => $request->input('size',),
-        ]);
-        $property->address()->create([
-//        'person_name'=> $request->input('person_name'),
-            'postal_code' => $request->input('postal_code'),
-            'state_id' => $request->input('state_id'),
-            'municipality_id' => $request->input('municipality_id'),
-            'colony' => $request->input('colony'),
-            'street_name' => $request->input('street_name'),
-            'number_building' => $request->input('number_building'),
-            'iframe' => $request ->input('iframe'),
-//        'references'=> $request->input('references'),
-        ]);
-        return $this->successResponse(['data' => $property], 201);
+            $property = Property::create([
+                'name' => $request->input('name'),
+    //            'address' => $request->input('address'),
+                'description' => $request->input('description'),
+                'category_id' => $request->input('category_id'),
+                'user_id' => auth()->user()->id,
+                'status' => Property::PENDING,
+            ]);
+            $property->rules()->attach(
+                $request->input('rule_id'), [
+                'final_price' => $request->input('final_price'),
+            ]);
+    
+            $property->details()->create([
+    //            'latitude'=> $request->input('latitude',),
+    //            'longitude'=> $request->input('longitude',),
+                'age' => $request->input('age',),
+                'rooms' => $request->input('rooms',),
+                'parking' => $request->input('parking',),
+                'remodel' => $request->input('remodel',),
+                'bathroom' => $request->input('bathroom',),
+                'size' => $request->input('size',),
+            ]);
+            $property->address()->create([
+    //        'person_name'=> $request->input('person_name'),
+                'postal_code' => $request->input('postal_code'),
+                'state_id' => $request->input('state_id'),
+                'municipality_id' => $request->input('municipality_id'),
+                'colony' => $request->input('colony'),
+                'street_name' => $request->input('street_name'),
+                'number_building' => $request->input('number_building'),
+                'iframe' => $request ->input('iframe'),
+    //        'references'=> $request->input('references'),
+            ]);
+            return $this->successResponse(['data' => $property], 201);
+        
+
+        } catch(e){
+            return response()->json(['message' =>e.message], 500);
+        }
     }
 
     public function update(Request $request, $property_id)
