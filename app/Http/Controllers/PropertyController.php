@@ -177,9 +177,6 @@ class PropertyController extends BaseController
             if($validate->fails()){
                 return response()->json($validate->errors()->all(), 400);
             }
-            // $request->validate([
-            //     'file' => 'required|image',
-            // ]);
     
             // $id=1;
             $property = Property::withCount('images')->findOrFail($property_id);
@@ -197,8 +194,6 @@ class PropertyController extends BaseController
                 return $this->successResponse(['data' => $property], 201);
     
             } 
-            // else
-            //     return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
         } catch(e){
             return response()->json(['message' =>e.message], 500);
         }
