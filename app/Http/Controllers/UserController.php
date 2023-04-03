@@ -56,4 +56,9 @@ class UserController extends BaseController
         $users = User::select(['id', 'name', 'email'])->findOrFail($id);
         return $this->successResponse(['data' => $users]);
     }
+
+    public function countUser(){
+        $count = User::count();
+        return $this->successResponse(['count' => $count]);
+    }
 }
