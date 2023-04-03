@@ -26,6 +26,8 @@ Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::get('/me', [AuthController::class, 'me']);
 Route::post('/logout', [AuthController::class, 'logout']);
+Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
+Route::post('/updateUser/{id}', [AuthController::class, 'updateUser']);
 
 Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class, 'getMunicipalitiesByState']);
 Route::get('states', [StateController::class, 'index']);
@@ -45,6 +47,11 @@ Route::apiResources([
     'categories' => CategoryController::class,
     'services' => ServiceController::class,
 ]);
+Route::get('/countUser',[\App\Http\Controllers\UserController::class, 'countUser']);
+Route::get('/countProperty',[PropertyController::class, 'countProperty']);
+Route::get('/countRent',[PropertyController::class, 'countRent']);
+Route::get('/countVent',[PropertyController::class, 'countVent']);
+Route::get('/CountTotal',[PropertyController::class, 'CountTotal']);
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
 Route::get('verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
