@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Property;
+use App\Models\Service;
 use App\Traits\S3ImageManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class PropertyController extends BaseController
 {
@@ -244,12 +246,12 @@ class PropertyController extends BaseController
         // }
         $property->delete();
         return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente'], 200);
-//        try {
-//
-//        }catch (e){
-//            return $this->successResponse(['message' => 'No se pudo eliminar la categoria' ], 500);
-//
-//        }
+        //        try {
+        //
+        //        }catch (e){
+        //            return $this->successResponse(['message' => 'No se pudo eliminar la categoria' ], 500);
+        //
+        //        }
     }
 
     // public function update(Request $request, $id){
@@ -264,4 +266,136 @@ class PropertyController extends BaseController
     //     $property->save();
     //     return $this->successResponse(['data' => $property], 200);
     // }
+
+    public function countProperty(){
+        $count = Property::count();
+        return $this->successResponse(['count' => $count]);
+    }
+
+    // public function diffrent(){ 
+    //?     Saber precio de la propiedad por numero de la misma
+    //     $property = Property::find(3);
+    //     if (!$property) {
+    //         return response()->json(['message' => 'La propiedad no existe'], 404);
+    //     }
+        
+    //     $rent_price = null;
+    //     $sale_price = null;
+        
+    //     foreach ($property->rules as $rule) {
+    //         if ($rule->name == 'Renta') {
+    //             $rent_price = $rule->detail->final_price;
+    //             echo "Precio de renta: " . $rent_price . "\n";
+    //         } else if ($rule->name == 'Venta') {
+    //             $sale_price = $rule->detail->final_price;
+    //             echo "Precio de venta: " . $sale_price . "\n";
+    //         }
+    //     }
+        
+    //     if ($rent_price) {
+    //         return response()->json(['rent_price' => $rent_price]);
+    //     } else if ($sale_price) {
+    //         return response()->json(['sale_price' => $sale_price]);
+    //     } else {
+    //         return response()->json(['message' => 'La propiedad no tiene un precio de renta o venta'], 404);
+    //     }
+        
+    //?     Saber cuales son de renta y venta
+    //     $property = Property::find(3); asumiendo que estamos buscando la propiedad con id 3
+        
+    //     $is_for_rent = false;
+    //     $is_for_sale = false;
+        
+    //     foreach ($property->rules as $rule) {
+    //         if ($rule->name == 'Renta') {
+    //             $is_for_rent = true;
+    //         } else if ($rule->name == 'Venta') {
+    //             $is_for_sale = true;
+    //         }
+    //     }
+        
+    //     if ($is_for_rent) {
+    //         echo "La propiedad está disponible para renta.";
+    //     } else if ($is_for_sale) {
+    //         echo "La propiedad está disponible para venta.";
+    //     } else {
+    //         echo "La propiedad no está disponible para renta ni para venta.";
+    //     }
+        
+        
+    //?     Propiedades en renta y venta
+    //     $num_rent_properties = 0;
+    //     $num_sale_properties = 0;
+        
+    //     foreach (Property::all() as $property) {
+    //         $has_rent = false;
+    //         $has_sale = false;
+
+    //         foreach ($property->rules as $rule) {
+    //             if ($rule->name == 'Renta') {
+    //                 $has_rent = true;
+    //             } else if ($rule->name == 'Venta') {
+    //                 $has_sale = true;
+    //             }
+    //         }
+
+    //         if ($has_rent) {
+    //             $num_rent_properties++;
+    //         }
+
+    //         if ($has_sale) {
+    //             $num_sale_properties++;
+    //         }
+    //     }
+
+    //     echo "Número de propiedades en renta: " . $num_rent_properties . "\n";
+    //     echo "Número de propiedades en venta: " . $num_sale_properties . "\n";
+
+    //         }
+        
+    public function countRent(){
+        $propertiesForRent = Property::whereHas('rules', function ($query) {
+            $query->where('name', '=', 'Renta');
+        })->count();
+        
+        return response()->json(['propertiesForRent' => $propertiesForRent]);
+    }
+
+    public function countVent(){
+        $propertiesForSale = Property::whereHas('rules', function ($query) {
+            $query->where('name', '=', 'Venta');
+        })->count();
+        
+        return response()->json(['propertiesForSale' => $propertiesForSale]);        
+    }
+
+    public function CountTotal(){
+        // Obtener el total de inmuebles
+        $totalInmuebles = DB::table('properties')->count();
+
+        // Obtener el total de usuarios
+        $totalUsuarios = DB::table('users')->count();
+
+        // Obtener la cantidad de inmuebles en renta y venta
+        $inmueblesRenta =   Property::whereHas('rules', function ($query) {
+            $query->where('name', '=', 'Renta');
+        })->count();
+
+        $inmueblesVenta = Property::whereHas('rules', function ($query) {
+            $query->where('name', '=', 'Venta');
+        })->count();    
+
+        // Crear un array con los resultados
+        $resultados = [
+            'inmuebles' => [
+                'total' => $totalInmuebles,
+                'renta' => $inmueblesRenta,
+                'venta' => $inmueblesVenta
+            ],
+            'usuarios' => $totalUsuarios
+        ];
+
+        // Retornar los resultados en formato JSON
+        return response()->json($resultados);
+    }
 }
