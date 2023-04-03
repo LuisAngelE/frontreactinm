@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Controllers\Auth\VerifyAccount;
-
-;
+use Illuminate\Support\Facades\Validator;
 
 use App\Models\Codes;
 use App\Models\User;
@@ -142,5 +141,45 @@ class   AuthController extends BaseController
 //
 //    }
 
+    public function resetPassword(Request $request){
+        $user = Auth::user();
+        $validator = Validator::make($request->only(['old_password', 'password', 'password_confirmation']),[
+            'old_password' => 'required|string', 
+            'password' => 'required|string|min:8|', 
+            'password_confirmation' => 'required|string|min:8|'
+        ],[
+            'old_password' => 'se requiere contraseña actual', 
+            'password' => 'se requiere nueva contrseña', 
+            'password_confirmation' => 'se requiere confirmar la contraseña'
+        ]);
+
+        if ($validator->fails())
+            return $this->errorResponse($validator->errors()->all(), 400);
+        if ($request->password != $request->password_confirmation)
+            return $this->errorResponse('Las contraseñas no coinciden', 400);
+        
+        $user->update([
+            'old_password' => Hash::make($request->old_password),
+            'password' => Hash::make($request->password),
+            'password_confirmation' => Hash::make($request->password_confirmation),
+        ]);
+        return response(['message' => 'La contraseña ha sido cambiada correctamente'], 200);
+    }
+
+    public function updateProfile(Request $request){
+    $user = auth()->user();
+
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email,' . $user->id
+    ]);
+
+    $user->name = $request->input('name');
+    $user->email = $request->input('email');
+    // $user->password = bcrypt($request->input('password'));
+    $user->save();
+
+    return $this->successResponse(['data' => $user]);
+    }
 
 }

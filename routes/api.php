@@ -27,7 +27,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::get('/me', [AuthController::class, 'me']);
 Route::post('/logout', [AuthController::class, 'logout']);
 Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
-Route::post('/updateUser/{id}', [AuthController::class, 'updateUser']);
+Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 
 Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class, 'getMunicipalitiesByState']);
 Route::get('states', [StateController::class, 'index']);
