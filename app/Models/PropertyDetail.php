@@ -18,6 +18,7 @@ class PropertyDetail extends Model
         'remodel',
         'bathroom',
         'size',
+        'size_total'
     ];
     protected $hidden =[
       'detailable_type',

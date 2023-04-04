@@ -56,6 +56,7 @@ class PropertyController extends BaseController
                 'remodel'  => 'required',
                 'bathroom'  => 'required',
                 'size'  => 'required',
+                'size_total'  => 'required',
                 'postal_code'  => 'required',
                 'state_id'  => 'required',
                 'municipality_id'  => 'required',
@@ -91,6 +92,7 @@ class PropertyController extends BaseController
                 'remodel' => $request->input('remodel',),
                 'bathroom' => $request->input('bathroom',),
                 'size' => $request->input('size',),
+                'size_total' => $request->input('size_total',),
             ]);
             $property->address()->create([
     //        'person_name'=> $request->input('person_name'),
@@ -397,5 +399,21 @@ class PropertyController extends BaseController
 
         // Retornar los resultados en formato JSON
         return response()->json($resultados);
+    }
+
+    public function allProperty(){
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->get();
+        $count = 1;
+        foreach ($properties as $property) {
+            if ($property->images) {
+                foreach ($property->images as $image) {
+                    $image->url = $this->getS3URL('properties',$property->id . '_' . $count);
+                    //$image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production'.$property->id . '_' . $count;
+                    $count++;
+                }
+                $count = 1;
+            }
+        }
+        return $this->successResponse(['data' => $properties], 201);
     }
 }
