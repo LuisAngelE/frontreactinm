@@ -25,4 +25,9 @@ trait S3ImageManager
     {
         return env('AWS_URL') .'/'. env('S3_ENVIRONMENT_CDN'). '/' . $path . '/' . $id;
     }
+
+    protected  function deleteImageByUrl($name){
+        $path = env('S3_ENVIRONMENT') . '/' . $name;
+        Storage::disk('s3')->delete($path);
+    }
 }

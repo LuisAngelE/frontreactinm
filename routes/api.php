@@ -37,6 +37,7 @@ Route::post('property/images/{property_id}', [PropertyController::class, 'upload
 Route::get('pending/properties', [PropertyController::class, 'getPendingProperties']);
 Route::post('properties/upload/image/', [PropertyController::class, 'saveImageProperty']);
 Route::resource('allProperty', PropertyController::class);
+Route::post('/deleteImage', [PropertyController::class, 'deleteImage']);
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
