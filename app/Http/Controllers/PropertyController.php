@@ -24,7 +24,9 @@ class PropertyController extends BaseController
 
     public function index()
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->take(5)->get();
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
+        ->where('status', 3)
+        ->latest()->take(5)->get();
 
         $count = 1;
         foreach ($properties as $property) {
@@ -242,6 +244,38 @@ class PropertyController extends BaseController
     {
         $properties = Property::with('owner')->with('address')->where('status', Property::PENDING)->latest()->get();
         return $this->successResponse(['data' => $properties], 201);
+    } 
+
+    public function publishProperty(int $propertyId){
+        $property = Property::where('id', $propertyId)->where('status', Property::PENDING)->first();
+        if($property){
+            $property->status = Property::PUBLISHED;
+            $property->save();
+            
+            return "La propiedad con ID $propertyId ha sido publicada.";
+        }
+        else{
+            return "No se encontró ninguna propiedad pendiente con el ID $propertyId.";
+        }
+    }
+    
+    public function Approve()
+    {
+        $properties = Property::with('owner')->with('address')->where('status', Property::PUBLISHED)->latest()->get();
+        return $this->successResponse(['data' => $properties], 201);
+    }
+    
+    public function BackPublishProperty(int $propertyId){
+        $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
+        if($property){
+            $property->status = Property::PENDING;
+            $property->save();
+            
+            return "La propiedad con ID $propertyId ha sido pendiente.";
+        }
+        else{
+            return "No se encontró ninguna propiedad pendiente con el ID $propertyId.";
+        }
     }
 
     public function saveImageProperty(Request $request)
@@ -268,19 +302,6 @@ class PropertyController extends BaseController
         $property->delete();
         return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente'], 200);
     }
-
-    // public function update(Request $request, $id){
-    //     $request->validate([
-    //         'name' => 'required|unique:properties',
-    //     ]);
-    //     $property = Property::findOrFail($id);
-    //     $property->name = $request->input('name');
-    //     $property->description = $request->input('description');
-    //     $property->category_id = $request->input('category_id');
-    //     $property->user_id = $request->input('user_id');
-    //     $property->save();
-    //     return $this->successResponse(['data' => $property], 200);
-    // }
 
     public function countProperty(){
         $count = Property::count();

@@ -38,6 +38,9 @@ Route::get('pending/properties', [PropertyController::class, 'getPendingProperti
 Route::post('properties/upload/image/', [PropertyController::class, 'saveImageProperty']);
 Route::resource('allProperty', PropertyController::class);
 Route::post('/deleteImage', [PropertyController::class, 'deleteImage']);
+Route::post('/properties/{propertyId}/publish', [PropertyController::class, 'publishProperty']);
+Route::get('/approve-properties', [PropertyController::class, 'Approve']);
+Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'BackPublishProperty']);
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
