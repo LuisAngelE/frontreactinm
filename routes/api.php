@@ -41,7 +41,7 @@ Route::post('/deleteImage', [PropertyController::class, 'deleteImage']);
 Route::post('/properties/{propertyId}/publish', [PropertyController::class, 'publishProperty']);
 Route::get('/approve-properties', [PropertyController::class, 'Approve']);
 Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'BackPublishProperty']);
-
+ Route::post('/update/p', [PropertyController::class, 'update']);
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();

@@ -116,12 +116,13 @@ class PropertyController extends BaseController
         }
     }
 
-    public function update(Request $request, $id){
+    public function update(Request $request){
         try{
             $vali = Validator::make($request->all(),[
                 'name'  => 'required',           
                 'description'  => 'required',
                 'category_id'  => 'required',
+                'property_id'  => 'required',
                 // 'user_id'  => 'required',
                 // 'status'  => 'required',
                 'rule_id'  => 'required',
@@ -242,7 +243,9 @@ class PropertyController extends BaseController
 
     public function getPendingProperties()
     {
-        $properties = Property::with('owner')->with('address')->where('status', Property::PENDING)->latest()->get();
+        $properties = Property::with('owner')
+        ->with('address')
+        ->where('status', Property::PENDING)->latest()->get();
         return $this->successResponse(['data' => $properties], 201);
     } 
 
