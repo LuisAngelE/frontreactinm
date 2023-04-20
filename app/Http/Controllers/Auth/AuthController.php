@@ -37,11 +37,11 @@ class   AuthController extends BaseController
             'password' => Hash::make($request->input('password')),
 
         ]);
-        //$user 
+        //$user
         $token = $user->createToken('auth_token')->plainTextToken;
 //        $this->sendCodeByEmail();
         $user->hasVerifiedEmail = false;
-
+        $user->roles()->attach(3);
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
 
     }
@@ -55,7 +55,7 @@ class   AuthController extends BaseController
             return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
 
 
-        $user = User::with('imageProfile')->where('email', $request->input('email'))->firstOrFail();
+        $user = User::with('imageProfile')->with('roles.permissions:id,name')->where('email', $request->input('email'))->firstOrFail();
         $token = $user->createToken('auth_token')->plainTextToken;
 
         if ($user->email_verified_at === NULL)
@@ -144,12 +144,12 @@ class   AuthController extends BaseController
     public function resetPassword(Request $request){
         $user = Auth::user();
         $validator = Validator::make($request->only(['old_password', 'password', 'password_confirmation']),[
-            'old_password' => 'required|string', 
-            'password' => 'required|string|min:8|', 
+            'old_password' => 'required|string',
+            'password' => 'required|string|min:8|',
             'password_confirmation' => 'required|string|min:8|'
         ],[
-            'old_password' => 'se requiere contraseña actual', 
-            'password' => 'se requiere nueva contrseña', 
+            'old_password' => 'se requiere contraseña actual',
+            'password' => 'se requiere nueva contrseña',
             'password_confirmation' => 'se requiere confirmar la contraseña'
         ]);
 
@@ -157,7 +157,7 @@ class   AuthController extends BaseController
             return $this->errorResponse($validator->errors()->all(), 400);
         if ($request->password != $request->password_confirmation)
             return $this->errorResponse('Las contraseñas no coinciden', 400);
-        
+
         $user->update([
             'old_password' => Hash::make($request->old_password),
             'password' => Hash::make($request->password),

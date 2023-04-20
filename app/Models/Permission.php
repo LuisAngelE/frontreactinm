@@ -9,8 +9,13 @@ class Permission extends Model
 {
     use HasFactory;
 
+    protected $hidden = [
+        'guard_name',
+        'created_at',
+        'updated_at'
+    ];
     protected $fillable = [
         'name',
-        'guard_name'
+//        'guard_name'
     ];
 }

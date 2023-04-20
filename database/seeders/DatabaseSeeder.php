@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             MunicipalitySeeder::class,
             ServiceSeeder::class,
+            RoleSeeder::class,
 
         ]);
         \App\Models\User::factory(10)->create();
