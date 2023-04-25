@@ -10,7 +10,7 @@ class UserController extends BaseController
 {
     public function index()
     {
-        $users = User::all();
+        $users = User::with('roles')->get();
         return $this->successResponse(['data' => $users],201);
 
     }
