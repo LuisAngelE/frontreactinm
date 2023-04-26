@@ -11,16 +11,7 @@ use App\Http\Controllers\PermissionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+/*Endpoinst para el crud de usuario*/
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage']);
 Route::post('/login', [AuthController::class, 'login'])->name('login');
@@ -29,40 +20,67 @@ Route::post('/logout', [AuthController::class, 'logout']);
 Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
 Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 
+/*Endpoinst de para saber los estados y municipios*/
 Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class, 'getMunicipalitiesByState']);
 Route::get('states', [StateController::class, 'index']);
+
+/*Endpoin para saber si es renta, venta o ambos*/
 Route::get('sale/rules', RuleController::class);
+
+/*Este endpoint no esta en uso*/
 Route::post('property/book', [PropertyController::class, 'book']);
+
+/*Endpoint para subir image*/
 Route::post('property/images/{property_id}', [PropertyController::class, 'uploadImage']);
+
+/*Endpoint para obtener el status como pendiente del inmubeble*/
 Route::get('pending/properties', [PropertyController::class, 'getPendingProperties']);
 Route::post('properties/upload/image/', [PropertyController::class, 'saveImageProperty']);
 Route::resource('allProperty', PropertyController::class);
 Route::post('/deleteImage', [PropertyController::class, 'deleteImage']);
+
+/*Endpoint para obtener el status como publico del inmubeble*/
 Route::post('/properties/{propertyId}/publish', [PropertyController::class, 'publishProperty']);
+
+/*Endpoint para obtener las propiedades con status publico*/
 Route::get('/approve-properties', [PropertyController::class, 'Approve']);
+
+/*Endpoint para regresar el status como pendiente del inmubeble*/
 Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'BackPublishProperty']);
- Route::post('/update/p', [PropertyController::class, 'update']);
+
+/*Endpont para actulizar los datos del inmueble*/
+Route::post('/update/p', [PropertyController::class, 'update']);
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+/*Endpoints para mostrar propiedades o inmuebles y usuarios en general*/
 Route::resource('properties', PropertyController::class,);
 Route::resource('users', \App\Http\Controllers\UserController::class,);
+
+/*Endpoint para saber solamente roles: admin, asesor y client*/
+Route::get('roles', [\App\Http\Controllers\UserController::class,'roles']);
+
+/*Endpoints para categorias y servicios*/
 Route::apiResources([
     'categories' => CategoryController::class,
     'services' => ServiceController::class,
 ]);
+
+/*Endpoints que muestra el total de usuarios,propiedades, cuantas son de renta y venta*/
 Route::get('/countUser',[\App\Http\Controllers\UserController::class, 'countUser']);
 Route::get('/countProperty',[PropertyController::class, 'countProperty']);
 Route::get('/countRent',[PropertyController::class, 'countRent']);
 Route::get('/countVent',[PropertyController::class, 'countVent']);
 Route::get('/CountTotal',[PropertyController::class, 'CountTotal']);
 
+/*Endpoints que se usan para el usuario - verificar cuenta*/
 Route::group(['middleware' => 'auth:sanctum'], function () {
 Route::get('verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
 Route::post('verify-account-check', [VerifyAccount::class, 'verifyCode']);
-
 });
 
+/*Estos endpoints no estan en uso*/
 Route::post('/roles', [PermissionController::class, 'roles']);
 Route::post('/asig_rol', [PermissionController::class, 'asig_rol']);

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends BaseController
 {
@@ -60,5 +62,10 @@ class UserController extends BaseController
     public function countUser(){
         $count = User::count();
         return $this->successResponse(['count' => $count]);
+    }
+
+    public function roles(){
+        $roles = Role::pluck('name','id');
+        return $this->successResponse(['roles' => $roles],200);
     }
 }
