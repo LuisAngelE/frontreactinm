@@ -49,7 +49,7 @@ class   AuthController extends BaseController
             $user->save();
         }
         $user->hasVerifiedEmail = false;
-        $user->roles()->attach(1);
+        $user->roles()->attach($request->role_id ?? 3);
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
     }
 
