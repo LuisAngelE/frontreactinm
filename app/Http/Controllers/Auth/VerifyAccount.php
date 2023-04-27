@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 
 class VerifyAccount extends BaseController
 {
+    /*envía un código de verificación a través de correo electrónico para verificar la cuenta de usuario.*/
     public function sendCodeByEmail()
     {
         $user = \auth()->user();
@@ -24,7 +25,7 @@ class VerifyAccount extends BaseController
         return $this->successResponse(['message' => 'Se ha enviado un código a su correo para verificar su cuenta']);
     }
 
-
+    /*contiene un código de verificación y comprueba si el código es válido.*/
     public function verifyCode(Request $request)
     {
         $request->validate(['code' => 'required|string',]);
@@ -41,12 +42,11 @@ class VerifyAccount extends BaseController
         $user->email_verified_at = now();
         $user->save();
         return response()->json(['message' => 'Código Valido'], 200);
-
-
     }
+
+    /*Este código define una función `generateCode` que devuelve un número entero aleatorio entre 1231 y 7879.*/
     public function generateCode()
     {
         return rand(1231,7879);
-
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
+ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 use App\Models\Property;
 use App\Models\Service;
 use App\Models\Image;
@@ -16,12 +18,16 @@ class PropertyController extends BaseController
 {
     use S3ImageManager;
 
+    /*El método __construct() se llama cuando se crea una instancia del controlador y se usa aquí para definir los middleware que se aplican a las diferentes rutas. 
+    En este caso, el middleware 'auth:sanctum' se aplica a todas las rutas excepto las siguientes: 'index', 'show', 'book', 'uploadImage', 'deleteImage'.*/
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['index', 'show', 'book', 'uploadImage', 'deleteImage']);
-
     }
 
+    /*1.- Este código devuelve una lista de las 5 últimas propiedades publicadas.
+    2.- También recorre las imágenes de cada propiedad y utiliza el método getS3URL() para generar una URL para cada imagen basada en el ID de la propiedad.
+    3.- el where muestra los inmuebles publicados */
     public function index()
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
@@ -42,8 +48,8 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 201);
     }
 
+    /*Guarda todos los datos del inmueble en base de datos*/
     public function store(Request $request){
-
         try{
             $validator = Validator::make($request->all(),[
                 'name'  => 'required',           
@@ -116,6 +122,7 @@ class PropertyController extends BaseController
         }
     }
 
+    /*Actuliza todos los datos del inmueble*/
     public function update(Request $request){
         try{
             $vali = Validator::make($request->all(),[
@@ -209,8 +216,8 @@ class PropertyController extends BaseController
         Mail::to($request->email)->send(new booksend($book));
     }
 
+    /*Este código maneja la subida de imágenes a un objeto de propiedad*/
     public function uploadImage(Request $request, $property_id) {
-
         try{
             $validate = Validator::make($request->all(),[
                 'file' => 'required|image'
@@ -241,6 +248,7 @@ class PropertyController extends BaseController
         }
     }
 
+    /*Este código devuelve una lista de todas las propiedades pendientes de aprobación*/
     public function getPendingProperties()
     {
         $properties = Property::with('owner')
@@ -249,6 +257,7 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 201);
     } 
 
+    /*Este código publica una propiedad pendiente especificada por su ID*/
     public function publishProperty(int $propertyId){
         $property = Property::where('id', $propertyId)->where('status', Property::PENDING)->first();
         if($property){
@@ -262,12 +271,14 @@ class PropertyController extends BaseController
         }
     }
     
+    /*Este código devuelve una lista de todas las propiedades publicadas que están aprobadas*/
     public function Approve()
     {
         $properties = Property::with('owner')->with('address')->where('status', Property::PUBLISHED)->latest()->get();
         return $this->successResponse(['data' => $properties], 201);
     }
     
+    /*Regresa el estatus publico a pendiente de cuenado al ID*/
     public function BackPublishProperty(int $propertyId){
         $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
         if($property){
@@ -281,11 +292,13 @@ class PropertyController extends BaseController
         }
     }
 
+    /*Se utiliza para depurar el código y obtener información sobre los datos que se están enviando a través del objeto Request.*/
     public function saveImageProperty(Request $request)
     {
         dd($request->all());
     }
 
+    /*Este código define una función show que recupera una propiedad con el id proporcionado de la base de datos.*/
     public function show($id)
     {
         $property = Property::with('address', 'details', 'rules', 'owner', 'images')->find($id);
@@ -299,6 +312,7 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $property], 201);
     }
 
+    /*Elimina la categoria en base de datos*/
     public function destroy($id)
     {
         $property = Property::findOrFail($id);
@@ -306,92 +320,13 @@ class PropertyController extends BaseController
         return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente'], 200);
     }
 
+    /*Este código define una función countProperty que cuenta el número total de propiedades almacenadas en la base de datos utilizando el método count()*/
     public function countProperty(){
         $count = Property::count();
         return $this->successResponse(['count' => $count]);
     }
-
-    // public function diffrent(){ 
-    //?     Saber precio de la propiedad por numero de la misma
-    //     $property = Property::find(3);
-    //     if (!$property) {
-    //         return response()->json(['message' => 'La propiedad no existe'], 404);
-    //     }
-        
-    //     $rent_price = null;
-    //     $sale_price = null;
-        
-    //     foreach ($property->rules as $rule) {
-    //         if ($rule->name == 'Renta') {
-    //             $rent_price = $rule->detail->final_price;
-    //             echo "Precio de renta: " . $rent_price . "\n";
-    //         } else if ($rule->name == 'Venta') {
-    //             $sale_price = $rule->detail->final_price;
-    //             echo "Precio de venta: " . $sale_price . "\n";
-    //         }
-    //     }
-        
-    //     if ($rent_price) {
-    //         return response()->json(['rent_price' => $rent_price]);
-    //     } else if ($sale_price) {
-    //         return response()->json(['sale_price' => $sale_price]);
-    //     } else {
-    //         return response()->json(['message' => 'La propiedad no tiene un precio de renta o venta'], 404);
-    //     }
-        
-    //?     Saber cuales son de renta y venta
-    //     $property = Property::find(3); asumiendo que estamos buscando la propiedad con id 3
-        
-    //     $is_for_rent = false;
-    //     $is_for_sale = false;
-        
-    //     foreach ($property->rules as $rule) {
-    //         if ($rule->name == 'Renta') {
-    //             $is_for_rent = true;
-    //         } else if ($rule->name == 'Venta') {
-    //             $is_for_sale = true;
-    //         }
-    //     }
-        
-    //     if ($is_for_rent) {
-    //         echo "La propiedad está disponible para renta.";
-    //     } else if ($is_for_sale) {
-    //         echo "La propiedad está disponible para venta.";
-    //     } else {
-    //         echo "La propiedad no está disponible para renta ni para venta.";
-    //     }
-        
-        
-    //?     Propiedades en renta y venta
-    //     $num_rent_properties = 0;
-    //     $num_sale_properties = 0;
-        
-    //     foreach (Property::all() as $property) {
-    //         $has_rent = false;
-    //         $has_sale = false;
-
-    //         foreach ($property->rules as $rule) {
-    //             if ($rule->name == 'Renta') {
-    //                 $has_rent = true;
-    //             } else if ($rule->name == 'Venta') {
-    //                 $has_sale = true;
-    //             }
-    //         }
-
-    //         if ($has_rent) {
-    //             $num_rent_properties++;
-    //         }
-
-    //         if ($has_sale) {
-    //             $num_sale_properties++;
-    //         }
-    //     }
-
-    //     echo "Número de propiedades en renta: " . $num_rent_properties . "\n";
-    //     echo "Número de propiedades en venta: " . $num_sale_properties . "\n";
-
-    //         }
-        
+    
+    /*Este código define una función countRent que cuenta el número de propiedades que tienen la regla "Renta" en la base de datos.*/
     public function countRent(){
         $propertiesForRent = Property::whereHas('rules', function ($query) {
             $query->where('name', '=', 'Renta');
@@ -400,6 +335,7 @@ class PropertyController extends BaseController
         return response()->json(['propertiesForRent' => $propertiesForRent]);
     }
 
+    /*Este código define una función llamada countVent que cuenta la cantidad de propiedades disponibles para venta en la base de datos.*/
     public function countVent(){
         $propertiesForSale = Property::whereHas('rules', function ($query) {
             $query->where('name', '=', 'Venta');
@@ -438,6 +374,7 @@ class PropertyController extends BaseController
         return response()->json($resultados);
     }
 
+    /*Muestra todos los inmuebles almacenados en BD*/
     public function allProperty(){
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->get();
         $count = 1;
@@ -454,6 +391,7 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 201);
     }
 
+    /*Eliminar imagenes*/
     public function deleteImage(Request $request){
     $this->validate(
         $request,

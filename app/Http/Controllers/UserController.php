@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
+ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 use App\Models\User;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
@@ -10,13 +12,14 @@ use Illuminate\Support\Facades\DB;
 
 class UserController extends BaseController
 {
+    /*Este método devuelve una lista de usuarios con sus roles asociados.*/
     public function index()
     {
         $users = User::with('roles')->get();
         return $this->successResponse(['data' => $users],201);
-
     }
 
+    /*Se crea un nuevo usuario en la base de datos utilizando el método create del modelo User */
     public function store(Request $request)
     {
         $request->validate([
@@ -32,19 +35,15 @@ class UserController extends BaseController
         return $this->successResponse(['data' => $users], 201);
     }
 
+    /*Este código corresponde a una función para eliminar un usuario de la base de datos.*/
     public function destroy($id){
         $users = User::findOrFail($id);
-
         $users->delete();
         return $this->successResponse(['message' => 'El usuario se ha eliminado exitosamente' ], 200);
     }
 
+    /*Este código actualiza la información de un usuario*/
     public function update(Request $request, $id){
-        // $users->validate([
-        //     'name' => 'required|unique:users',
-        //     'email' => 'required|unique:users',
-        //     'password' => 'required|unique:users',
-        // ]);
         $users = User::findOrFail($id);
         $users->name = $request->input('name');
         $users->email = $request->input('email');
@@ -54,16 +53,19 @@ class UserController extends BaseController
         return $this->successResponse(['data' => $users], 200);
     }
 
+    /*Este código muestra la información de un usuario*/
     public function show($id){
         $users = User::select(['id', 'name', 'email'])->findOrFail($id);
         return $this->successResponse(['data' => $users]);
     }
 
+    /*Este código devuelve el recuento del número total de usuarios.*/
     public function countUser(){
         $count = User::count();
         return $this->successResponse(['count' => $count]);
     }
 
+    /*Este código devuelve un array asociativo que contiene los nombres y los IDs de todos los roles en la base de datos*/
     public function roles(){
         $roles = Role::all('id', 'name');
         return $this->successResponse(['data' => $roles],200);

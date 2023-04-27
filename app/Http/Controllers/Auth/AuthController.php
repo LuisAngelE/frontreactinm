@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
+ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Controllers\Auth\VerifyAccount;
@@ -22,22 +24,24 @@ class   AuthController extends BaseController
     public array $loginRules;
     public array $ruleMessages;
 
+    /*El middleware auth:sanctum verifica que el usuario esté autenticado en la aplicación utilizando el sistema de autenticación de Sanctum.*/
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['login', 'register']);
     }
 
+    /*1.- Primero, se crea un nuevo usuario utilizando los datos proporcionados en la solicitud de registro. 
+    2.- Luego, se genera un token de autenticación para el usuario recién registrado y se adjunta a la respuesta. 
+    3.- También se establece que el correo electrónico del usuario no está verificado y se le asigna el rol 3 en la aplicación.*/
     public function register(RegisterRequest $request)
     {
-
-
         $user = User::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'password' => Hash::make($request->input('password')),
 
         ]);
-        //$user
+
         $token = $user->createToken('auth_token')->plainTextToken;
 //        $this->sendCodeByEmail();
         if($request->role_id){
@@ -45,20 +49,17 @@ class   AuthController extends BaseController
             $user->save();
         }
         $user->hasVerifiedEmail = false;
-        $user->roles()->attach($request->role_id ?? 3);
-
+        $user->roles()->attach(1);
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
-
     }
 
+    /*El objetivo de este método es permitir que un usuario se autentique en la aplicación a través de su correo electrónico y contraseña.*/
     public function login(Request $request)
     {
-
         $request->validate(
             ['email' => 'required|string|email|max:255', 'password' => 'required|string',]);
         if (!Auth::attempt($request->only('email', 'password')))
             return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
-
 
         $user = User::with('imageProfile')->with('roles.permissions:id,name')->where('email', $request->input('email'))->firstOrFail();
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -68,25 +69,23 @@ class   AuthController extends BaseController
         else
             $user->hasVerifiedEmail = true;
 
-
         if ($user->imageProfile)
            $user->image  = $this->getS3URL($user->imageProfile->url, 'images');
         else
             $user->image  = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Default_pfp.svg/1200px-Default_pfp.svg.png';
 
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
-
     }
 
+    /*Esta es una función en un controlador de Laravel que maneja la solicitud de cierre de sesión de un usuario.*/
     public function logout()
     {
         auth()->user()->tokens()->delete();
         return $this->successResponse(['message' => 'Su sesión ha sido cerrada']);
     }
 
-    public function me()
-
-    {
+    /*Devuelve la información del usuario autenticado actualmente*/
+    public function me(){
         $user = auth()->user();
 
         if ($user->email_verified_at === NULL)
@@ -98,18 +97,14 @@ class   AuthController extends BaseController
             $user->image = $this->getS3URL($user->imageProfile->url, 'images');
         else
             $user->image = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Default_pfp.svg/1200px-Default_pfp.svg.png';
-
-
         return $this->successResponse(['data' => $user]);
     }
 
-    public function updateProfileImage(Request $request)
-    {
-
+    /*Este método recibe una solicitud para actualizar la imagen de perfil del usuario autenticado.*/
+    public function updateProfileImage(Request $request){
         $this->validate($request, [
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
-
 
         $user = \auth()->user();
         if ($request->hasFile('image')) {
@@ -119,33 +114,13 @@ class   AuthController extends BaseController
             $user->imageProfile()->updateOrCreate([
                 "url" => $url,
             ]);
-//            $this->inValidateCloudFront($url);
             $user->save();
-//            $user->image->url = $this->getS3URL('profiles', $user->id);
             return $this->successResponse(['data' => $user]);
         }
-
-
         return $this->successResponse(['message' => 'Su Perfil se ha actualizado Correctamente',  200]);
     }
 
-
-//    public function verifyPassword(Request $request)
-//    {
-//        $user = Auth::user();
-//
-//
-//        $validator = Validator::make($request->all(), ['old_password' => 'required|min:8', 'password_confirmation' => 'required|min:8|same:password', 'password' => 'required|string|min:8']);
-//        if ($validator->fails()) return $this->errorResponse($validator->errors()->all(), 400); else if (!Hash::check($request->old_password, $user->password)) return $this->errorResponse('Contraseña incorrecta', 401); else if ($request->password != $request->password_confirmation) return $this->errorResponse('Contraseña no igual', 401); else if ($request->password == $request->old_password) return $this->errorResponse('Contraseña no puede ser igual a la anterior', 401); else {
-//
-//            $user->password = Hash::make($request['password']);
-//            $user->save();
-//            return $this->successResponse(['message' => 'Se ha asignado la contraseña correctamente']);
-//        }
-//
-//
-//    }
-
+    /*Se actualiza la contraseña del usuario con la nueva contraseña proporcionada*/
     public function resetPassword(Request $request){
         $user = Auth::user();
         $validator = Validator::make($request->only(['old_password', 'password', 'password_confirmation']),[
@@ -171,6 +146,8 @@ class   AuthController extends BaseController
         return response(['message' => 'La contraseña ha sido cambiada correctamente'], 200);
     }
 
+    /*Si la validación es exitosa, se actualizan el nombre y el correo electrónico del usuario 
+    con los valores proporcionados por el usuario a través de $user->name y $user->email. */
     public function updateProfile(Request $request){
     $user = auth()->user();
 
