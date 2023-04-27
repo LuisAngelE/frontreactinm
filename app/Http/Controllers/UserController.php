@@ -65,7 +65,7 @@ class UserController extends BaseController
     }
 
     public function roles(){
-        $roles = Role::pluck('name','id');
-        return $this->successResponse(['roles' => $roles],200);
+        $roles = Role::all('id', 'name');
+        return $this->successResponse(['data' => $roles],200);
     }
 }

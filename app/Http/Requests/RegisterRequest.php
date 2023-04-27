@@ -26,14 +26,15 @@ class RegisterRequest extends FormRequest
         return [
             'name' => 'required|string|max:50',
             'email' => 'required|unique:users|string|email|max:255',
-            'password' => 'required|confirmed|string|min:8'
+            'password' => 'required|confirmed|string|min:8',
+            'role_id' => 'nullable|integer'
         ];
     }
 
     public function messages()
     {
         return [
-            'required' => 'La  :attribute es requerido.',
+            'required' => 'El  :attribute es requerido.',
             'unique' => 'El :attribute ya está en uso.',
             'confirmed' => 'Las contraseñas no coinciden.',
 
