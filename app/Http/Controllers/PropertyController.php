@@ -32,7 +32,8 @@ class PropertyController extends BaseController
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
         ->where('status', 3)
-        ->latest()->take(5)->get();
+        ->latest()
+        ->get();
 
         $count = 1;
         foreach ($properties as $property) {
