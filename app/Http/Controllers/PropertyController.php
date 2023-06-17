@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 /*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
+
 use App\Models\Property;
 use App\Models\Service;
 use App\Models\Image;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PropertyController extends BaseController
 {
@@ -31,16 +33,16 @@ class PropertyController extends BaseController
     public function index()
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
-        ->where('status', 3)
-        ->latest()
-        ->get();
+            ->where('status', 3)
+            ->latest()
+            ->get();
 
         $count = 1;
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    $image->url = $this->getS3URL('properties',$property->id . '_' . $count);
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/'.$property->id . '_' . $count;
+                    $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
@@ -50,10 +52,11 @@ class PropertyController extends BaseController
     }
 
     /*Guarda todos los datos del inmueble en base de datos*/
-    public function store(Request $request){
-        try{
-            $validator = Validator::make($request->all(),[
-                'name'  => 'required',           
+    public function store(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'name'  => 'required',
                 'description'  => 'required',
                 'category_id'  => 'required',
                 // 'user_id'  => 'required',
@@ -76,26 +79,28 @@ class PropertyController extends BaseController
                 'iframe' => 'required',
             ]);
 
-            if($validator->fails()){
+            if ($validator->fails()) {
                 return response()->json($validator->errors()->all(), 400);
             }
 
             $property = Property::create([
                 'name' => $request->input('name'),
-    //            'address' => $request->input('address'),
+                //            'address' => $request->input('address'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
                 'user_id' => auth()->user()->id,
                 'status' => Property::PENDING,
             ]);
             $property->rules()->attach(
-                $request->input('rule_id'), [
-                'final_price' => $request->input('final_price'),
-            ]);
-    
+                $request->input('rule_id'),
+                [
+                    'final_price' => $request->input('final_price'),
+                ]
+            );
+
             $property->details()->create([
-    //            'latitude'=> $request->input('latitude',),
-    //            'longitude'=> $request->input('longitude',),
+                //            'latitude'=> $request->input('latitude',),
+                //            'longitude'=> $request->input('longitude',),
                 'age' => $request->input('age',),
                 'rooms' => $request->input('rooms',),
                 'parking' => $request->input('parking',),
@@ -105,29 +110,28 @@ class PropertyController extends BaseController
                 'size_total' => $request->input('size_total',),
             ]);
             $property->address()->create([
-    //        'person_name'=> $request->input('person_name'),
+                //        'person_name'=> $request->input('person_name'),
                 'postal_code' => $request->input('postal_code'),
                 'state_id' => $request->input('state_id'),
                 'municipality_id' => $request->input('municipality_id'),
                 'colony' => $request->input('colony'),
                 'street_name' => $request->input('street_name'),
                 'number_building' => $request->input('number_building'),
-                'iframe' => $request ->input('iframe'),
-    //        'references'=> $request->input('references'),
+                'iframe' => $request->input('iframe'),
+                //        'references'=> $request->input('references'),
             ]);
             return $this->successResponse(['data' => $property], 201);
-        
-
-        } catch(e){
-            return response()->json(['message' =>e.message], 500);
+        } catch (e) {
+            return response()->json(['message' => e . message], 500);
         }
     }
 
     /*Actuliza todos los datos del inmueble*/
-    public function update(Request $request){
-        try{
-            $vali = Validator::make($request->all(),[
-                'name'  => 'required',           
+    public function update(Request $request)
+    {
+        try {
+            $vali = Validator::make($request->all(), [
+                'name'  => 'required',
                 'description'  => 'required',
                 'category_id'  => 'required',
                 'property_id'  => 'required',
@@ -150,25 +154,27 @@ class PropertyController extends BaseController
                 'number_building' => 'required',
                 'iframe' => 'required',
             ]);
-    
+
             if ($vali->fails()) {
                 return response()->json($vali->errors()->all(), 400);
             }
-    
+
             $property = Property::findOrFail($id);
-    
+
             $property->update([
                 'name' => $request->input('name'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
-    //            'user_id' => auth()->user()->id,
+                //            'user_id' => auth()->user()->id,
                 'status' => Property::PENDING
             ]);
             $property->rules()->sync([$request->input('rule_id') => ['final_price' => $request->input('final_price')]]);
             $property->rules()->sync(
-                $request->input('rule_id'), [
-                'final_price' => $request->input('final_price'),
-            ]);
+                $request->input('rule_id'),
+                [
+                    'final_price' => $request->input('final_price'),
+                ]
+            );
             $property->details()->update([
                 'age' => $request->input('age',),
                 'rooms' => $request->input('rooms',),
@@ -185,11 +191,11 @@ class PropertyController extends BaseController
                 'colony' => $request->input('colony'),
                 'street_name' => $request->input('street_name'),
                 'number_building' => $request->input('number_building'),
-                'iframe' => $request ->input('iframe'),
+                'iframe' => $request->input('iframe'),
             ]);
             return $this->successResponse(['data' => $property], 201);
-        }catch(e){
-            return response()->json(['message' =>e.message], 500);
+        } catch (e) {
+            return response()->json(['message' => e . message], 500);
         }
     }
 
@@ -218,34 +224,34 @@ class PropertyController extends BaseController
     }
 
     /*Este código maneja la subida de imágenes a un objeto de propiedad*/
-    public function uploadImage(Request $request, $property_id) {
-        try{
-            $validate = Validator::make($request->all(),[
+    public function uploadImage(Request $request, $property_id)
+    {
+        try {
+            $validate = Validator::make($request->all(), [
                 'file' => 'required|image'
             ]);
 
-            if($validate->fails()){
+            if ($validate->fails()) {
                 return response()->json($validate->errors()->all(), 400);
             }
-    
+
             // $id=1;
             $property = Property::withCount('images')->findOrFail($property_id);
             // if (!$request->hasFile('image'))
             //     return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
             if ($request->hasFile('file')) {
-    
                 $count = $property->images_count != 0 ? $property->images_count + 1 : 1;
                 $image = file_get_contents($request->file('file')->path());
                 $base64Image = base64_encode($image);
-                $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $count);
+                $path = "properties";
+                $url = $this->saveImages($base64Image, $path, $property->id . '_' . $count);
                 $property->images()->create([
                     "url" => $url,
                 ]);
                 return $this->successResponse(['data' => $property], 201);
-    
-            } 
-        } catch(e){
-            return response()->json(['message' =>e.message], 500);
+            }
+        } catch (e) {
+            return response()->json(['message' => e . message], 500);
         }
     }
 
@@ -253,42 +259,42 @@ class PropertyController extends BaseController
     public function getPendingProperties()
     {
         $properties = Property::with('owner')
-        ->with('address')
-        ->where('status', Property::PENDING)->latest()->get();
+            ->with('address')
+            ->where('status', Property::PENDING)->latest()->get();
         return $this->successResponse(['data' => $properties], 201);
-    } 
+    }
 
     /*Este código publica una propiedad pendiente especificada por su ID*/
-    public function publishProperty(int $propertyId){
+    public function publishProperty(int $propertyId)
+    {
         $property = Property::where('id', $propertyId)->where('status', Property::PENDING)->first();
-        if($property){
+        if ($property) {
             $property->status = Property::PUBLISHED;
             $property->save();
-            
+
             return "La propiedad con ID $propertyId ha sido publicada.";
-        }
-        else{
+        } else {
             return "No se encontró ninguna propiedad pendiente con el ID $propertyId.";
         }
     }
-    
+
     /*Este código devuelve una lista de todas las propiedades publicadas que están aprobadas*/
     public function Approve()
     {
         $properties = Property::with('owner')->with('address')->where('status', Property::PUBLISHED)->latest()->get();
         return $this->successResponse(['data' => $properties], 201);
     }
-    
+
     /*Regresa el estatus publico a pendiente de cuenado al ID*/
-    public function BackPublishProperty(int $propertyId){
+    public function BackPublishProperty(int $propertyId)
+    {
         $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
-        if($property){
+        if ($property) {
             $property->status = Property::PENDING;
             $property->save();
-            
+
             return "La propiedad con ID $propertyId ha sido pendiente.";
-        }
-        else{
+        } else {
             return "No se encontró ninguna propiedad pendiente con el ID $propertyId.";
         }
     }
@@ -302,8 +308,11 @@ class PropertyController extends BaseController
     /*Este código define una función show que recupera una propiedad con el id proporcionado de la base de datos.*/
     public function show($id)
     {
+
         $property = Property::with('address', 'details', 'rules', 'owner', 'images')->find($id);
+        // $property = Property::where('properties.id', $id)->join('images', 'images.imageable_id', 'properties.id')->get();
         $count = 1;
+
         if ($property->images) {
             foreach ($property->images as $image) {
                 $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
@@ -322,30 +331,34 @@ class PropertyController extends BaseController
     }
 
     /*Este código define una función countProperty que cuenta el número total de propiedades almacenadas en la base de datos utilizando el método count()*/
-    public function countProperty(){
+    public function countProperty()
+    {
         $count = Property::count();
         return $this->successResponse(['count' => $count]);
     }
-    
+
     /*Este código define una función countRent que cuenta el número de propiedades que tienen la regla "Renta" en la base de datos.*/
-    public function countRent(){
+    public function countRent()
+    {
         $propertiesForRent = Property::whereHas('rules', function ($query) {
             $query->where('name', '=', 'Renta');
         })->count();
-        
+
         return response()->json(['propertiesForRent' => $propertiesForRent]);
     }
 
     /*Este código define una función llamada countVent que cuenta la cantidad de propiedades disponibles para venta en la base de datos.*/
-    public function countVent(){
+    public function countVent()
+    {
         $propertiesForSale = Property::whereHas('rules', function ($query) {
             $query->where('name', '=', 'Venta');
         })->count();
-        
-        return response()->json(['propertiesForSale' => $propertiesForSale]);        
+
+        return response()->json(['propertiesForSale' => $propertiesForSale]);
     }
 
-    public function CountTotal(){
+    public function CountTotal()
+    {
         // Obtener el total de inmuebles
         $totalInmuebles = DB::table('properties')->count();
 
@@ -359,7 +372,7 @@ class PropertyController extends BaseController
 
         $inmueblesVenta = Property::whereHas('rules', function ($query) {
             $query->where('name', '=', 'Venta');
-        })->count();    
+        })->count();
 
         // Crear un array con los resultados
         $resultados = [
@@ -376,14 +389,15 @@ class PropertyController extends BaseController
     }
 
     /*Muestra todos los inmuebles almacenados en BD*/
-    public function allProperty(){
+    public function allProperty()
+    {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->get();
         $count = 1;
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    $image->url = $this->getS3URL('properties',$property->id . '_' . $count);
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/'.$property->id . '_' . $count;
+                    $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
@@ -393,23 +407,23 @@ class PropertyController extends BaseController
     }
 
     /*Eliminar imagenes*/
-    public function deleteImage(Request $request){
-    $this->validate(
-        $request,
-        [
-            'image_id' => 'required',
-            'path' => 'required'
-        ]
-    );
-    $this->deleteImageByUrl($request->path);
-    //$this->deleteImageByUrl('/properties/78');
-    $image = Image::where('imageable_id', $request->image_id)
-    ->where('url', $request->path)
-    ->delete();
-    if(!$image){
-        return response()->json(['message' => 'No se encontro imagen'], 404);
+    public function deleteImage(Request $request)
+    {
+        $this->validate(
+            $request,
+            [
+                'image_id' => 'required',
+                'path' => 'required'
+            ]
+        );
+        $this->deleteImageByUrl($request->path);
+        //$this->deleteImageByUrl('/properties/78');
+        $image = Image::where('imageable_id', $request->image_id)
+            ->where('url', $request->path)
+            ->delete();
+        if (!$image) {
+            return response()->json(['message' => 'No se encontro imagen'], 404);
+        }
+        return response()->json(['message' => 'Image deleted successfully'], 200);
     }
-    return response()->json(['message' => 'Image deleted successfully'], 200);
-    }
-    
 }
