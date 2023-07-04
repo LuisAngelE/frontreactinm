@@ -17,7 +17,11 @@ class Address extends Model
         'street_name',
         'number_building',
         'municipality_id',
-        'iframe'
+        'iframe',
+        'fractionamient',
+        'name_fractionamient',
+        'lote',
+        'apple_house',
     ];
     protected $hidden = [
         'addressable_id',
@@ -29,4 +33,14 @@ class Address extends Model
     {
         return $this->morphTo();
     }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class, 'state_id');
+    }
+    public function municipality()
+    {
+        return $this->belongsTo(Municipality::class, 'municipality_id');
+    }
+
 }

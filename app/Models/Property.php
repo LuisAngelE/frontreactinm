@@ -12,6 +12,7 @@ class Property extends Model
     const PENDING = 2;
     const PUBLISHED  = 3;
     use HasFactory;
+
     protected $fillable = [
         'name',
 //        'address',
@@ -46,6 +47,11 @@ class Property extends Model
 
     public function owner(){
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'category_id');
     }
 
     public function images(){

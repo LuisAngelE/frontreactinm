@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AditionalPropertiesController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\VerifyAccount;
 use App\Http\Controllers\CategoryController;
@@ -80,6 +81,9 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 Route::get('verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
 Route::post('verify-account-check', [VerifyAccount::class, 'verifyCode']);
 });
+/**Endpoints para agregar los serivicos de la propiedad */
+Route::post('/AditionalService', [AditionalPropertiesController::class, 'store']);
+Route::delete('/AditionalService/{id}', [AditionalPropertiesController::class, 'destroy']);
 
 /*Estos endpoints no estan en uso*/
 Route::post('/roles', [PermissionController::class, 'roles']);

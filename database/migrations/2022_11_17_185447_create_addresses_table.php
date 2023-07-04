@@ -28,6 +28,9 @@ return new class extends Migration
 //            $table->longText('references');
 //            $table->string('phone'); //numero interior
             $table->string('iframe', 2300);
+            $table->string('fractionamient')->nullable();
+            $table->string('lote')->nullable();
+            $table->string('apple_house')->nullable();
             $table->timestamps();
         });
     }

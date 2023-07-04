@@ -12,6 +12,7 @@ use App\Traits\S3ImageManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
+use App\Models\AditionalProperties;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -42,7 +43,7 @@ class PropertyController extends BaseController
             if ($property->images) {
                 foreach ($property->images as $image) {
                     $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    // $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
@@ -88,6 +89,7 @@ class PropertyController extends BaseController
                 //            'address' => $request->input('address'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
+
                 'user_id' => auth()->user()->id,
                 'status' => Property::PENDING,
             ]);
@@ -120,11 +122,12 @@ class PropertyController extends BaseController
                 'iframe' => $request->input('iframe'),
                 //        'references'=> $request->input('references'),
             ]);
-            return $this->successResponse(['data' => $property], 201);
+            return $this->successResponse(['data' => $property, "message" => 'La propiedad se registro correctamente'], 201);
         } catch (e) {
             return response()->json(['message' => e . message], 500);
         }
-    }
+    } 
+
 
     /*Actuliza todos los datos del inmueble*/
     public function update(Request $request)
@@ -183,6 +186,7 @@ class PropertyController extends BaseController
                 'bathroom' => $request->input('bathroom',),
                 'size' => $request->input('size',),
                 'size_total' => $request->input('size_total',),
+                'laundry_room' => $request->input('laundry_room'),
             ]);
             $property->address()->update([
                 'postal_code' => $request->input('postal_code'),
@@ -192,8 +196,11 @@ class PropertyController extends BaseController
                 'street_name' => $request->input('street_name'),
                 'number_building' => $request->input('number_building'),
                 'iframe' => $request->input('iframe'),
+                'fractionamient' => $request->input('name_fractionamient'),
+                'lote' => $request->input('lote'),
+                'apple_house' => $request->input('apple_house'),
             ]);
-            return $this->successResponse(['data' => $property], 201);
+            return $this->response()->json(['data' => $property, 'message' => 'La propiedad se registro correctamente'], 201);
         } catch (e) {
             return response()->json(['message' => e . message], 500);
         }
@@ -236,19 +243,21 @@ class PropertyController extends BaseController
             }
 
             // $id=1;
-            $property = Property::withCount('images')->findOrFail($property_id);
+            $propert = Property::withCount('images')->findOrFail($property_id);
+            $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')->findOrFail($property_id);
+            $services = AditionalProperties::where('property_id', $property->id)->get();
             // if (!$request->hasFile('image'))
             //     return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
             if ($request->hasFile('file')) {
-                $count = $property->images_count != 0 ? $property->images_count + 1 : 1;
+                $count = $propert->images_count != 0 ? $propert->images_count + 1 : 1;
                 $image = file_get_contents($request->file('file')->path());
                 $base64Image = base64_encode($image);
-                $path = "properties";
+                $path = "properties";  
                 $url = $this->saveImages($base64Image, $path, $property->id . '_' . $count);
                 $property->images()->create([
                     "url" => $url,
                 ]);
-                return $this->successResponse(['data' => $property], 201);
+                return $this->successResponse(['data' => $property, 'services' => $services], 201);
             }
         } catch (e) {
             return response()->json(['message' => e . message], 500);
@@ -258,9 +267,25 @@ class PropertyController extends BaseController
     /*Este código devuelve una lista de todas las propiedades pendientes de aprobación*/
     public function getPendingProperties()
     {
-        $properties = Property::with('owner')
-            ->with('address')
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
             ->where('status', Property::PENDING)->latest()->get();
+        $count = 1;
+        foreach ($properties as $property) {
+            if ($property->images) {
+                foreach ($property->images as $image) {
+                    // $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    //$image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    $count++;
+                }
+                $count = 1;
+            }
+        }
+        // if ($properties->images) {
+        //     foreach ($properties as $property) {
+        //         $count++;
+        //     }
+        // }
         return $this->successResponse(['data' => $properties], 201);
     }
 
@@ -309,9 +334,14 @@ class PropertyController extends BaseController
     public function show($id)
     {
 
-        $property = Property::with('address', 'details', 'rules', 'owner', 'images')->find($id);
+        $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')
+        // ->join('addresses', 'properties.id', 'addresses.addressable_id')
+        // ->join('states', 'states.id', 'addresses.state_id')
+        // ->join('aditional_properties', 'aditional_properties.property_id', 'properties.id')
+        ->find($id);
         // $property = Property::where('properties.id', $id)->join('images', 'images.imageable_id', 'properties.id')->get();
         $count = 1;
+        $services = AditionalProperties::where('property_id', $id)->get();
 
         if ($property->images) {
             foreach ($property->images as $image) {
@@ -319,7 +349,7 @@ class PropertyController extends BaseController
                 $count++;
             }
         }
-        return $this->successResponse(['data' => $property], 201);
+        return $this->successResponse(['data' => $property, "services" => $services], 201);
     }
 
     /*Elimina la categoria en base de datos*/

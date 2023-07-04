@@ -24,7 +24,9 @@ return new class extends Migration
             $table->integer('parking');
             $table->boolean('remodel');
             $table->integer('bathroom');
+            $table->integer('laundry_room')->nullable();
             $table->double('size',9,2);
+            $table->double('size_total', 9, 2)->nullable();
             $table->timestamps();
         });
     }
