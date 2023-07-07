@@ -46,7 +46,7 @@ class CategoryController extends BaseController
         $category = Category::findOrFail($id);
         $category->name = $request->input('name');
         $category->save();
-        return $this->successResponse(['data' => $category], 200);
+        return $this->successResponse(['data' => $category, "message" => 'La categoría se modifico correctamente!'], 200);
     }
 
     /*elimina una categoría de la base de datos con el id proporcionado.*/

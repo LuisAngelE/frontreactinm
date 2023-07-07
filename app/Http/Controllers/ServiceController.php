@@ -43,7 +43,7 @@ class ServiceController extends BaseController
         $service = Service::findOrFail($id);
         $service->name = $request->input('name');
         $service->save();
-        return $this->successResponse(['data' => $service], 200);
+        return $this->successResponse(['data' => $service, 'message' => 'El servicio se actualizo correctamente!'], 200);
     }
 
     /*Elimina el servicio directamente en la base de datos*/
