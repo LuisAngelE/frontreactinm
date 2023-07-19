@@ -31,12 +31,37 @@ class PropertyController extends BaseController
     /*1.- Este código devuelve una lista de las 5 últimas propiedades publicadas.
     2.- También recorre las imágenes de cada propiedad y utiliza el método getS3URL() para generar una URL para cada imagen basada en el ID de la propiedad.
     3.- el where muestra los inmuebles publicados */
-    public function index()
+    public function index(Request $request)
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
             ->where('status', 3)
-            ->latest()
-            ->get();
+            ->latest();
+
+        if ($request->has("tipo")) {
+            $tipo = $request->input("tipo");
+            $properties = $properties->whereHas('rules', function ($query) use ($tipo) {
+                $query->where('services.name', $tipo);
+            });
+        }
+
+        if ($request->has("categoria")) {
+            $categoria = $request->input("categoria");
+            $properties = $properties->whereHas('category', function ($query) use ($categoria) {
+                $query->where('name', $categoria);
+            });
+        }
+
+        if ($request->has("name")) {
+            $name = $request->input("name");
+            $properties->where(function ($query) use ($name) {
+                $query->where('name', 'like', '%' . $name . '%')
+                    ->orWhereHas('address', function ($query) use ($name) {
+                        $query->where('street_name', 'like', '%' . $name . '%');
+                    });
+            });
+        }
+
+        $properties = $properties->get();
 
         $count = 1;
         foreach ($properties as $property) {
@@ -126,7 +151,7 @@ class PropertyController extends BaseController
         } catch (e) {
             return response()->json(['message' => e . message], 500);
         }
-    } 
+    }
 
 
     /*Actuliza todos los datos del inmueble*/
@@ -252,7 +277,7 @@ class PropertyController extends BaseController
                 $count = $propert->images_count != 0 ? $propert->images_count + 1 : 1;
                 $image = file_get_contents($request->file('file')->path());
                 $base64Image = base64_encode($image);
-                $path = "properties";  
+                $path = "properties";
                 $url = $this->saveImages($base64Image, $path, $property->id . '_' . $count);
                 $property->images()->create([
                     "url" => $url,
@@ -335,10 +360,10 @@ class PropertyController extends BaseController
     {
 
         $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')
-        // ->join('addresses', 'properties.id', 'addresses.addressable_id')
-        // ->join('states', 'states.id', 'addresses.state_id')
-        // ->join('aditional_properties', 'aditional_properties.property_id', 'properties.id')
-        ->find($id);
+            // ->join('addresses', 'properties.id', 'addresses.addressable_id')
+            // ->join('states', 'states.id', 'addresses.state_id')
+            // ->join('aditional_properties', 'aditional_properties.property_id', 'properties.id')
+            ->find($id);
         // $property = Property::where('properties.id', $id)->join('images', 'images.imageable_id', 'properties.id')->get();
         $count = 1;
         $services = AditionalProperties::where('property_id', $id)->get();
