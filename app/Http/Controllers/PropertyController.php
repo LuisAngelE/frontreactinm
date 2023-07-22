@@ -61,6 +61,13 @@ class PropertyController extends BaseController
             });
         }
 
+        if ($request->has("tipo")) {
+            $tipo = $request->input("tipo");
+            $properties = $properties->whereHas('rules', function ($query) use ($tipo) {
+                $query->where('services.name', $tipo);
+            });
+        }
+
         $properties = $properties->get();
 
         $count = 1;
