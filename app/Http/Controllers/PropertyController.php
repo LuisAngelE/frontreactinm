@@ -238,19 +238,16 @@ class PropertyController extends BaseController
         }
     }
 
-    public
-    function book(Request $request)
+    public function book(Request $request)
     {
         $request->validate([
             'name' => 'required|string',
             'message' => 'required',
             'phone' => 'required|string',
             'email' => 'required|email',
-            'property_id' => 'required',
         ]);
-
-        $property = Property::findOrFail($request->input('property_id'));
-
+        
+        $property = Property::with('bookings')->findOrFail($request->input('property_id'));
         $book = $property->bookings()->create([
             'name' => $request->input('name'),
             'message' => $request->input('message'),
@@ -260,6 +257,8 @@ class PropertyController extends BaseController
 
         //!Envio de emails a usuarios
         Mail::to($request->email)->send(new booksend($book));
+        return $book;
+        
     }
 
     /*Este código maneja la subida de imágenes a un objeto de propiedad*/
