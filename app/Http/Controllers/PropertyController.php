@@ -74,14 +74,14 @@ class PropertyController extends BaseController
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
+                    //$image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
             }
         }
-        return $this->successResponse(['data' => $properties], 201);
+        return $this->successResponse(['data' => $properties], 200);
     }
 
     /*Guarda todos los datos del inmueble en base de datos*/
@@ -284,7 +284,7 @@ class PropertyController extends BaseController
                 $image = file_get_contents($request->file('file')->path());
                 $base64Image = base64_encode($image);
                 $path = "properties";
-                $url = $this->saveImages($base64Image, $path, $property->id . '_' . $count);
+                $url = $this->saveImages($base64Image, $path, $property->id . '_' . $count);                
                 $property->images()->create([
                     "url" => $url,
                 ]);
@@ -304,20 +304,19 @@ class PropertyController extends BaseController
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    // $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    //$image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    //$image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
                     $count++;
                 }
                 $count = 1;
-            }
+            }   
         }
         // if ($properties->images) {
         //     foreach ($properties as $property) {
         //         $count++;
         //     }
         // }
-        return $this->successResponse(['data' => $properties], 201);
+        return $this->successResponse(['data' => $properties], 200);
     }
 
     /*Este código publica una propiedad pendiente especificada por su ID*/
@@ -457,14 +456,14 @@ class PropertyController extends BaseController
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
+                    //$image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
-            }
+            }   
         }
-        return $this->successResponse(['data' => $properties], 201);
+        return $this->successResponse(['data' => $properties], 200);
     }
 
     /*Eliminar imagenes*/
