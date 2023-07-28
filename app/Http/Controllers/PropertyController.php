@@ -291,8 +291,8 @@ class PropertyController extends BaseController
                 $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')->findOrFail($property_id);
                 if ($property->images) {
                     foreach ($property->images as $image) {
-                        // $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/properties/' . $property->id . '_' . $count;
-                        $image->url = $this->getS3URL($path , $property->id . '_' . $count);
+                        $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                        // $image->url = $this->getS3URL($path , $property->id . '_' . $count);
                         $count++;
                     }
                     $count = 1;
