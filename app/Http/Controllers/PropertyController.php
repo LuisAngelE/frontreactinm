@@ -74,11 +74,11 @@ class PropertyController extends BaseController
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    //$image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    //$image->url = $this->getS3URL('properties', $property->id . '_' . $count);
                     $count++;
                 }
-                $count = 1;     
+                $count = 1;
             }
         }
         return $this->successResponse(['data' => $properties], 200);
