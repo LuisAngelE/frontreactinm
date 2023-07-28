@@ -305,8 +305,8 @@ class PropertyController extends BaseController
             if ($property->images) {
                 foreach ($property->images as $image) {
                     // $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
-                    //$image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    //$image->url = $this->getS3URL('properties', $property->id . '_' . $count);
                     $count++;
                 }
                 $count = 1;
