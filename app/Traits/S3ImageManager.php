@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\Storage;
 trait S3ImageManager
 {
 
-    protected function  saveImages($base_64, $path, $name)
+    protected function saveImages($base_64, $path, $name)
     {
         $base_64 = Str::replaceLast('data:image/png;base64,', '', $base_64);
         $base_64 = Str::replaceLast('data:image/jpg;base64,', '', $base_64);
         $base_64 = Str::replaceLast('data:image/jpeg;base64,', '', $base_64);
-        $base_64 = Str::replaceLast(' ', '+', $base_64);
+        $base_64 = Str::replaceLast('', '+', $base_64);
 
         $image = base64_decode($base_64);
 

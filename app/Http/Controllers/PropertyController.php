@@ -162,7 +162,7 @@ class PropertyController extends BaseController
 
 
     /*Actuliza todos los datos del inmueble*/
-    public function update(Request $request)
+    public function update(Request $request, $id)
     {
         try {
             $vali = Validator::make($request->all(), [
@@ -246,7 +246,7 @@ class PropertyController extends BaseController
             'phone' => 'required|string',
             'email' => 'required|email',
         ]);
-        
+
         $property = Property::with('bookings')->findOrFail($request->input('property_id'));
         $book = $property->bookings()->create([
             'name' => $request->input('name'),
@@ -258,7 +258,7 @@ class PropertyController extends BaseController
         //!Envio de emails a usuarios
         Mail::to($request->email)->send(new booksend($book));
         return $book;
-        
+
     }
 
     /*Este código maneja la subida de imágenes a un objeto de propiedad*/
@@ -272,19 +272,14 @@ class PropertyController extends BaseController
             if ($validate->fails()) {
                 return response()->json($validate->errors()->all(), 400);
             }
-
-            // $id=1;
-            $propert = Property::withCount('images')->findOrFail($property_id);
             $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')->findOrFail($property_id);
             $services = AditionalProperties::where('property_id', $property->id)->get();
-            // if (!$request->hasFile('image'))
-            //     return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
             if ($request->hasFile('file')) {
-                $count = $propert->images_count != 0 ? $propert->images_count + 1 : 1;
+                $count = $property->images_count != 0 ? $property->images_count + 1 : 1;
                 $image = file_get_contents($request->file('file')->path());
                 $base64Image = base64_encode($image);
                 $path = "properties";
-                $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $count);                
+                $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $count);
                 $property->images()->create([
                     "url" => $url,
                 ]);
@@ -298,10 +293,10 @@ class PropertyController extends BaseController
                     }
                     $count = 1;
                 }
-                return $this->successResponse(['data' => $property, 'services' => $services], 201);
+                return $this->successResponse(['data' => $property, 'services' => $services], 200);
             }
-        } catch (e) {
-            return response()->json(['message' => e . message], 500);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
 
@@ -319,7 +314,7 @@ class PropertyController extends BaseController
                     $count++;
                 }
                 $count = 1;
-            }   
+            }
         }
         // if ($properties->images) {
         //     foreach ($properties as $property) {
@@ -471,7 +466,7 @@ class PropertyController extends BaseController
                     $count++;
                 }
                 $count = 1;
-            }   
+            }
         }
         return $this->successResponse(['data' => $properties], 200);
     }
