@@ -86,7 +86,47 @@ class PropertyController extends BaseController
         }
         return $this->successResponse(['data' => $properties], 200);
     }
+    public function indexAdmin(Request $request)
+    {
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
+        ->where('status', 3)
+        ->latest();
 
+        if ($request->has("tipo")) {
+            $tipo = $request->input("tipo");
+            $properties = $properties->whereHas('rules', function ($query) use ($tipo) {
+                $query->where('services.name', $tipo);
+            });
+        }
+
+        if ($request->has("categoria")) {
+            $categoria = $request->input("categoria");
+            $properties = $properties->whereHas('category', function ($query) use ($categoria) {
+                $query->where('name', $categoria);
+            });
+        }
+
+        if ($request->has("name")) {
+            $name = $request->input("name");
+            $properties->where(function ($query) use ($name) {
+                $query->where('name', 'like', '%' . $name . '%')
+                    ->orWhereHas('address', function ($query) use ($name) {
+                        $query->where('street_name', 'like', '%' . $name . '%');
+                    });
+            });
+        }
+
+        if ($request->has("tipo")) {
+            $tipo = $request->input("tipo");
+            $properties = $properties->whereHas('rules', function ($query) use ($tipo) {
+                $query->where('services.name', $tipo);
+            });
+        }
+
+        $properties = $properties->get();
+
+        return $this->successResponse(['data' => $properties], 200);
+    }
     /*Guarda todos los datos del inmueble en base de datos*/
     public function store(Request $request)
     {
@@ -290,19 +330,8 @@ class PropertyController extends BaseController
                 $property->images()->create([
                     "url" => $url,
                 ]);
-                $count ++;
-                $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')->findOrFail($property_id);
-                if ($property->images) {
-                    foreach ($property->images as $image) {
-                        //Para entorno local
-                        //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
-    
-                        //para entorno de produccion
-                        $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                        $count++;
-                    }
-                    $count = 1;
-                }
+                $count++;
+
                 return $this->successResponse(['data' => $property, 'services' => $services], 201);
             }
         } catch (e) {
@@ -315,25 +344,6 @@ class PropertyController extends BaseController
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
             ->where('status', Property::PENDING)->latest()->get();
-        $count = 1;
-        foreach ($properties as $property) {
-            if ($property->images) {
-                foreach ($property->images as $image) {
-                    //Para entorno local
-                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
-
-                    //para entorno de produccion
-                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $count++;
-                }
-                $count = 1;
-            }
-        }
-        // if ($properties->images) {
-        //     foreach ($properties as $property) {
-        //         $count++;
-        //     }
-        // }
         return $this->successResponse(['data' => $properties], 200);
     }
 
@@ -403,6 +413,14 @@ class PropertyController extends BaseController
         }
         return $this->successResponse(['data' => $property, "services" => $services], 201);
     }
+
+    public function showAdmin($id)
+    {
+        $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')->find($id);
+        $services = AditionalProperties::where('property_id', $id)->get();
+        return $this->successResponse(['data' => $property, "services" => $services], 201);
+    }
+
 
     /*Elimina la categoria en base de datos*/
     public function destroy($id)

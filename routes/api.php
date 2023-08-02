@@ -88,3 +88,7 @@ Route::delete('/AditionalService/{id}', [AditionalPropertiesController::class, '
 /*Estos endpoints no estan en uso*/
 Route::post('/roles', [PermissionController::class, 'roles']);
 Route::post('/asig_rol', [PermissionController::class, 'asig_rol']);
+
+/**Endpoints para admin React */
+Route::get('/propertiesAdmin', [PropertyController::class, 'indexAdmin']);
+Route::get('/showAdmin/{id}', [PropertyController::class, 'showAdmin']);
