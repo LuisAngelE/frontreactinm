@@ -74,8 +74,11 @@ class PropertyController extends BaseController
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    //$image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    //Para entorno local
+                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+
+                    //para entorno de produccion
+                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
@@ -159,8 +162,7 @@ class PropertyController extends BaseController
             return response()->json(['message' => e . message], 500);
         }
     }
-
-
+    
     /*Actuliza todos los datos del inmueble*/
     public function update(Request $request, $id)
     {
@@ -272,10 +274,15 @@ class PropertyController extends BaseController
             if ($validate->fails()) {
                 return response()->json($validate->errors()->all(), 400);
             }
+
+            // $id=1;
+            $propert = Property::withCount('images')->findOrFail($property_id);
             $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')->findOrFail($property_id);
             $services = AditionalProperties::where('property_id', $property->id)->get();
+            // if (!$request->hasFile('image'))
+            //     return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
             if ($request->hasFile('file')) {
-                $count = $property->images_count != 0 ? $property->images_count + 1 : 1;
+                $count = $propert->images_count != 0 ? $propert->images_count + 1 : 1;
                 $image = file_get_contents($request->file('file')->path());
                 $base64Image = base64_encode($image);
                 $path = "properties";
@@ -287,16 +294,19 @@ class PropertyController extends BaseController
                 $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')->findOrFail($property_id);
                 if ($property->images) {
                     foreach ($property->images as $image) {
-                         $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                        // $image->url = $this->getS3URL($path , $property->id . '_' . $count);
+                        //Para entorno local
+                        //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+    
+                        //para entorno de produccion
+                        $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                         $count++;
                     }
                     $count = 1;
                 }
-                return $this->successResponse(['data' => $property, 'services' => $services], 200);
+                return $this->successResponse(['data' => $property, 'services' => $services], 201);
             }
-        } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+        } catch (e) {
+            return response()->json(['message' => e . message], 500);
         }
     }
 
@@ -309,8 +319,11 @@ class PropertyController extends BaseController
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    //$image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    //Para entorno local
+                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+
+                    //para entorno de produccion
+                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
@@ -368,7 +381,6 @@ class PropertyController extends BaseController
     /*Este código define una función show que recupera una propiedad con el id proporcionado de la base de datos.*/
     public function show($id)
     {
-
         $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')
             // ->join('addresses', 'properties.id', 'addresses.addressable_id')
             // ->join('states', 'states.id', 'addresses.state_id')
@@ -380,9 +392,14 @@ class PropertyController extends BaseController
 
         if ($property->images) {
             foreach ($property->images as $image) {
-                $image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                //Para entorno local
+                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+
+                //para entorno de produccion
+                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                 $count++;
             }
+            $count = 1;
         }
         return $this->successResponse(['data' => $property, "services" => $services], 201);
     }
@@ -461,8 +478,11 @@ class PropertyController extends BaseController
         foreach ($properties as $property) {
             if ($property->images) {
                 foreach ($property->images as $image) {
-                    $image->url = 'https://c21mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    //$image->url = $this->getS3URL('properties', $property->id . '_' . $count);
+                    //Para entorno local
+                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+
+                    //para entorno de produccion
+                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                     $count++;
                 }
                 $count = 1;
