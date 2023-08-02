@@ -86,47 +86,18 @@ class PropertyController extends BaseController
         }
         return $this->successResponse(['data' => $properties], 200);
     }
+
     public function indexAdmin(Request $request)
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
-        ->where('status', 3)
-        ->latest();
-
-        if ($request->has("tipo")) {
-            $tipo = $request->input("tipo");
-            $properties = $properties->whereHas('rules', function ($query) use ($tipo) {
-                $query->where('services.name', $tipo);
-            });
-        }
-
-        if ($request->has("categoria")) {
-            $categoria = $request->input("categoria");
-            $properties = $properties->whereHas('category', function ($query) use ($categoria) {
-                $query->where('name', $categoria);
-            });
-        }
-
-        if ($request->has("name")) {
-            $name = $request->input("name");
-            $properties->where(function ($query) use ($name) {
-                $query->where('name', 'like', '%' . $name . '%')
-                    ->orWhereHas('address', function ($query) use ($name) {
-                        $query->where('street_name', 'like', '%' . $name . '%');
-                    });
-            });
-        }
-
-        if ($request->has("tipo")) {
-            $tipo = $request->input("tipo");
-            $properties = $properties->whereHas('rules', function ($query) use ($tipo) {
-                $query->where('services.name', $tipo);
-            });
-        }
-
+            ->where('status', 3)
+            ->latest();
+            
         $properties = $properties->get();
 
         return $this->successResponse(['data' => $properties], 200);
     }
+    
     /*Guarda todos los datos del inmueble en base de datos*/
     public function store(Request $request)
     {
@@ -202,7 +173,7 @@ class PropertyController extends BaseController
             return response()->json(['message' => e . message], 500);
         }
     }
-    
+
     /*Actuliza todos los datos del inmueble*/
     public function update(Request $request, $id)
     {
@@ -300,7 +271,6 @@ class PropertyController extends BaseController
         //!Envio de emails a usuarios
         Mail::to($request->email)->send(new booksend($book));
         return $book;
-
     }
 
     /*Este código maneja la subida de imágenes a un objeto de propiedad*/
@@ -491,24 +461,10 @@ class PropertyController extends BaseController
     /*Muestra todos los inmuebles almacenados en BD*/
     public function allProperty()
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->get();
-        $count = 1;
-        foreach ($properties as $property) {
-            if ($property->images) {
-                foreach ($property->images as $image) {
-                    //Para entorno local
-                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
-
-                    //para entorno de produccion
-                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $count++;
-                }
-                $count = 1;
-            }
-        }
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->get();        
         return $this->successResponse(['data' => $properties], 200);
     }
-
+    
     /*Eliminar imagenes*/
     public function deleteImage(Request $request)
     {
