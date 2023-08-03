@@ -301,6 +301,8 @@ class PropertyController extends BaseController
                     "url" => $url,
                 ]);
                 $count++;
+                $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category')->findOrFail($property_id);
+
 
                 return $this->successResponse(['data' => $property, 'services' => $services], 201);
             }
@@ -314,6 +316,7 @@ class PropertyController extends BaseController
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
             ->where('status', Property::PENDING)->latest()->get();
+
         return $this->successResponse(['data' => $properties], 200);
     }
 
