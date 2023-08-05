@@ -106,8 +106,6 @@ class PropertyController extends BaseController
                 'name'  => 'required',
                 'description'  => 'required',
                 'category_id'  => 'required',
-                // 'user_id'  => 'required',
-                // 'status'  => 'required',
                 'rule_id'  => 'required',
                 'final_price'  => 'required',
                 'age'  => 'required',
@@ -123,6 +121,7 @@ class PropertyController extends BaseController
                 'colony' => 'required',
                 'street_name' => 'required',
                 'number_building' => 'required',
+                'number_int' => 'required',
                 'iframe' => 'required',
             ]);
 
@@ -132,10 +131,8 @@ class PropertyController extends BaseController
 
             $property = Property::create([
                 'name' => $request->input('name'),
-                //            'address' => $request->input('address'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
-
                 'user_id' => auth()->user()->id,
                 'status' => Property::PENDING,
             ]);
@@ -147,8 +144,6 @@ class PropertyController extends BaseController
             );
 
             $property->details()->create([
-                //            'latitude'=> $request->input('latitude',),
-                //            'longitude'=> $request->input('longitude',),
                 'age' => $request->input('age',),
                 'rooms' => $request->input('rooms',),
                 'parking' => $request->input('parking',),
@@ -158,15 +153,14 @@ class PropertyController extends BaseController
                 'size_total' => $request->input('size_total',),
             ]);
             $property->address()->create([
-                //        'person_name'=> $request->input('person_name'),
                 'postal_code' => $request->input('postal_code'),
                 'state_id' => $request->input('state_id'),
                 'municipality_id' => $request->input('municipality_id'),
                 'colony' => $request->input('colony'),
                 'street_name' => $request->input('street_name'),
                 'number_building' => $request->input('number_building'),
+                'number_int' => $request->input('number_int'),
                 'iframe' => $request->input('iframe'),
-                //        'references'=> $request->input('references'),
             ]);
             return $this->successResponse(['data' => $property, "message" => 'La propiedad se registro correctamente'], 201);
         } catch (e) {
@@ -183,8 +177,6 @@ class PropertyController extends BaseController
                 'description'  => 'required',
                 'category_id'  => 'required',
                 'property_id'  => 'required',
-                // 'user_id'  => 'required',
-                // 'status'  => 'required',
                 'rule_id'  => 'required',
                 'final_price'  => 'required',
                 'age'  => 'required',
@@ -200,6 +192,7 @@ class PropertyController extends BaseController
                 'colony' => 'required',
                 'street_name' => 'required',
                 'number_building' => 'required',
+                'number_int' => 'required',
                 'iframe' => 'required',
             ]);
 
@@ -213,7 +206,6 @@ class PropertyController extends BaseController
                 'name' => $request->input('name'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
-                //            'user_id' => auth()->user()->id,
                 'status' => Property::PENDING
             ]);
             $property->rules()->sync([$request->input('rule_id') => ['final_price' => $request->input('final_price')]]);
@@ -231,7 +223,6 @@ class PropertyController extends BaseController
                 'bathroom' => $request->input('bathroom',),
                 'size' => $request->input('size',),
                 'size_total' => $request->input('size_total',),
-                'laundry_room' => $request->input('laundry_room'),
             ]);
             $property->address()->update([
                 'postal_code' => $request->input('postal_code'),
@@ -240,12 +231,11 @@ class PropertyController extends BaseController
                 'colony' => $request->input('colony'),
                 'street_name' => $request->input('street_name'),
                 'number_building' => $request->input('number_building'),
+                'number_int' => $request->input('number_int'),
                 'iframe' => $request->input('iframe'),
-                'fractionamient' => $request->input('name_fractionamient'),
-                'lote' => $request->input('lote'),
-                'apple_house' => $request->input('apple_house'),
             ]);
-            return $this->response()->json(['data' => $property, 'message' => 'La propiedad se registro correctamente'], 201);
+            return $property;
+            return $this->response()->json(['data' => $property, 'message' => 'La propiedad se edito correctamente'], 201);
         } catch (e) {
             return response()->json(['message' => e . message], 500);
         }
@@ -268,9 +258,10 @@ class PropertyController extends BaseController
             'email' => $request->input('email'),
         ]);
 
+        return $book;
+
         //!Envio de emails a usuarios
         Mail::to($request->email)->send(new booksend($book));
-        return $book;
     }
 
     /*Este código maneja la subida de imágenes a un objeto de propiedad*/
@@ -376,10 +367,10 @@ class PropertyController extends BaseController
         if ($property->images) {
             foreach ($property->images as $image) {
                 //Para entorno local
-                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
 
                 //para entorno de produccion
-                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                 $count++;
             }
             $count = 1;

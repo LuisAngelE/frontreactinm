@@ -50,7 +50,7 @@ Route::get('/approve-properties', [PropertyController::class, 'Approve']);
 Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'BackPublishProperty']);
 
 /*Endpont para actulizar los datos del inmueble*/
-Route::post('/update/p', [PropertyController::class, 'update']);
+Route::post('/update/p/{id}', [PropertyController::class, 'update']);
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();

@@ -16,6 +16,7 @@ class Address extends Model
         'colony',
         'street_name',
         'number_building',
+        'number_int',
         'municipality_id',
         'iframe',
         'fractionamient',
