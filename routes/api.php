@@ -22,7 +22,7 @@ Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
 Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 
 /*Endpoinst de para saber los estados y municipios*/
-Route::get('states/municipalities/{state_id} ', [\App\Http\Controllers\StateController::class, 'getMunicipalitiesByState']);
+Route::get('states/municipalities/{state_id}', [\App\Http\Controllers\StateController::class, 'getMunicipalitiesByState']);
 Route::get('states', [StateController::class, 'index']);
 
 /*Endpoin para saber si es renta, venta o ambos*/

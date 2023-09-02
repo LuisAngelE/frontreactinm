@@ -176,7 +176,6 @@ class PropertyController extends BaseController
                 'name'  => 'required',
                 'description'  => 'required',
                 'category_id'  => 'required',
-                'property_id'  => 'required',
                 'rule_id'  => 'required',
                 'final_price'  => 'required',
                 'age'  => 'required',
@@ -206,7 +205,7 @@ class PropertyController extends BaseController
                 'name' => $request->input('name'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
-                'status' => Property::PENDING
+                'status' =>  $request->input('status'),
             ]);
             $property->rules()->sync([$request->input('rule_id') => ['final_price' => $request->input('final_price')]]);
             $property->rules()->sync(
@@ -391,8 +390,8 @@ class PropertyController extends BaseController
     {
         $property = Property::findOrFail($id);
         $property->delete();
-        return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente'], 200);
-    }
+        return $this->successResponse(['message' => 'La propiedad se ha eliminado exitosamente'], 200);
+    }   
 
     /*Este código define una función countProperty que cuenta el número total de propiedades almacenadas en la base de datos utilizando el método count()*/
     public function countProperty()
