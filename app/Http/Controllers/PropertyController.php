@@ -8,7 +8,7 @@ ya sea para definir nuevas clases, validar solicitudes o utilizar controladores 
 use App\Models\Property;
 use App\Models\Service;
 use App\Models\Image;
-use App\Traits\S3ImageManager;
+use App\Traits\S3ImageManager;  
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
@@ -36,18 +36,19 @@ class PropertyController extends BaseController
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
             ->where('status', 3)
             ->latest();
+    
+        $tipos = $request->input("tipos");
+        $categorias = $request->input("categorias");
 
-        if ($request->has("tipo")) {
-            $tipo = $request->input("tipo");
-            $properties = $properties->whereHas('rules', function ($query) use ($tipo) {
-                $query->where('services.name', $tipo);
+        if (!empty(array_filter($tipos))) {
+            $properties = $properties->whereHas('rules', function ($query) use ($tipos) {
+                $query->whereIn('services.name', $tipos);
             });
         }
-
-        if ($request->has("categoria")) {
-            $categoria = $request->input("categoria");
-            $properties = $properties->whereHas('category', function ($query) use ($categoria) {
-                $query->where('name', $categoria);
+        
+        if (!empty(array_filter($categorias))) {
+            $properties = $properties->whereHas('category', function ($query) use ($categorias) {
+                $query->whereIn('name', $categorias);
             });
         }
 
@@ -61,10 +62,9 @@ class PropertyController extends BaseController
             });
         }
 
-        if ($request->has("tipo")) {
-            $tipo = $request->input("tipo");
-            $properties = $properties->whereHas('rules', function ($query) use ($tipo) {
-                $query->where('services.name', $tipo);
+        if (!empty(array_filter($tipos))) {
+            $properties = $properties->whereHas('rules', function ($query) use ($tipos) {
+                $query->whereIn('services.name', $tipos);
             });
         }
 
@@ -92,12 +92,12 @@ class PropertyController extends BaseController
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
             ->where('status', 3)
             ->latest();
-            
+
         $properties = $properties->get();
 
         return $this->successResponse(['data' => $properties], 200);
     }
-    
+
     /*Guarda todos los datos del inmueble en base de datos*/
     public function store(Request $request)
     {
@@ -391,7 +391,7 @@ class PropertyController extends BaseController
         $property = Property::findOrFail($id);
         $property->delete();
         return $this->successResponse(['message' => 'La propiedad se ha eliminado exitosamente'], 200);
-    }   
+    }
 
     /*Este código define una función countProperty que cuenta el número total de propiedades almacenadas en la base de datos utilizando el método count()*/
     public function countProperty()
@@ -454,10 +454,10 @@ class PropertyController extends BaseController
     /*Muestra todos los inmuebles almacenados en BD*/
     public function allProperty()
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->get();        
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')->latest()->get();
         return $this->successResponse(['data' => $properties], 200);
     }
-    
+
     /*Eliminar imagenes*/
     public function deleteImage(Request $request)
     {
