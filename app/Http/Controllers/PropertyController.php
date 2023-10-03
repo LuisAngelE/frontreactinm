@@ -37,10 +37,10 @@ class PropertyController extends BaseController
             ->where('status', 3)
             ->latest();
     
-        $tipos = $request->input("tipos");
-        $categorias = $request->input("categorias");
+        //$tipos = $request->input("tipos");
+        //$categorias = $request->input("categorias");
 
-        if (!empty(array_filter($tipos))) {
+        /* if (!empty(array_filter($tipos))) {
             $properties = $properties->whereHas('rules', function ($query) use ($tipos) {
                 $query->whereIn('services.name', $tipos);
             });
@@ -50,6 +50,24 @@ class PropertyController extends BaseController
             $properties = $properties->whereHas('category', function ($query) use ($categorias) {
                 $query->whereIn('name', $categorias);
             });
+        } */
+
+        $tipos = $request->input("tipos");
+        $categorias = $request->input("categorias");
+    
+        // Verificar si $tipos y $categorias son arrays válidos
+        if (!empty($tipos) && is_array($tipos) && !empty($categorias) && is_array($categorias)) {
+            if (!empty(array_filter($tipos))) {
+                $properties = $properties->whereHas('rules', function ($query) use ($tipos) {
+                    $query->whereIn('services.name', $tipos);
+                });
+            }
+    
+            if (!empty(array_filter($categorias))) {
+                $properties = $properties->whereHas('category', function ($query) use ($categorias) {
+                    $query->whereIn('name', $categorias);
+                });
+            }
         }
 
         if ($request->has("name")) {
@@ -62,11 +80,14 @@ class PropertyController extends BaseController
             });
         }
 
-        if (!empty(array_filter($tipos))) {
-            $properties = $properties->whereHas('rules', function ($query) use ($tipos) {
-                $query->whereIn('services.name', $tipos);
-            });
+        if (!empty($tipos) && is_array($tipos)){
+            if (!empty(array_filter($tipos))) {
+                $properties = $properties->whereHas('rules', function ($query) use ($tipos) {
+                    $query->whereIn('services.name', $tipos);
+                });
+            }
         }
+        
 
         $properties = $properties->get();
 
