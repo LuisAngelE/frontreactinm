@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AditionalPropertiesController;
+use App\Http\Controllers\View3DController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\VerifyAccount;
 use App\Http\Controllers\CategoryController;
@@ -81,9 +82,14 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 Route::get('verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
 Route::post('verify-account-check', [VerifyAccount::class, 'verifyCode']);
 });
+
 /**Endpoints para agregar los serivicos de la propiedad */
 Route::post('/AditionalService', [AditionalPropertiesController::class, 'store']);
 Route::delete('/AditionalService/{id}', [AditionalPropertiesController::class, 'destroy']);
+
+/**Endpoints para agregar la vista 3D de la propiedad */
+Route::post('/View3D', [View3DController::class, 'store']);
+Route::delete('/View3D/{id}', [View3DController::class, 'destroy']);
 
 /*Estos endpoints no estan en uso*/
 Route::post('/roles', [PermissionController::class, 'roles']);
