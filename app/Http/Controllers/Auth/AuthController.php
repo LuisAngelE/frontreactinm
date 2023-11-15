@@ -39,17 +39,19 @@ class   AuthController extends BaseController
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'password' => Hash::make($request->input('password')),
-
+            'last_name' => $request->input('last_name'),
+            'phone_number' => $request->input('phone_number'),
+            'type_user' => $request->input('type_user'),
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
 //        $this->sendCodeByEmail();
-        if($request->role_id){
+        if($request->type_user){
             $user->email_verified_at = now();
             $user->save();
         }
         $user->hasVerifiedEmail = false;
-        $user->roles()->attach($request->role_id ?? 3);
+        // $user->roles()->attach($request->role_id ?? 3);
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
     }
 

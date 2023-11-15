@@ -54,7 +54,15 @@ Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'Bac
 Route::post('/update/p/{id}', [PropertyController::class, 'update']);
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+    $user = $request->user();
+
+    return response()->json([
+        'id' => $user->id,
+        'name' => $user->name,
+        'email' => $user->email,
+        'type_user' => $user->type_user,
+        // Agrega cualquier otro dato que desees incluir en la respuesta
+    ]);
 });
 
 /*Endpoints para mostrar propiedades o inmuebles y usuarios en general*/

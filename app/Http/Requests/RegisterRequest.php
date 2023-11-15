@@ -27,7 +27,9 @@ class RegisterRequest extends FormRequest
             'name' => 'required|string|max:50',
             'email' => 'required|unique:users|string|email|max:255',
             'password' => 'required|confirmed|string|min:8',
-            'role_id' => 'nullable|integer'
+            'type_user' => 'nullable|integer|required',
+            'last_name' => 'required|string|max:255',
+            'phone_number' => 'required'
         ];
     }
 
@@ -46,6 +48,10 @@ class RegisterRequest extends FormRequest
         return [
             'email' => 'correo electronico',
             'password' => 'contraseña',
+            'phone_number' => 'Telefono',
+            'name' => 'Nombre',
+            'last_name' => 'Apellido',
+            'type_user' => 'Tipo de persona'
         ];
     }
 }

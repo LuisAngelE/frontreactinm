@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Address;
 use App\Models\Property;
 use App\Models\PropertyDetail;
@@ -23,8 +22,8 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             MunicipalitySeeder::class,
             ServiceSeeder::class,
-            RoleSeeder::class,
-
+            UsersTableSeeder::class,
+            RoleSeeder::class
         ]);
         \App\Models\User::factory(10)->create();
 //        \App\Models\Contact::factory(10)->create();
