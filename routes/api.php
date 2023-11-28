@@ -55,7 +55,7 @@ Route::post('/update/p/{id}', [PropertyController::class, 'update']);
 /**Endpoint para index de superAdmin */
 Route::get('/propertiesSuperAdmin', [PropertyController::class, 'IndexSuperAdmin']);
 /**Endpoint para index de propiedades por usuario */
-Route::get('/propertiesPerUser', [PropertyController::class, 'IndexPerTypeUser']);
+Route::get('/propertiesPerUser/{id}', [PropertyController::class, 'IndexPerTypeUser']);
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     $user = $request->user();
 

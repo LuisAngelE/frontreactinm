@@ -16,6 +16,7 @@ use App\Models\AditionalProperties;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class PropertyController extends BaseController
 {
@@ -113,11 +114,12 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
-    public function IndexPerTypeUser(Request $request){
-        $user = Auth::user($request->user_id);
+    public function IndexPerTypeUser($id){
+
+        $user = Auth::user($id);
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
         ->where('status', 3)
-        ->where('user_id', $user->id)
+        ->where('user_id', $id)
         ->latest();
         $properties = $properties->get();
 
