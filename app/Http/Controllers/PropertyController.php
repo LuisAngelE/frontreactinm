@@ -103,6 +103,27 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
+    public function IndexSuperAdmin(Request $request){
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
+        ->where('status', 3)
+        ->latest();
+
+        $properties = $properties->get();
+
+        return $this->successResponse(['data' => $properties], 200);
+    }
+
+    public function IndexPerTypeUser(Request $request){
+        $user = Auth::user($request->user_id);
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
+        ->where('status', 3)
+        ->where('user_id', $user->id)
+        ->latest();
+        $properties = $properties->get();
+
+        return $this->successResponse(['data' => $properties], 200);
+    }
+
     /*Guarda todos los datos del inmueble en base de datos*/
     public function store(Request $request)
     {

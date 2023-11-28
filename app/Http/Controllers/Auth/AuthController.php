@@ -63,7 +63,7 @@ class   AuthController extends BaseController
         if (!Auth::attempt($request->only('email', 'password')))
             return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
 
-        $user = User::with('imageProfile')->with('roles.permissions:id,name')->where('email', $request->input('email'))->firstOrFail();
+        $user = User::with('imageProfile')->with('roles.per missions:id,name')->where('email', $request->input('email'))->firstOrFail();
         $token = $user->createToken('auth_token')->plainTextToken;
 
         if ($user->email_verified_at === NULL)

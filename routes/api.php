@@ -52,7 +52,10 @@ Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'Bac
 
 /*Endpont para actulizar los datos del inmueble*/
 Route::post('/update/p/{id}', [PropertyController::class, 'update']);
-
+/**Endpoint para index de superAdmin */
+Route::get('/propertiesSuperAdmin', [PropertyController::class, 'IndexSuperAdmin']);
+/**Endpoint para index de propiedades por usuario */
+Route::get('/propertiesPerUser', [PropertyController::class, 'IndexPerTypeUser']);
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     $user = $request->user();
 
@@ -61,6 +64,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
         'name' => $user->name,
         'email' => $user->email,
         'type_user' => $user->type_user,
+        'phone' => $user->phone_number,
         // Agrega cualquier otro dato que desees incluir en la respuesta
     ]);
 });
