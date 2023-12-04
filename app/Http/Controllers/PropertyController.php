@@ -332,8 +332,20 @@ class PropertyController extends BaseController
     /*Este código devuelve una lista de todas las propiedades pendientes de aprobación*/
     public function getPendingProperties()
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images')
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
             ->where('status', Property::PENDING)->latest()->get();
+
+        return $this->successResponse(['data' => $properties], 200);
+    }
+    
+    public function getPendingPropertiesuser($id){
+
+        $user = Auth::user($id);
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
+        ->where('status', Property::PENDING)
+        ->where('user_id', $id)
+        ->latest()
+        ->get();
 
         return $this->successResponse(['data' => $properties], 200);
     }

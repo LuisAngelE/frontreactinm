@@ -37,6 +37,7 @@ Route::post('property/images/{property_id}', [PropertyController::class, 'upload
 
 /*Endpoint para obtener el status como pendiente del inmubeble*/
 Route::get('pending/properties', [PropertyController::class, 'getPendingProperties']);
+Route::get('pending/propertiesuser/{id}', [PropertyController::class, 'getPendingPropertiesuser']);
 Route::post('properties/upload/image/', [PropertyController::class, 'saveImageProperty']);
 Route::resource('allProperty', PropertyController::class);
 Route::post('/deleteImage', [PropertyController::class, 'deleteImage']);
