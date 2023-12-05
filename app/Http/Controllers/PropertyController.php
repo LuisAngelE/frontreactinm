@@ -406,10 +406,10 @@ class PropertyController extends BaseController
         if ($property->images) {
             foreach ($property->images as $image) {
                 //Para entorno local
-                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
 
                 //para entorno de produccion
-                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                 $count++;
             }
             $count = 1;
