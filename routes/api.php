@@ -31,7 +31,7 @@ Route::get('sale/rules', RuleController::class);
 
 /*Este endpoint no esta en uso*/
 Route::post('property/book', [PropertyController::class, 'book']);
-
+//hgsasjgjdas
 /*Endpoint para subir image*/
 Route::post('property/images/{property_id}', [PropertyController::class, 'uploadImage']);
 
