@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 /*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
+
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Controllers\Auth\VerifyAccount;
@@ -45,8 +46,8 @@ class   AuthController extends BaseController
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
-//        $this->sendCodeByEmail();
-        if($request->type_user){
+        //        $this->sendCodeByEmail();
+        if ($request->type_user) {
             $user->email_verified_at = now();
             $user->save();
         }
@@ -59,7 +60,8 @@ class   AuthController extends BaseController
     public function login(Request $request)
     {
         $request->validate(
-            ['email' => 'required|string|email|max:255', 'password' => 'required|string',]);
+            ['email' => 'required|string|email|max:255', 'password' => 'required|string',]
+        );
         if (!Auth::attempt($request->only('email', 'password')))
             return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
 
@@ -71,10 +73,23 @@ class   AuthController extends BaseController
         else
             $user->hasVerifiedEmail = true;
 
-        if ($user->imageProfile)
-           $user->image  = $this->getS3URL($user->imageProfile->url, 'images');
-        else
-            $user->image  = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Default_pfp.svg/1200px-Default_pfp.svg.png';
+        if ($user->imageProfile && $user->imageProfile->url) {
+
+            $user->image  = $this->getS3URL($user->imageProfile->url, 'images');
+        } else {
+
+            $user->image  = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
+        }
+
+        $user = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'last_name' => $user->last_name,
+            'type_user' => $user->type_user,
+            'phone_number' => $user->phone_number,
+            'email' => $user->email,
+            'image' => $user->image,
+        ];
 
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
     }
@@ -87,7 +102,8 @@ class   AuthController extends BaseController
     }
 
     /*Devuelve la información del usuario autenticado actualmente*/
-    public function me(){
+    public function me()
+    {
         $user = auth()->user();
 
         if ($user->email_verified_at === NULL)
@@ -95,42 +111,57 @@ class   AuthController extends BaseController
         else
             $user->hasVerifiedEmail = true;
 
-        if ($user->imageProfile)
+        if ($user->imageProfile && $user->imageProfile->url) {
+
             $user->image = $this->getS3URL($user->imageProfile->url, 'images');
-        else
-            $user->image = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Default_pfp.svg/1200px-Default_pfp.svg.png';
+        } else {
+
+            $user->image = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
+        }
+
+        $user = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'last_name' => $user->last_name,
+            'type_user' => $user->type_user,
+            'phone_number' => $user->phone_number,
+            'email' => $user->email,
+            'image' => $user->image,
+        ];
         return $this->successResponse(['data' => $user]);
     }
 
     /*Este método recibe una solicitud para actualizar la imagen de perfil del usuario autenticado.*/
-    public function updateProfileImage(Request $request){
+    public function updateProfileImage(Request $request)
+    {
         $this->validate($request, [
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        $user = \auth()->user();
+        $user = auth()->user();
+
         if ($request->hasFile('image')) {
-            $image = file_get_contents($request->file('image')->path());
-            $base64Image = base64_encode($image);
-            $url = $this->saveImages($base64Image, "profile", $user->id);
-            $user->imageProfile()->updateOrCreate([
+            $url = $request->file('image')->storeAs('profile', "{$user->id}.{$request->image->extension()}");
+
+            $user->imageProfile()->updateOrCreate([], [
                 "url" => $url,
             ]);
-            $user->save();
+
             return $this->successResponse(['data' => $user]);
         }
-        return $this->successResponse(['message' => 'Su Perfil se ha actualizado Correctamente',  200]);
+
+        return $this->successResponse(['message' => 'Su perfil se ha actualizado correctamente'], 200);
     }
 
+
     /*Se actualiza la contraseña del usuario con la nueva contraseña proporcionada*/
-    public function resetPassword(Request $request){
+    public function resetPassword(Request $request)
+    {
         $user = Auth::user();
-        $validator = Validator::make($request->only(['old_password', 'password', 'password_confirmation']),[
-            'old_password' => 'required|string',
+        $validator = Validator::make($request->only(['password', 'password_confirmation']), [
             'password' => 'required|string|min:8|',
             'password_confirmation' => 'required|string|min:8|'
-        ],[
-            'old_password' => 'se requiere contraseña actual',
+        ], [
             'password' => 'se requiere nueva contrseña',
             'password_confirmation' => 'se requiere confirmar la contraseña'
         ]);
@@ -141,7 +172,6 @@ class   AuthController extends BaseController
             return $this->errorResponse('Las contraseñas no coinciden', 400);
 
         $user->update([
-            'old_password' => Hash::make($request->old_password),
             'password' => Hash::make($request->password),
             'password_confirmation' => Hash::make($request->password_confirmation),
         ]);
@@ -150,20 +180,20 @@ class   AuthController extends BaseController
 
     /*Si la validación es exitosa, se actualizan el nombre y el correo electrónico del usuario 
     con los valores proporcionados por el usuario a través de $user->name y $user->email. */
-    public function updateProfile(Request $request){
-    $user = auth()->user();
+    public function updateProfile(Request $request)
+    {
+        $user = auth()->user();
 
-    $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|unique:users,email,' . $user->id
-    ]);
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id
+        ]);
 
-    $user->name = $request->input('name');
-    $user->email = $request->input('email');
-    // $user->password = bcrypt($request->input('password'));
-    $user->save();
+        $user->name = $request->input('name');
+        $user->email = $request->input('email');
+        // $user->password = bcrypt($request->input('password'));
+        $user->save();
 
-    return $this->successResponse(['data' => $user]);
+        return $this->successResponse(['data' => $user]);
     }
-
 }
