@@ -4,6 +4,7 @@ use App\Http\Controllers\AditionalPropertiesController;
 use App\Http\Controllers\View3DController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\VerifyAccount;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RuleController;
@@ -29,8 +30,12 @@ Route::get('states', [StateController::class, 'index']);
 /*Endpoin para saber si es renta, venta o ambos*/
 Route::get('sale/rules', RuleController::class);
 
-/*Este endpoint no esta en uso*/
-Route::post('property/book', [PropertyController::class, 'book']);
+/*Estos endpoinst sirven para contactar al propietario de las casas */
+Route::get('visit', [BookingController::class, 'index']);
+Route::get('/visitTypeUser/{id}', [BookingController::class, 'indexTypeUser']);
+Route::post('property/book', [BookingController::class, 'store']);
+Route::delete('visitDestroy/{id}', [BookingController::class, 'destroy']);
+
 //hgsasjgjdas
 /*Endpoint para subir image*/
 Route::post('property/images/{property_id}', [PropertyController::class, 'uploadImage']);

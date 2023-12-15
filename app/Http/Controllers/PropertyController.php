@@ -8,7 +8,7 @@ ya sea para definir nuevas clases, validar solicitudes o utilizar controladores 
 use App\Models\Property;
 use App\Models\Service;
 use App\Models\Image;
-use App\Traits\S3ImageManager;  
+use App\Traits\S3ImageManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
@@ -40,7 +40,7 @@ class PropertyController extends BaseController
 
         $tipos = $request->input("tipos");
         $categorias = $request->input("categorias");
-    
+
         // Verificar si $tipos y $categorias son arrays válidos
         if (!empty($tipos) && is_array($tipos) && !empty($categorias) && is_array($categorias)) {
             if (!empty(array_filter($tipos))) {
@@ -48,7 +48,7 @@ class PropertyController extends BaseController
                     $query->whereIn('services.name', $tipos);
                 });
             }
-    
+
             if (!empty(array_filter($categorias))) {
                 $properties = $properties->whereHas('category', function ($query) use ($categorias) {
                     $query->whereIn('name', $categorias);
@@ -66,14 +66,14 @@ class PropertyController extends BaseController
             });
         }
 
-        if (!empty($tipos) && is_array($tipos)){
+        if (!empty($tipos) && is_array($tipos)) {
             if (!empty(array_filter($tipos))) {
                 $properties = $properties->whereHas('rules', function ($query) use ($tipos) {
                     $query->whereIn('services.name', $tipos);
                 });
             }
         }
-        
+
         $properties = $properties->get();
 
         $count = 1;
@@ -104,23 +104,25 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
-    public function IndexSuperAdmin(Request $request){
+    public function IndexSuperAdmin(Request $request)
+    {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
-        ->where('status', 3)
-        ->latest();
+            ->where('status', 3)
+            ->latest();
 
         $properties = $properties->get();
 
         return $this->successResponse(['data' => $properties], 200);
     }
 
-    public function IndexPerTypeUser($id){
+    public function IndexPerTypeUser($id)
+    {
 
         $user = Auth::user($id);
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
-        ->where('status', 3)
-        ->where('user_id', $id)
-        ->latest();
+            ->where('status', 3)
+            ->where('user_id', $id)
+            ->latest();
         $properties = $properties->get();
 
         return $this->successResponse(['data' => $properties], 200);
@@ -268,29 +270,6 @@ class PropertyController extends BaseController
         }
     }
 
-    public function book(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string',
-            'message' => 'required',
-            'phone' => 'required|string',
-            'email' => 'required|email',
-        ]);
-
-        $property = Property::with('bookings')->findOrFail($request->input('property_id'));
-        $book = $property->bookings()->create([
-            'name' => $request->input('name'),
-            'message' => $request->input('message'),
-            'phone' => $request->input('phone'),
-            'email' => $request->input('email'),
-        ]);
-
-        return $book;
-
-        //!Envio de emails a usuarios
-        Mail::to($request->email)->send(new booksend($book));
-    }
-
     /*Este código maneja la subida de imágenes a un objeto de propiedad*/
     public function uploadImage(Request $request, $property_id)
     {
@@ -337,15 +316,16 @@ class PropertyController extends BaseController
 
         return $this->successResponse(['data' => $properties], 200);
     }
-    
-    public function getPendingPropertiesuser($id){
+
+    public function getPendingPropertiesuser($id)
+    {
 
         $user = Auth::user($id);
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
-        ->where('status', Property::PENDING)
-        ->where('user_id', $id)
-        ->latest()
-        ->get();
+            ->where('status', Property::PENDING)
+            ->where('user_id', $id)
+            ->latest()
+            ->get();
 
         return $this->successResponse(['data' => $properties], 200);
     }
