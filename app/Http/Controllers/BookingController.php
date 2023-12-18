@@ -16,17 +16,16 @@ class BookingController extends BaseController
 {
     public function index()
     {
-        $bookVisit = Booking::all();
+        $bookVisit = Property::with('bookings')->whereHas('bookings')->get(['id', 'name']);
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
     public function indexTypeUser($id)
     {
         $user = Auth::user($id);
-        $bookVisit = Property::with('bookings')
-            ->where('user_id', $id)
+        $bookVisit = Property::where('user_id', $id)
             ->latest();
-        $bookVisit = $bookVisit->get();
+        $bookVisit = $bookVisit->get(['id', 'name'])->load('bookings');
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }
