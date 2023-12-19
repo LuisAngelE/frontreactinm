@@ -76,7 +76,7 @@ class   AuthController extends BaseController
         if ($user->imageProfile && $user->imageProfile->url) {
             //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
             
-           $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com/production/'.$user->imageProfile->url;
+           $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com/'.$user->imageProfile->url;
             // $this->getS3URL($user->imageProfile->url, 'images');
         } else {
 
@@ -158,17 +158,17 @@ class   AuthController extends BaseController
     public function updateProfileImage(Request $request)
     {
         try {
-            $this->validate($request, [
-                'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            ]);
-
+            // $this->validate($request, [
+            //     'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            // ]);
+            // return $request;
             $user = auth()->user();
 
             if ($request->hasFile('image')) {
                 $image = file_get_contents($request->file('image')->path());
                 $base64Image = base64_encode($image);
                 $url = $this->saveImages($base64Image, 'profile', "{$user->id}");
-
+                
                 $user->imageProfile()->updateOrCreate([], [
                     "url" => $url,
                 ]);
