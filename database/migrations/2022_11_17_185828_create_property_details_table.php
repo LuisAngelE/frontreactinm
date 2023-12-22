@@ -22,6 +22,7 @@ return new class extends Migration
             $table->integer('age');
             $table->integer('rooms');
             $table->integer('parking');
+            $table->integer('half_bath');
             $table->boolean('remodel');
             $table->integer('bathroom');
             $table->integer('laundry_room')->nullable();

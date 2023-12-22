@@ -22,10 +22,12 @@ class BookingController extends BaseController
 
     public function indexTypeUser($id)
     {
-        $user = Auth::user($id);
-        $bookVisit = Property::where('user_id', $id)
-            ->latest();
-        $bookVisit = $bookVisit->get(['id', 'name'])->load('bookings');
+        $user = Auth::user();
+
+        $bookVisit = Property::with('bookings')
+            ->where('user_id', $id)
+            ->whereHas('bookings')
+            ->get(['id', 'name']);
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }

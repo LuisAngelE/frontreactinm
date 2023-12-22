@@ -74,15 +74,12 @@ class   AuthController extends BaseController
             $user->hasVerifiedEmail = true;
 
         if ($user->imageProfile && $user->imageProfile->url) {
-            //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-            
-           $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com/'.$user->imageProfile->url;
-            // $this->getS3URL($user->imageProfile->url, 'images');
+            $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com' . $user->imageProfile->url;
         } else {
 
             $user->image  = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
         }
-        
+
         $user = [
             'id' => $user->id,
             'name' => $user->name,
@@ -114,10 +111,8 @@ class   AuthController extends BaseController
             $user->hasVerifiedEmail = true;
 
         if ($user->imageProfile && $user->imageProfile->url) {
-
-            $user->image = $this->getS3URL($user->imageProfile->url, 'images');
+            $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com' . $user->imageProfile->url;
         } else {
-
             $user->image = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
         }
 
@@ -133,45 +128,22 @@ class   AuthController extends BaseController
         return $this->successResponse(['data' => $user]);
     }
 
-    // public function updateProfileImagee(Request $request)
-    // {
-    //     $this->validate($request, [
-    //         'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-    //     ]);
-
-    //     $user = auth()->user();
-
-    //     if ($request->hasFile('image')) {
-    //         $url = $request->file('image')->storeAs('profile', "{$user->id}.{$request->image->extension()}");
-
-    //         $user->imageProfile()->updateOrCreate([], [
-    //             "url" => $url,
-    //         ]);
-
-    //         return $this->successResponse(['data' => $user]);
-    //     }
-
-    //     return $this->successResponse(['message' => 'Su perfil se ha actualizado correctamente'], 200);
-    // }
-
     /*Este método recibe una solicitud para actualizar la imagen de perfil del usuario autenticado.*/
     public function updateProfileImage(Request $request)
     {
         try {
-            // $this->validate($request, [
-            //     'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            // ]);
-            // return $request;
             $user = auth()->user();
 
             if ($request->hasFile('image')) {
                 $image = file_get_contents($request->file('image')->path());
                 $base64Image = base64_encode($image);
                 $url = $this->saveImages($base64Image, 'profile', "{$user->id}");
-                
+
                 $user->imageProfile()->updateOrCreate([], [
                     "url" => $url,
                 ]);
+                $user->image = $this->getS3URL($user->imageProfile->url, 'images');
+
 
                 return $this->successResponse(['data' => $user]);
             }

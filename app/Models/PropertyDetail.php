@@ -17,6 +17,7 @@ class PropertyDetail extends Model
         'parking',
         'remodel',
         'bathroom',
+        'half_bath',
         'size',
         'size_total',
         'laundry_room'

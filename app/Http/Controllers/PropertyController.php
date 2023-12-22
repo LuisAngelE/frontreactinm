@@ -143,6 +143,7 @@ class PropertyController extends BaseController
                 'parking'  => 'required',
                 'remodel'  => 'required',
                 'bathroom'  => 'required',
+                'half_bath'  => 'required',
                 'size'  => 'required',
                 'size_total'  => 'required',
                 'postal_code'  => 'required',
@@ -179,6 +180,7 @@ class PropertyController extends BaseController
                 'parking' => $request->input('parking',),
                 'remodel' => $request->input('remodel',),
                 'bathroom' => $request->input('bathroom',),
+                'half_bath' => $request->input('half_bath',),
                 'size' => $request->input('size',),
                 'size_total' => $request->input('size_total',),
             ]);
@@ -213,6 +215,7 @@ class PropertyController extends BaseController
                 'parking'  => 'required',
                 'remodel'  => 'required',
                 'bathroom'  => 'required',
+                'half_bath'  => 'required',
                 'size'  => 'required',
                 'size_total'  => 'required',
                 'postal_code'  => 'required',
@@ -250,6 +253,7 @@ class PropertyController extends BaseController
                 'parking' => $request->input('parking',),
                 'remodel' => $request->input('remodel',),
                 'bathroom' => $request->input('bathroom',),
+                'half_bath' => $request->input('half_bath',),
                 'size' => $request->input('size',),
                 'size_total' => $request->input('size_total',),
             ]);
