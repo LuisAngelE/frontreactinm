@@ -9,7 +9,7 @@ use App\Models\Booking;
 use App\Models\Property;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\booksend;
+use App\Mail\Visita;
 use Illuminate\Support\Facades\Auth;
 
 class BookingController extends BaseController
@@ -39,20 +39,23 @@ class BookingController extends BaseController
             'message' => 'required',
             'phone' => 'required|string',
             'email' => 'required|email',
+            'datetime' => 'required',
         ]);
 
-        $property = Property::with('bookings')->findOrFail($request->input('property_id'));
+        $property = Property::with('bookings','user')->findOrFail($request->input('property_id'));
+
         $book = $property->bookings()->create([
             'name' => $request->input('name'),
             'message' => $request->input('message'),
             'phone' => $request->input('phone'),
             'email' => $request->input('email'),
+            'datetime'=>$request->datetime,
         ]);
 
-        return $book;
+       //return $book;
 
         //!Envio de emails a usuarios
-        Mail::to($request->email)->send(new booksend($book));
+        Mail::to($request->email)->send(new Visita($book,$property));
     }
 
     public function destroy($id)

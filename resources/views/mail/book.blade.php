@@ -10,17 +10,22 @@
         <table>
             <tr>
             <th> 
-                <img src="https://century21mexico.com/img/c21mx/c21MexWebRGold.svg" width="250">
                 <h1>Century21-MiBien</h1>
                 <h4>Comprobante de tu visita</h4>
             </th>
             </tr>
             <tr>
-                <td>
-                    <h2>Buen día estimado cliente (a) {{$booking->name}} .</h2>
-                    <h2>Se registro con el correo: {{$booking->email}}, con el siguiente asunto: {{$booking->message}} </h2>
-                    <h4>Gracias por confiar en nosotros, su reserva se hizo con éxito. </h4>
+                <td style="background-color: #fbbc04;">
+                    <h2>Buen día estimado asesor(a) <span style="color: white;">{{$property->user->name}}</span>.</h2>
+                    <h2>El cliente <span style="color:  white;">{{$booking->name}}</span> solicitó una visita a la propiedad <span style="color:  white;">{{$property->name}}</span> con descripción <span style="color:  white;">{{$property->description}}</span>.</h2>
+                
+                    <h2>En la fecha:<span style="color:  white;">{{ \Carbon\Carbon::parse($booking->datetime)->translatedFormat('d \d\e F \d\e Y \a \l\a\s H:i') }}</span></h2>
+                
+                    <h2>Se registró con el correo: <span style="color:  white;">{{$booking->email}}</span>, con el siguiente asunto: <span style="color:  white;">{{$booking->message}}</span></h2>
+                
+                    <h4>Gracias por confiar en nosotros, su reserva se hizo con éxito.</h4>
                 </td>
+                
             </tr>
             <tr>
                 <td>Sin más por el momento que tenga un excelente día.</td>

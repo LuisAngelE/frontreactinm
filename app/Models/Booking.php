@@ -14,5 +14,6 @@ class Booking extends Model
         'phone',
         'email',
         'property_id',
+        'datetime',
     ];
 }

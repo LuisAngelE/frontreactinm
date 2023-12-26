@@ -61,4 +61,8 @@ class Property extends Model
     public function views(){
         return $this->belongsTo(View3D::class, 'id','property_id');
     }
+
+    public function user(){
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }
