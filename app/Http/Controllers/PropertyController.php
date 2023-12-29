@@ -167,12 +167,15 @@ class PropertyController extends BaseController
                 'user_id' => auth()->user()->id,
                 'status' => Property::PENDING,
             ]);
-            $property->rules()->attach(
-                $request->input('rule_id'),
-                [
-                    'final_price' => $request->input('final_price'),
-                ]
-            );
+
+            $ruleIds = $request->input('rule_id');
+            $finalPrice = $request->input('final_price');
+            $commission = $request->input('commission');
+
+            $property->rules()->attach($ruleIds, [
+                'commission' => $commission,
+                'final_price' => $finalPrice,
+            ]);
 
             $property->details()->create([
                 'age' => $request->input('age',),
@@ -240,13 +243,19 @@ class PropertyController extends BaseController
                 'category_id' => $request->input('category_id'),
                 'status' =>  $request->input('status'),
             ]);
-            $property->rules()->sync([$request->input('rule_id') => ['final_price' => $request->input('final_price')]]);
-            $property->rules()->sync(
-                $request->input('rule_id'),
-                [
-                    'final_price' => $request->input('final_price'),
-                ]
-            );
+
+
+            $ruleIds = $request->input('rule_id');
+            $finalPrice = $request->input('final_price');
+            $commission = $request->input('commission');
+
+            $property->rules()->detach();
+
+            $property->rules()->attach($ruleIds, [
+                'final_price' => $finalPrice,
+                'commission' => $commission,
+            ]);
+
             $property->details()->update([
                 'age' => $request->input('age',),
                 'rooms' => $request->input('rooms',),
@@ -464,7 +473,8 @@ class PropertyController extends BaseController
         // Crear un array con los resultados
         $resultados = [
             'inmuebles' => [
-                'total' => $totalInmuebles,
+                'total' => 
+                $totalInmuebles,
                 'renta' => $inmueblesRenta,
                 'venta' => $inmueblesVenta
             ],

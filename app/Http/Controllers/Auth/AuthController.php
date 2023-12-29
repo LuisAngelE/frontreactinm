@@ -46,14 +46,16 @@ class   AuthController extends BaseController
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
-        //        $this->sendCodeByEmail();
         if ($request->type_user) {
             $user->email_verified_at = now();
             $user->save();
         }
         $user->hasVerifiedEmail = false;
-        // $user->roles()->attach($request->role_id ?? 3);
-        return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
+
+        $copyUser = $user;
+        $copyUser->image = null;
+
+        return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user]);
     }
 
     /*El objetivo de este método es permitir que un usuario se autentique en la aplicación a través de su correo electrónico y contraseña.*/
