@@ -55,7 +55,7 @@ class BookingController extends BaseController
        //return $book;
 
         //!Envio de emails a usuarios
-        Mail::to($request->email)->send(new Visita($book,$property));
+        Mail::to($property->user->email)->send(new Visita($book,$property));
     }
 
     public function destroy($id)
