@@ -76,7 +76,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 /*Endpoints para mostrar propiedades o inmuebles y usuarios en general*/
-Route::resource('properties', PropertyController::class,);
+Route::resource('properties', PropertyController::class);
 Route::resource('users', \App\Http\Controllers\UserController::class,);
 
 /*Endpoint para saber solamente roles: admin, asesor y client*/

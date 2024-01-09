@@ -20,17 +20,16 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     //Tipos d eusuarios
-    CONST AA = 1;
-    CONST INM = 2;
-    CONST ASE = 3;
-    CONST IND = 4;
+    const AA = 1;
+    const INM = 2;
+    const ASE = 3;
+    const IND = 4;
     protected $fillable = [
         'name',
-        'email',
-        'password',
-        'type_user',
         'last_name',
+        'type_user',
         'phone_number',
+        'email',
     ];
 
 
@@ -51,9 +50,6 @@ class User extends Authenticatable
         'pm_last_four',
         'trial_ends_at',
         'stripe_id',
-        'type_user',
-        'last_name',
-        'phone_number',
     ];
 
     /**
@@ -70,7 +66,7 @@ class User extends Authenticatable
         return $this->morphOne(Image::class, 'imageable');
     }
     public function isAdmin()
-	{
-		return $this->type_user == User::AA;
-	}
+    {
+        return $this->type_user == User::AA;
+    }
 }
