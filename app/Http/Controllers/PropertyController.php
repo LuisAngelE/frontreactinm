@@ -306,7 +306,7 @@ class PropertyController extends BaseController
                 $image = file_get_contents($request->file('file')->path());
                 $base64Image = base64_encode($image);
                 $path = "properties";
-                $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $count);
+                $url = $this->saveImages($base64Image, "production/properties", $property->id . '_' . $count);
                 $property->images()->create([
                     "url" => $url,
                 ]);
@@ -399,10 +399,10 @@ class PropertyController extends BaseController
         if ($property->images) {
             foreach ($property->images as $image) {
                 //Para entorno local
-                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
 
                 //para entorno de produccion
-                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
                 $count++;
             }
             $count = 1;

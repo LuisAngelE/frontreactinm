@@ -139,7 +139,7 @@ class   AuthController extends BaseController
             if ($request->hasFile('image')) {
                 $image = file_get_contents($request->file('image')->path());
                 $base64Image = base64_encode($image);
-                $url = $this->saveImages($base64Image, 'profile', "{$user->id}");
+                $url = $this->saveImages($base64Image, 'production/profile', "{$user->id}");
 
                 $user->imageProfile()->updateOrCreate([], [
                     "url" => $url,
