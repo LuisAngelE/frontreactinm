@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*Endpoinst para el crud de usuario*/
+
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage']);
 Route::post('/login', [AuthController::class, 'login'])->name('login');
@@ -36,7 +37,6 @@ Route::get('/visitTypeUser/{id}', [BookingController::class, 'indexTypeUser']);
 Route::post('property/book', [BookingController::class, 'store']);
 Route::delete('visitDestroy/{id}', [BookingController::class, 'destroy']);
 
-//hgsasjgjdas
 /*Endpoint para subir image*/
 Route::post('property/images/{property_id}', [PropertyController::class, 'uploadImage']);
 
@@ -58,8 +58,7 @@ Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'Bac
 
 /*Endpont para actulizar los datos del inmueble*/
 Route::post('/update/p/{id}', [PropertyController::class, 'update']);
-/**Endpoint para index de superAdmin */
-Route::get('/propertiesSuperAdmin', [PropertyController::class, 'IndexSuperAdmin']);
+
 /**Endpoint para index de propiedades por usuario */
 Route::get('/propertiesPerUser/{id}', [PropertyController::class, 'IndexPerTypeUser']);
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -80,7 +79,7 @@ Route::resource('properties', PropertyController::class);
 Route::resource('users', \App\Http\Controllers\UserController::class,);
 
 /*Endpoint para saber solamente roles: admin, asesor y client*/
-Route::get('roles', [\App\Http\Controllers\UserController::class,'roles']);
+Route::get('roles', [\App\Http\Controllers\UserController::class, 'roles']);
 
 /*Endpoints para categorias y servicios*/
 Route::apiResources([
@@ -89,16 +88,16 @@ Route::apiResources([
 ]);
 
 /*Endpoints que muestra el total de usuarios,propiedades, cuantas son de renta y venta*/
-Route::get('/countUser',[\App\Http\Controllers\UserController::class, 'countUser']);
-Route::get('/countProperty',[PropertyController::class, 'countProperty']);
-Route::get('/countRent',[PropertyController::class, 'countRent']);
-Route::get('/countVent',[PropertyController::class, 'countVent']);
-Route::get('/CountTotal',[PropertyController::class, 'CountTotal']);
+Route::get('/countUser', [\App\Http\Controllers\UserController::class, 'countUser']);
+Route::get('/countProperty', [PropertyController::class, 'countProperty']);
+Route::get('/countRent', [PropertyController::class, 'countRent']);
+Route::get('/countVent', [PropertyController::class, 'countVent']);
+Route::get('/CountTotal', [PropertyController::class, 'CountTotal']);
 
 /*Endpoints que se usan para el usuario - verificar cuenta*/
 Route::group(['middleware' => 'auth:sanctum'], function () {
-Route::get('verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
-Route::post('verify-account-check', [VerifyAccount::class, 'verifyCode']);
+    Route::get('verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
+    Route::post('verify-account-check', [VerifyAccount::class, 'verifyCode']);
 });
 
 /**Endpoints para agregar los serivicos de la propiedad */

@@ -100,20 +100,25 @@ class PropertyController extends BaseController
             ->latest();
 
         $properties = $properties->get();
+        $count = 1;
+        foreach ($properties as $property) {
+            if ($property->images) {
+                foreach ($property->images as $image) {
+                    //Para entorno local
+                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+
+                    //para entorno de produccion
+                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    $count++;
+                }
+                $count = 1;
+            }
+        }
 
         return $this->successResponse(['data' => $properties], 200);
     }
 
-    public function IndexSuperAdmin(Request $request)
-    {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
-            ->where('status', 3)
-            ->latest();
 
-        $properties = $properties->get();
-
-        return $this->successResponse(['data' => $properties], 200);
-    }
 
     public function IndexPerTypeUser($id)
     {
@@ -124,6 +129,21 @@ class PropertyController extends BaseController
             ->where('user_id', $id)
             ->latest();
         $properties = $properties->get();
+
+        $count = 1;
+        foreach ($properties as $property) {
+            if ($property->images) {
+                foreach ($property->images as $image) {
+                    //Para entorno local
+                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+
+                    //para entorno de produccion
+                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    $count++;
+                }
+                $count = 1;
+            }
+        }
 
         return $this->successResponse(['data' => $properties], 200);
     }
@@ -327,6 +347,21 @@ class PropertyController extends BaseController
         $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category')
             ->where('status', Property::PENDING)->latest()->get();
 
+        $count = 1;
+        foreach ($properties as $property) {
+            if ($property->images) {
+                foreach ($property->images as $image) {
+                    //Para entorno local
+                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+
+                    //para entorno de produccion
+                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    $count++;
+                }
+                $count = 1;
+            }
+        }
+
         return $this->successResponse(['data' => $properties], 200);
     }
 
@@ -339,6 +374,21 @@ class PropertyController extends BaseController
             ->where('user_id', $id)
             ->latest()
             ->get();
+
+        $count = 1;
+        foreach ($properties as $property) {
+            if ($property->images) {
+                foreach ($property->images as $image) {
+                    //Para entorno local
+                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+
+                    //para entorno de produccion
+                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                    $count++;
+                }
+                $count = 1;
+            }
+        }
 
         return $this->successResponse(['data' => $properties], 200);
     }
@@ -473,7 +523,7 @@ class PropertyController extends BaseController
         // Crear un array con los resultados
         $resultados = [
             'inmuebles' => [
-                'total' => 
+                'total' =>
                 $totalInmuebles,
                 'renta' => $inmueblesRenta,
                 'venta' => $inmueblesVenta
