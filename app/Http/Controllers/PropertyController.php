@@ -326,7 +326,7 @@ class PropertyController extends BaseController
                 $image = file_get_contents($request->file('file')->path());
                 $base64Image = base64_encode($image);
                 $path = "properties";
-                $url = $this->saveImages($base64Image, "production/properties", $property->id . '_' . $count);
+                $url = $this->saveImages($base64Image, "properties", $property->id . '_' . $count);
                 $property->images()->create([
                     "url" => $url,
                 ]);
