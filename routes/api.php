@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 /*Endpoinst para el crud de usuario*/
 
 Route::post('/register', [AuthController::class, 'register']);
+Route::post('/registerMovil', [AuthController::class, 'registerMovil']);
 Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage']);
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::get('/me', [AuthController::class, 'me']);

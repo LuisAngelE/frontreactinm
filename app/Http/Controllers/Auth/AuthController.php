@@ -58,6 +58,41 @@ class   AuthController extends BaseController
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user]);
     }
 
+    public function registerMovil(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'name'  => 'required',
+                'phone_number'  => 'required',
+                'email'  => 'required',
+                'password'  => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors()->all(), 400);
+            }
+
+            $user = User::create([
+                'name' => $request->input('name'),
+                'phone_number' => $request->input('phone_number'),
+                'email' => $request->input('email'),
+                'password' => Hash::make($request->input('password')),
+
+            ]);
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+            if ($request->type_user) {
+                $user->email_verified_at = now();
+                $user->save();
+            }
+            $user->hasVerifiedEmail = false;
+
+            return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);
+        } catch (e) {
+            return response()->json(['message' => e . message], 500);
+        }
+    }
+
     /*El objetivo de este método es permitir que un usuario se autentique en la aplicación a través de su correo electrónico y contraseña.*/
     public function login(Request $request)
     {
