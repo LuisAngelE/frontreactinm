@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 
 class   AuthController extends BaseController
@@ -28,7 +29,7 @@ class   AuthController extends BaseController
     /*El middleware auth:sanctum verifica que el usuario esté autenticado en la aplicación utilizando el sistema de autenticación de Sanctum.*/
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['login', 'register']);
+        $this->middleware('auth:sanctum')->except(['registerMovil', 'login', 'register']);
     }
 
     /*1.- Primero, se crea un nuevo usuario utilizando los datos proporcionados en la solicitud de registro. 
@@ -65,19 +66,19 @@ class   AuthController extends BaseController
                 'name'  => 'required',
                 'phone_number'  => 'required',
                 'email'  => 'required',
-                'password'  => 'required',
             ]);
 
             if ($validator->fails()) {
                 return response()->json($validator->errors()->all(), 400);
             }
 
+            $randomPassword = \Illuminate\Support\Str::random(8);
+
             $user = User::create([
                 'name' => $request->input('name'),
                 'phone_number' => $request->input('phone_number'),
                 'email' => $request->input('email'),
-                'password' => Hash::make($request->input('password')),
-
+                'password' => Hash::make($randomPassword),
             ]);
 
             $token = $user->createToken('auth_token')->plainTextToken;
