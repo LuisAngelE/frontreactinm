@@ -15,5 +15,6 @@ class Booking extends Model
         'email',
         'property_id',
         'datetime',
+        'user_id',
     ];
 }

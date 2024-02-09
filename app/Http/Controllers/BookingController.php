@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Auth;
 
 class BookingController extends BaseController
 {
+    public function __construct()
+    {
+        $this->middleware('auth:sanctum')->except(['index', 'indexTypeUser', 'store', 'destroy']);
+    }
+
     public function index()
     {
         $bookVisit = Property::with('bookings')->whereHas('bookings')->get(['id', 'name']);
@@ -42,20 +47,54 @@ class BookingController extends BaseController
             'datetime' => 'required',
         ]);
 
-        $property = Property::with('bookings','user')->findOrFail($request->input('property_id'));
+        try {
+            $property = Property::with('bookings', 'user')->findOrFail($request->input('property_id'));
 
-        $book = $property->bookings()->create([
-            'name' => $request->input('name'),
-            'message' => $request->input('message'),
-            'phone' => $request->input('phone'),
-            'email' => $request->input('email'),
-            'datetime'=>$request->datetime,
+            $book = $property->bookings()->create([
+                'name' => $request->input('name'),
+                'message' => $request->input('message'),
+                'phone' => $request->input('phone'),
+                'email' => $request->input('email'),
+                'datetime' => $request->datetime,
+            ]);
+
+            Mail::to($property->user->email)->send(new Visita($book, $property));
+
+            return response()->json(['success' => true, 'message' => 'Solicitud subida correctamente', 'data' => $book], 200);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error al subir la solicitud', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function storeMovil(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'message' => 'required',
+            'phone' => 'required',
+            'email' => 'required',
+            'datetime' => 'required',
         ]);
 
-       //return $book;
+        try {
+            $property = Property::with('bookings')->findOrFail($request->input('property_id'));
 
-        //!Envio de emails a usuarios
-        Mail::to($property->user->email)->send(new Visita($book,$property));
+            $book = Booking::create([
+                'name' => $request->input('name'),
+                'message' => $request->input('message'),
+                'phone' => $request->input('phone'),
+                'email' => $request->input('email'),
+                'datetime' => $request->datetime,
+                'user_id' => auth()->user()->id,
+                'property_id' => $property->id,
+            ]);
+
+            Mail::to($property->user->email)->send(new Visita($book, $property));
+
+            return response()->json(['success' => true, 'message' => 'Solicitud subida correctamente', 'data' => $book], 200);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error al subir la solicitud', 'error' => $e->getMessage()], 500);
+        }
     }
 
     public function destroy($id)

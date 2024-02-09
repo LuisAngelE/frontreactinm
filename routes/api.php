@@ -36,6 +36,7 @@ Route::get('sale/rules', RuleController::class);
 Route::get('visit', [BookingController::class, 'index']);
 Route::get('/visitTypeUser/{id}', [BookingController::class, 'indexTypeUser']);
 Route::post('property/book', [BookingController::class, 'store']);
+Route::post('bookMovil', [BookingController::class, 'storeMovil']);
 Route::delete('visitDestroy/{id}', [BookingController::class, 'destroy']);
 
 /*Endpoint para subir image*/
