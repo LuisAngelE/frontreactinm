@@ -7,12 +7,10 @@ ya sea para definir nuevas clases, validar solicitudes o utilizar controladores 
 
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\RegisterRequest;
-use App\Http\Controllers\Auth\VerifyAccount;
 use Illuminate\Support\Facades\Validator;
-
-use App\Models\Codes;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Mail\Contraseña;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -74,12 +72,17 @@ class   AuthController extends BaseController
 
             $randomPassword = \Illuminate\Support\Str::random(8);
 
+            $password = $randomPassword;
+
             $user = User::create([
                 'name' => $request->input('name'),
                 'phone_number' => $request->input('phone_number'),
                 'email' => $request->input('email'),
                 'password' => Hash::make($randomPassword),
             ]);
+
+            //return view('mail.contraseña');
+            Mail::to($request->input('email'))->send(new Contraseña($password, $user));
 
             $token = $user->createToken('auth_token')->plainTextToken;
             if ($request->type_user) {
@@ -89,8 +92,8 @@ class   AuthController extends BaseController
             $user->hasVerifiedEmail = false;
 
             return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);
-        } catch (e) {
-            return response()->json(['message' => e . message], 500);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
 
