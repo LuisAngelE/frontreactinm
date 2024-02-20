@@ -227,13 +227,17 @@ class   AuthController extends BaseController
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id
+            'last_name' => 'required|string|max:255,',
+            'phone_number' => 'required|string|max:255,',
+            'email' => 'required|email|unique:users,email,' . $user->id,
         ]);
 
         $user->name = $request->input('name');
+        $user->last_name = $request->input('last_name');
+        $user->phone_number = $request->input('phone_number');
         $user->email = $request->input('email');
-        // $user->password = bcrypt($request->input('password'));
         $user->save();
+
 
         return $this->successResponse(['data' => $user]);
     }
