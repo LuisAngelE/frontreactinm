@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 /*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
+
 use App\Models\User;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
@@ -15,9 +16,21 @@ class UserController extends BaseController
     /*Este método devuelve una lista de usuarios con sus roles asociados.*/
     public function index()
     {
-        $users = User::with('roles')->get();
-        return $this->successResponse(['data' => $users],201);
+        $users = User::with('imageProfile')->get();
+
+        foreach ($users as $user) {
+            if ($user->imageProfile && $user->imageProfile->url) {
+                $user->image = 'https://mibien.s3.us-east-2.amazonaws.com' . $user->imageProfile->url;
+            } else {
+                $user->image = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
+            }
+            // Opcional: Para evitar que la relación cargada (imageProfile) esté en la respuesta, puedes hacer:
+            $user->unsetRelation('imageProfile');
+        }
+
+        return $this->successResponse(['data' => $users], 201);
     }
+
 
     /*Se crea un nuevo usuario en la base de datos utilizando el método create del modelo User */
     public function store(Request $request)
@@ -36,14 +49,16 @@ class UserController extends BaseController
     }
 
     /*Este código corresponde a una función para eliminar un usuario de la base de datos.*/
-    public function destroy($id){
+    public function destroy($id)
+    {
         $users = User::findOrFail($id);
         $users->delete();
-        return $this->successResponse(['message' => 'El usuario se ha eliminado exitosamente' ], 200);
+        return $this->successResponse(['message' => 'El usuario se ha eliminado exitosamente'], 200);
     }
 
     /*Este código actualiza la información de un usuario*/
-    public function update(Request $request, $id){
+    public function update(Request $request, $id)
+    {
         $users = User::findOrFail($id);
         $users->name = $request->input('name');
         $users->email = $request->input('email');
@@ -54,20 +69,23 @@ class UserController extends BaseController
     }
 
     /*Este código muestra la información de un usuario*/
-    public function show($id){
+    public function show($id)
+    {
         $users = User::select(['id', 'name', 'email'])->findOrFail($id);
         return $this->successResponse(['data' => $users]);
     }
 
     /*Este código devuelve el recuento del número total de usuarios.*/
-    public function countUser(){
+    public function countUser()
+    {
         $count = User::count();
         return $this->successResponse(['count' => $count]);
     }
 
     /*Este código devuelve un array asociativo que contiene los nombres y los IDs de todos los roles en la base de datos*/
-    public function roles(){
+    public function roles()
+    {
         $roles = Role::all('id', 'name');
-        return $this->successResponse(['data' => $roles],200);
+        return $this->successResponse(['data' => $roles], 200);
     }
 }

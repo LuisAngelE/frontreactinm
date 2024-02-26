@@ -173,6 +173,14 @@ class   AuthController extends BaseController
     public function updateProfileImage(Request $request)
     {
         try {
+            $validator = Validator::make($request->all(), [
+                'image'  => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors()->all(), 400);
+            }
+
             $user = auth()->user();
 
             if ($request->hasFile('image')) {
