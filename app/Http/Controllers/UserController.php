@@ -57,15 +57,26 @@ class UserController extends BaseController
     }
 
     /*Este código actualiza la información de un usuario*/
-    public function update(Request $request, $id)
+    public function updateTypeUser(Request $request, $id)
     {
-        $users = User::findOrFail($id);
-        $users->name = $request->input('name');
-        $users->email = $request->input('email');
-        $users->password = Hash::make($request->input('password'));
+        $user = User::findOrFail($id);
 
-        $users->save();
-        return $this->successResponse(['data' => $users], 200);
+        $request->validate([
+            'name' => 'required',
+            'last_name' => 'required',
+            'type_user' => 'required',
+            'phone_number' => 'required',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+        ]);
+
+        $user->name = $request->input('name');
+        $user->last_name = $request->input('last_name');
+        $user->phone_number = $request->input('phone_number');
+        $user->email = $request->input('email');
+        $user->type_user = $request->input('type_user');
+        $user->save();
+
+        return $this->successResponse(['data' => $user, "message" => 'El usuario se ha modificado exitosamente'], 200);
     }
 
     /*Este código muestra la información de un usuario*/

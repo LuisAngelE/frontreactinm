@@ -2,11 +2,12 @@
 
 namespace App\Mail;
 
-use App\Models\Booking;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Mail\Mailables\Address;
 
 class Visita extends Mailable
 {
@@ -15,15 +16,29 @@ class Visita extends Mailable
     public $booking;
     public $property;
 
-    public function __construct($booking,$property)
+    public function __construct($booking, $property)
     {
         $this->booking = $booking;
         $this->property = $property;
     }
 
-    public function build()
+    public function envelope()
     {
-        return $this->view('mail.book');
+        return new Envelope(
+            from: new Address('ventas@c21mibien.com', 'Equipo de soporte'),
+            subject: 'Visita de Propiedad ',
+        );
     }
 
+    public function content()
+    {
+        return new Content(
+            view: 'mail.book',
+        );
+    }
+
+    public function attachments()
+    {
+        return [];
+    }
 }

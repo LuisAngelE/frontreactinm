@@ -5,6 +5,7 @@ use App\Http\Controllers\View3DController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\VerifyAccount;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RuleController;
@@ -16,12 +17,12 @@ use Illuminate\Support\Facades\Route;
 
 /*Endpoinst para el crud de usuario*/
 
+Route::get('/me', [AuthController::class, 'me']);
+Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/registerMovil', [AuthController::class, 'registerMovil']);
-Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage']);
-Route::post('/login', [AuthController::class, 'login'])->name('login');
-Route::get('/me', [AuthController::class, 'me']);
 Route::post('/logout', [AuthController::class, 'logout']);
+Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage']);
 Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
 Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 
@@ -72,16 +73,13 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
         'email' => $user->email,
         'type_user' => $user->type_user,
         'phone' => $user->phone_number,
-        // Agrega cualquier otro dato que desees incluir en la respuesta
     ]);
 });
 
 /*Endpoints para mostrar propiedades o inmuebles y usuarios en general*/
 Route::resource('properties', PropertyController::class);
-Route::resource('users', \App\Http\Controllers\UserController::class,);
-
-/*Endpoint para saber solamente roles: admin, asesor y client*/
-Route::get('roles', [\App\Http\Controllers\UserController::class, 'roles']);
+Route::resource('users', UserController::class);
+Route::put('/updateTypeUser/{id}', [UserController::class, 'updateTypeUser']);
 
 /*Endpoints para categorias y servicios*/
 Route::apiResources([
@@ -90,7 +88,7 @@ Route::apiResources([
 ]);
 
 /*Endpoints que muestra el total de usuarios,propiedades, cuantas son de renta y venta*/
-Route::get('/countUser', [\App\Http\Controllers\UserController::class, 'countUser']);
+Route::get('/countUser', [UserController::class, 'countUser']);
 Route::get('/countProperty', [PropertyController::class, 'countProperty']);
 Route::get('/countRent', [PropertyController::class, 'countRent']);
 Route::get('/countVent', [PropertyController::class, 'countVent']);
@@ -109,10 +107,6 @@ Route::delete('/AditionalService/{id}', [AditionalPropertiesController::class, '
 /**Endpoints para agregar la vista 3D de la propiedad */
 Route::post('/View3D', [View3DController::class, 'store']);
 Route::delete('/View3D/{id}', [View3DController::class, 'destroy']);
-
-/*Estos endpoints no estan en uso*/
-Route::post('/roles', [PermissionController::class, 'roles']);
-Route::post('/asig_rol', [PermissionController::class, 'asig_rol']);
 
 /**Endpoints para admin React */
 Route::get('/propertiesAdmin', [PropertyController::class, 'indexAdmin']);
