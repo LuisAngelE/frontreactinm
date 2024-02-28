@@ -16,7 +16,7 @@
     <table style="margin: 0 auto; width: 60%; text-align: justify; font-family: 'Montserrat', sans-serif;">
         <tr>
             <th>
-                <h1 style="text-align: center; font-style: italic; font-weight: bold; color:#451952">Yo Comparto</h1>
+                <h1 style="text-align: center; font-style: italic; font-weight: bold; color:#F39F5A">Yo Comparto</h1>
 
             </th>
         </tr>

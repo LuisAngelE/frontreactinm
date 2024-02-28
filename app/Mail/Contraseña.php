@@ -2,11 +2,12 @@
 
 namespace App\Mail;
 
-use App\Models\Booking;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Mail\Mailables\Address;
 
 class Contraseña extends Mailable
 {
@@ -21,8 +22,23 @@ class Contraseña extends Mailable
         $this->user = $user;
     }
 
-    public function build()
+    public function envelope()
     {
-        return $this->view('mail.contraseña');
+        return new Envelope(
+            from: new Address('soporte@wapizima.com.mx', 'Equipo de soporte'),
+            subject: 'Contraseña de tu cuenta',
+        );
+    }
+
+    public function content()
+    {
+        return new Content(
+            view: 'mail.contraseña',
+        );
+    }
+
+    public function attachments()
+    {
+        return [];
     }
 }
