@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
 use App\Models\AditionalProperties;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -76,20 +77,20 @@ class PropertyController extends BaseController
 
         $properties = $properties->get();
 
-        $count = 1;
-        foreach ($properties as $property) {
-            if ($property->images) {
-                foreach ($property->images as $image) {
-                    //Para entorno local
-                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+            $count = 1;
+            foreach ($properties as $property) {
+                if ($property->images) {
+                    foreach ($property->images as $image) {
+                        //Para entorno local
+                        //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
 
-                    //para entorno de produccion
-                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $count++;
+                        //para entorno de produccion
+                        $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
+                        $count++;
+                    }
+                    $count = 1;
                 }
-                $count = 1;
             }
-        }
         return $this->successResponse(['data' => $properties], 200);
     }
 
@@ -561,5 +562,16 @@ class PropertyController extends BaseController
             return response()->json(['message' => 'No se encontro imagen'], 404);
         }
         return response()->json(['message' => 'Image deleted successfully'], 200);
+    }
+
+    public function generatePDF(Request $request, $id)
+    {
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category', 'views')
+            ->where('status', 3)
+            ->find($id);
+
+        $pdf = Pdf::loadView('pdf.property_pdf', compact('properties'));
+
+        return $pdf->download('propiedades.pdf');
     }
 }

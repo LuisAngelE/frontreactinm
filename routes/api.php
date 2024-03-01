@@ -111,3 +111,5 @@ Route::delete('/View3D/{id}', [View3DController::class, 'destroy']);
 /**Endpoints para admin React */
 Route::get('/propertiesAdmin', [PropertyController::class, 'indexAdmin']);
 Route::get('/showAdmin/{id}', [PropertyController::class, 'showAdmin']);
+
+Route::get('/generatePDF/{id}', [PropertyController::class, 'generatePDF']);
