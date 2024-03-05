@@ -15,7 +15,7 @@ class Property extends Model
 
     protected $fillable = [
         'name',
-//        'address',
+        //        'address',
         'description',
         'user_id',
         'category_id',
@@ -41,11 +41,13 @@ class Property extends Model
         return $this->hasMany(Booking::class);
     }
 
-    public function rules(){
+    public function rules()
+    {
         return $this->belongsToMany(Service::class, 'property_services',)->as('detail')->withPivot('final_price', 'commission');
     }
 
-    public function owner(){
+    public function owner()
+    {
         return $this->belongsTo(User::class, 'user_id');
     }
 
@@ -54,15 +56,23 @@ class Property extends Model
         return $this->belongsTo(Category::class, 'category_id');
     }
 
-    public function images(){
+    public function images()
+    {
         return $this->morphMany(Image::class, 'imageable');
     }
 
-    public function views(){
-        return $this->belongsTo(View3D::class, 'id','property_id');
+    public function views()
+    {
+        return $this->belongsTo(View3D::class, 'id', 'property_id');
     }
 
-    public function user(){
+    public function AditionalProperties()
+    {
+        return $this->hasMany(AditionalProperties::class, 'property_id');
+    }
+
+    public function user()
+    {
         return $this->belongsTo(User::class, 'user_id');
     }
 }
