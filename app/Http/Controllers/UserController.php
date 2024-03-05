@@ -20,7 +20,7 @@ class UserController extends BaseController
 
         foreach ($users as $user) {
             if ($user->imageProfile && $user->imageProfile->url) {
-                $user->image = 'https://mibien.s3.us-east-2.amazonaws.com' . $user->imageProfile->url;
+                $user->image = 'https://mibien.s3.us-east-2.amazonaws.com/' . $user->imageProfile->url;
             } else {
                 $user->image = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
             }
