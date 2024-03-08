@@ -35,7 +35,7 @@ class PropertyController extends BaseController
     3.- el where muestra los inmuebles publicados */
     public function index(Request $request)
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
+        $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', 3)
             ->latest();
 
