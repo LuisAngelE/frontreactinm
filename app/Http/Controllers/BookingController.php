@@ -41,10 +41,10 @@ class BookingController extends BaseController
     {
         $request->validate([
             'name' => 'required|string',
+            'last_name' => 'required|string',
             'message' => 'required',
             'phone' => 'required|string',
             'email' => 'required|email',
-            'datetime' => 'required',
         ]);
 
         try {
@@ -52,6 +52,7 @@ class BookingController extends BaseController
 
             $book = $property->bookings()->create([
                 'name' => $request->input('name'),
+                'last_name' => $request->input('last_name'),
                 'message' => $request->input('message'),
                 'phone' => $request->input('phone'),
                 'email' => $request->input('email'),
@@ -70,6 +71,7 @@ class BookingController extends BaseController
     {
         $request->validate([
             'name' => 'required',
+            'last_name' => 'required|string',
             'message' => 'required',
             'phone' => 'required',
             'email' => 'required',
@@ -81,6 +83,7 @@ class BookingController extends BaseController
 
             $book = Booking::create([
                 'name' => $request->input('name'),
+                'last_name' => $request->input('last_name'),
                 'message' => $request->input('message'),
                 'phone' => $request->input('phone'),
                 'email' => $request->input('email'),

@@ -13,6 +13,7 @@ class Booking extends Model
         'message',
         'phone',
         'email',
+        'last_name',
         'property_id',
         'datetime',
         'user_id',

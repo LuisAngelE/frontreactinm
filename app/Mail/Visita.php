@@ -25,7 +25,7 @@ class Visita extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address('soporte@wapizima.com.mx', 'Equipo de soporte'),
+            from: new Address('soporte@wapizima.com.mx', 'Yo Comparto'),
             subject: 'Visita de Propiedad ',
         );
     }
