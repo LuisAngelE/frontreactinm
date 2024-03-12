@@ -134,17 +134,19 @@
         {{ $properties->owner->last_name }}
     </div>
 
-    <hr class="border border-danger border-2 opacity-50">
+    @if ($properties->AditionalProperties->isNotEmpty())
+        <hr class="border border-danger border-2 opacity-50">
 
-    <div class="text">
-        <h6 class="text-center">Servicios agregados de la propiedad:</h6>
-    </div>
+        <div class="text">
+            <h6 class="text-center">Servicios agregados de la propiedad:</h6>
+        </div>
+        @foreach ($properties->AditionalProperties as $AditionalPropertie)
+            <h6 class="text-center">
+                {{ $AditionalPropertie->name }}
+            </h6>
+        @endforeach
+    @endif
 
-    @foreach ($properties->AditionalProperties as $AditionalPropertie)
-        <h6>
-            {{ $AditionalPropertie->name }}
-        </h6>
-    @endforeach
 
 </body>
 
@@ -152,7 +154,7 @@
 
 <style>
     .text {
-        color: #662549;
+        color: #FFB93A;
     }
 
     .img {
