@@ -24,6 +24,7 @@ Route::post('/registerMovil', [AuthController::class, 'registerMovil']);
 Route::post('/logout', [AuthController::class, 'logout']);
 Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage']);
 Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
+Route::post('/forgotPassword', [AuthController::class, 'forgotPassword']);
 Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 
 /*Endpoinst de para saber los estados y municipios*/

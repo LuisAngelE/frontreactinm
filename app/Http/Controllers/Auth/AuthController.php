@@ -27,7 +27,7 @@ class   AuthController extends BaseController
     /*El middleware auth:sanctum verifica que el usuario esté autenticado en la aplicación utilizando el sistema de autenticación de Sanctum.*/
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['registerMovil', 'login', 'register']);
+        $this->middleware('auth:sanctum')->except(['registerMovil', 'login', 'register', 'forgotPassword']);
     }
 
     /*1.- Primero, se crea un nuevo usuario utilizando los datos proporcionados en la solicitud de registro. 
@@ -248,5 +248,31 @@ class   AuthController extends BaseController
 
 
         return $this->successResponse(['data' => $user]);
+    }
+
+    public function forgotPassword(Request $request)
+    {
+        $validator = Validator::make($request->only(['email']), [
+            'email' => 'required|email',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->errorResponse($validator->errors()->all(), 400);
+        }
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return $this->errorResponse('El correo electrónico no está registrado en el sistema.', 404);
+        }
+
+        $randomPassword = Str::random(8);
+        $user->password = Hash::make($randomPassword);
+        $user->save();
+
+        // Enviar correo electrónico al usuario con la contraseña generada
+        Mail::to($user->email)->send(new Contraseña($randomPassword, $user));
+
+        return $this->successResponse('Se ha enviado un correo electrónico con la contraseña generada.', 200);
     }
 }
