@@ -97,7 +97,7 @@ Route::get('/CountTotal', [PropertyController::class, 'CountTotal']);
 
 /*Endpoints que se usan para el usuario - verificar cuenta*/
 Route::group(['middleware' => 'auth:sanctum'], function () {
-    Route::get('verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
+    Route::get('/verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
     Route::post('verify-account-check', [VerifyAccount::class, 'verifyCode']);
 });
 
