@@ -27,7 +27,7 @@ class PropertyController extends BaseController
     En este caso, el middleware 'auth:sanctum' se aplica a todas las rutas excepto las siguientes: 'index', 'show', 'book', 'uploadImage', 'deleteImage'.*/
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['index', 'show', 'book', 'uploadImage', 'deleteImage']);
+        $this->middleware('auth:sanctum')->except(['index', 'show', 'book', 'uploadImage', 'generatePDF', 'deleteImage']);
     }
 
     /*1.- Este código devuelve una lista de las 5 últimas propiedades publicadas.
