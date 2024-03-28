@@ -34,7 +34,7 @@ class VerifyAccount extends BaseController
         $passwordReset = Codes::firstWhere('code', $request->input('code'));
         if (!$passwordReset) {
             return response()->json(['message' => 'Código incorrecto. Intenta de nuevo'], 422);
-        } else if ($passwordReset->created_at > now()->addMinutes(5)) {
+        } else if ($passwordReset->created_at > now()->addMinutes(30)) {
             $passwordReset->delete();
             return response()->json(['message' => 'El codigo ha expirado. Intente enviar uno nuevo'], 422);
         }
@@ -47,6 +47,6 @@ class VerifyAccount extends BaseController
     /*Este código define una función `generateCode` que devuelve un número entero aleatorio entre 1231 y 7879.*/
     public function generateCode()
     {
-        return rand(1231,7879);
+        return rand(1231, 7879);
     }
 }

@@ -24,7 +24,6 @@ class User extends Authenticatable
     const INM = 2;
     const ASE = 3;
     const IND = 4;
-    const CLI = 5;
     protected $fillable = [
         'name',
         'last_name',

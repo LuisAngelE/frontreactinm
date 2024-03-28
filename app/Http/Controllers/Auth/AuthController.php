@@ -103,10 +103,25 @@ class   AuthController extends BaseController
         $request->validate(
             ['email' => 'required|string|email|max:255', 'password' => 'required|string',]
         );
-        if (!Auth::attempt($request->only('email', 'password')))
-            return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
+        
+        // if (!Auth::attempt($request->only('email', 'password')))
+        //     return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
 
-        $user = User::with('imageProfile')->with('roles.per missions:id,name')->where('email', $request->input('email'))->firstOrFail();
+        // $user = User::with('imageProfile')->with('roles.per missions:id,name')->where('email', $request->input('email'))->firstOrFail();
+        // Primero intenta autenticar usando el modelo User
+        
+        if (Auth::attempt($request->only('email', 'password'))) {
+            $user = Auth::user();
+        } else {
+            // Si falla, intenta autenticar usando el modelo UsersInm con el guard personalizado
+            if (Auth::guard('usersInm')->attempt($request->only('email', 'password'))) {
+                $user = Auth::guard('usersInm')->user();
+            } else {
+                // Si ambas autenticaciones fallan, retorna error
+                return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
+            }
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         if ($user->email_verified_at === NULL)
@@ -118,7 +133,7 @@ class   AuthController extends BaseController
             $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com' . $user->imageProfile->url;
         } else {
 
-            $user->image  = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
+            $user->image  = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
         }
 
         $user = [
@@ -154,7 +169,7 @@ class   AuthController extends BaseController
         if ($user->imageProfile && $user->imageProfile->url) {
             $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com' . $user->imageProfile->url;
         } else {
-            $user->image = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
+            $user->image = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
         }
 
         $user = [

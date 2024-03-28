@@ -11,7 +11,7 @@ use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RuleController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StateController;
-use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\UserInmController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -114,3 +114,9 @@ Route::get('/propertiesAdmin', [PropertyController::class, 'indexAdmin']);
 Route::get('/showAdmin/{id}', [PropertyController::class, 'showAdmin']);
 
 Route::get('/generatePDF/{id}', [PropertyController::class, 'generatePDF']);
+
+/**Endpoints para admin React para usuarios de inmobiliaria */
+Route::get('/indexInm/{id}', [UserInmController::class, 'index']);
+Route::post('/registerUserInm', [UserInmController::class, 'create']);
+Route::post('/editUserInm/{id}', [UserInmController::class, 'update']);
+Route::delete('/destroyUserInm/{id}', [UserInmController::class, 'destroy']);

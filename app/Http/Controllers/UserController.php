@@ -22,7 +22,7 @@ class UserController extends BaseController
             if ($user->imageProfile && $user->imageProfile->url) {
                 $user->image = 'https://mibien.s3.us-east-2.amazonaws.com/' . $user->imageProfile->url;
             } else {
-                $user->image = 'https://www.pacifictrellisfruit.com/wp-content/uploads/2016/04/default-placeholder-300x300.png';
+                $user->image = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
             }
             // Opcional: Para evitar que la relación cargada (imageProfile) esté en la respuesta, puedes hacer:
             $user->unsetRelation('imageProfile');

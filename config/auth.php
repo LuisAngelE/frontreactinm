@@ -40,6 +40,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'usersInm' => [ 
+            'driver' => 'session',
+            'provider' => 'usersInm', 
+        ],
     ],
 
     /*
@@ -64,7 +68,10 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\User::class,
         ],
-
+        'usersInm' => [ 
+            'driver' => 'eloquent',
+            'model' => App\Models\usersInm::class,
+        ],
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',
