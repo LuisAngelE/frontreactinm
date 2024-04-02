@@ -103,13 +103,13 @@ class   AuthController extends BaseController
         $request->validate(
             ['email' => 'required|string|email|max:255', 'password' => 'required|string',]
         );
-        
+
         // if (!Auth::attempt($request->only('email', 'password')))
         //     return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
 
         // $user = User::with('imageProfile')->with('roles.per missions:id,name')->where('email', $request->input('email'))->firstOrFail();
         // Primero intenta autenticar usando el modelo User
-        
+
         if (Auth::attempt($request->only('email', 'password'))) {
             $user = Auth::user();
         } else {
@@ -130,7 +130,7 @@ class   AuthController extends BaseController
             $user->hasVerifiedEmail = true;
 
         if ($user->imageProfile && $user->imageProfile->url) {
-            $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com' . $user->imageProfile->url;
+            $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com/' . $user->imageProfile->url;
         } else {
 
             $user->image  = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
@@ -167,7 +167,7 @@ class   AuthController extends BaseController
             $user->hasVerifiedEmail = true;
 
         if ($user->imageProfile && $user->imageProfile->url) {
-            $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com' . $user->imageProfile->url;
+            $user->image  = 'https://mibien.s3.us-east-2.amazonaws.com/' . $user->imageProfile->url;
         } else {
             $user->image = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
         }
@@ -206,7 +206,7 @@ class   AuthController extends BaseController
                 $user->imageProfile()->updateOrCreate([], [
                     "url" => $url,
                 ]);
-                $user->image = $this->getS3URL($user->imageProfile->url, 'images');
+                // $user->image = $this->getS3URL($user->imageProfile->url, 'images');
 
 
                 return $this->successResponse(['data' => $user]);

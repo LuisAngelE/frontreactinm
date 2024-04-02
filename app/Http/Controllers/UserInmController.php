@@ -109,7 +109,7 @@ class UserInmController extends BaseController
 
     public function update(Request $request, $id)
     {
-        $user = usersInm::findOrFail($id);
+        $user = usersInm::with('owner')->findOrFail($id);
 
         $request->validate([
             'name' => 'required',
