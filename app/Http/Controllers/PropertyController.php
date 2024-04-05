@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\booksend;
 use App\Models\AditionalProperties;
+use App\Models\User;
+use App\Models\usersInm;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
@@ -176,16 +178,26 @@ class PropertyController extends BaseController
                 'number_int' => 'required',
                 'iframe' => 'required',
             ]);
-
             if ($validator->fails()) {
                 return response()->json($validator->errors()->all(), 400);
             }
+            //flujo de inmobiliaria
+            $type_user = $request->type_user;
+
+            if ($type_user === '5') {
+                $user = usersInm::findOrFail($request->user_id);
+                $user = $user->user_id;
+            } else {
+                $user = Auth::user();
+                $user = $user->id;
+            }
+
 
             $property = Property::create([
                 'name' => $request->input('name'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
-                'user_id' => auth()->user()->id,
+                'user_id' => $user,
                 'status' => Property::PENDING,
             ]);
 
