@@ -485,6 +485,8 @@ class PropertyController extends BaseController
     public function destroy($id)
     {
         $property = Property::findOrFail($id);
+        $property->aditionalProperties()->delete();
+        $property->bookings()->delete();
         $property->delete();
         return $this->successResponse(['message' => 'La propiedad se ha eliminado exitosamente'], 200);
     }
