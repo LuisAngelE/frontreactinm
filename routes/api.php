@@ -15,56 +15,129 @@ use App\Http\Controllers\UserInmController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-/*Endpoinst para el crud de usuario*/
 
+// Endpoin para subir las imagenes de las propiedades
+Route::post('/property/images/{property_id}', [PropertyController::class, 'uploadImage']);
+// Endpoin para obtener el status pendiente de la propiedad del admin
+Route::get('/pending/properties', [PropertyController::class, 'getPendingProperties']);
+// Endpoin para obtener el status pendiente de la propiedad del tipo de usuario
+Route::get('/pending/propertiesuser/{id}', [PropertyController::class, 'getPendingPropertiesuser']);
+// Endpoin para eliminar las imagenes de las propiedades
+Route::post('/deleteImage', [PropertyController::class, 'deleteImage']);
+// Endpoin para obtener el status publico de la propiedad del admin
+Route::post('/properties/{propertyId}/publish', [PropertyController::class, 'publishProperty']);
+// Endpoin para obtener las propiedades con status publico
+Route::get('/approve-properties', [PropertyController::class, 'Approve']);
+// Endpoin para regresar el status como pendiente de la propiedad
+Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'BackPublishProperty']);
+// Endpont para actulizar los datos de la propiedad
+Route::post('/update/p/{id}', [PropertyController::class, 'update']);
+// Endpoin para el index de las propiedades por tipo de usuario 
+Route::get('/propertiesPerUser/{id}', [PropertyController::class, 'IndexPerTypeUser']);
+// Endpoin para contar todas las propiedades en el sistema 
+Route::get('/countProperty', [PropertyController::class, 'countProperty']);
+// Endpoin para contar todas las propiedades en renta
+Route::get('/countRent', [PropertyController::class, 'countRent']);
+// Endpoin para contar todas las propiedades en venta
+Route::get('/countVent', [PropertyController::class, 'countVent']);
+// Endpoin para graficar los datos del sistema
+Route::get('/CountTotal', [PropertyController::class, 'CountTotal']);
+// Endpoint para mostrar todas las propiedad para el admin
+Route::get('/propertiesAdmin', [PropertyController::class, 'indexAdmin']);
+// Endpoint para mostrar mas detalles de las propiedades 
+Route::get('/showAdmin/{id}', [PropertyController::class, 'showAdmin']);
+// Endpoint para descargar ficha tecnica de la propiedad
+Route::get('/generatePDF/{id}', [PropertyController::class, 'generatePDF']);
+// Ruta resorurce para entrar a cualquier Endpoin index, store, etc
+Route::resource('/properties', PropertyController::class);
+
+
+// Endpoin para el perfil de usuario
 Route::get('/me', [AuthController::class, 'me']);
+// Endpoin para loguear al usuario
 Route::post('/login', [AuthController::class, 'login'])->name('login');
+// Endpoin para registrar al usuario
 Route::post('/register', [AuthController::class, 'register']);
+// Endpoin para registrar al usuario en la Aplicacion Movil
 Route::post('/registerMovil', [AuthController::class, 'registerMovil']);
+// Endpoin para desloguear al usuario 
 Route::post('/logout', [AuthController::class, 'logout']);
+// Endpoin para desloguear al usuario 
 Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage']);
+// Endpoin para cambiar la contraseña del usuario
 Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
+// Endpoin para recuperar la contraseña del usuario
 Route::post('/forgotPassword', [AuthController::class, 'forgotPassword']);
+// Endpoin para editar la informacion del usuario autenticado
 Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 
-/*Endpoinst de para saber los estados y municipios*/
-Route::get('states/municipalities/{state_id}', [\App\Http\Controllers\StateController::class, 'getMunicipalitiesByState']);
-Route::get('states', [StateController::class, 'index']);
 
-/*Endpoin para saber si es renta, venta o ambos*/
-Route::get('sale/rules', RuleController::class);
-
-/*Estos endpoinst sirven para contactar al propietario de las casas */
-Route::get('visit', [BookingController::class, 'index']);
+// Endpoin para mostrar las visitas del admin 
+Route::get('/visit', [BookingController::class, 'index']);
+// Endpoin para mostrar las visitas del tipo de usuario
 Route::get('/visitTypeUser/{id}', [BookingController::class, 'indexTypeUser']);
-Route::post('property/book', [BookingController::class, 'store']);
-Route::post('bookMovil', [BookingController::class, 'storeMovil']);
-Route::delete('visitDestroy/{id}', [BookingController::class, 'destroy']);
+// Endpoin para la alta de la visita
+Route::post('/property/book', [BookingController::class, 'store']);
+// Endpoin para la alta de la visita en la aplicacion movil 
+Route::post('/bookMovil', [BookingController::class, 'storeMovil']);
+// Endpoin para eliminar la visita 
+Route::delete('/visitDestroy/{id}', [BookingController::class, 'destroy']);
 
-/*Endpoint para subir image*/
-Route::post('property/images/{property_id}', [PropertyController::class, 'uploadImage']);
 
-/*Endpoint para obtener el status como pendiente del inmubeble*/
-Route::get('pending/properties', [PropertyController::class, 'getPendingProperties']);
-Route::get('pending/propertiesuser/{id}', [PropertyController::class, 'getPendingPropertiesuser']);
-Route::post('properties/upload/image/', [PropertyController::class, 'saveImageProperty']);
-Route::resource('allProperty', PropertyController::class);
-Route::post('/deleteImage', [PropertyController::class, 'deleteImage']);
+// Endpoin que muestra los usuarios de las inmobiliarias
+Route::get('/indexInm/{id}', [UserInmController::class, 'index']);
+// Endpoin que crea usuarios para una inmobiliaria
+Route::post('/registerUserInm', [UserInmController::class, 'create']);
+// Endpoin que edita los usuarios de la inmobiliaria
+Route::post('/editUserInm/{id}', [UserInmController::class, 'update']);
+// Endpoin que elimina los usuarios de la inmobiliaria
+Route::delete('/destroyUserInm/{id}', [UserInmController::class, 'destroy']);
 
-/*Endpoint para obtener el status como publico del inmubeble*/
-Route::post('/properties/{propertyId}/publish', [PropertyController::class, 'publishProperty']);
 
-/*Endpoint para obtener las propiedades con status publico*/
-Route::get('/approve-properties', [PropertyController::class, 'Approve']);
+// Endpoin para agregar los serivicos de la propiedad 
+Route::post('/AditionalService', [AditionalPropertiesController::class, 'store']);
+// Endpoin para editar los serivicos de la propiedad 
+Route::delete('/updateService/{id}', [AditionalPropertiesController::class, 'update']);
+// Endpoin para eliminar los serivicos de la propiedad 
+Route::delete('/AditionalService/{id}', [AditionalPropertiesController::class, 'destroy']);
 
-/*Endpoint para regresar el status como pendiente del inmubeble*/
-Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'BackPublishProperty']);
 
-/*Endpont para actulizar los datos del inmueble*/
-Route::post('/update/p/{id}', [PropertyController::class, 'update']);
+// Ruta resorurce de los usuarios para entrar a cualquier Endpoin index, store, etc
+Route::resource('/users', UserController::class);
+// Endpoin para editar la informacion de cualquier usuario
+Route::put('/updateTypeUser/{id}', [UserController::class, 'updateTypeUser']);
+// Endpoin que cuenta cuantos usuatios hay registrados 
+Route::get('/countUser', [UserController::class, 'countUser']);
 
-/**Endpoint para index de propiedades por usuario */
-Route::get('/propertiesPerUser/{id}', [PropertyController::class, 'IndexPerTypeUser']);
+
+// Endpoin para agregar la vista 3D de la propiedad 
+Route::post('/View3D', [View3DController::class, 'store']);
+// Endpoin para eliminar la vista 3D de la propiedad 
+Route::delete('/View3D/{id}', [View3DController::class, 'destroy']);
+// Endpoin para saber si es renta o venta 
+Route::get('/sale/rules', RuleController::class);
+
+
+// Endpoinst para saber los estados y municipios
+Route::get('/states/municipalities/{state_id}', [StateController::class, 'getMunicipalitiesByState']);
+Route::get('/states', [StateController::class, 'index']);
+
+
+// Endpoints para que el usuario verifique su cuenta
+Route::group(['middleware' => 'auth:sanctum'], function () {
+    Route::get('/verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
+    Route::post('/verify-account-check', [VerifyAccount::class, 'verifyCode']);
+});
+
+
+// Endpoints para categorias y servicios
+Route::apiResources([
+    'categories' => CategoryController::class,
+    'services' => ServiceController::class,
+]);
+
+
+// Endpoin que devuelve informacion del usuario
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     $user = $request->user();
 
@@ -76,47 +149,3 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
         'phone' => $user->phone_number,
     ]);
 });
-
-/*Endpoints para mostrar propiedades o inmuebles y usuarios en general*/
-Route::resource('properties', PropertyController::class);
-Route::resource('users', UserController::class);
-Route::put('/updateTypeUser/{id}', [UserController::class, 'updateTypeUser']);
-
-/*Endpoints para categorias y servicios*/
-Route::apiResources([
-    'categories' => CategoryController::class,
-    'services' => ServiceController::class,
-]);
-
-/*Endpoints que muestra el total de usuarios,propiedades, cuantas son de renta y venta*/
-Route::get('/countUser', [UserController::class, 'countUser']);
-Route::get('/countProperty', [PropertyController::class, 'countProperty']);
-Route::get('/countRent', [PropertyController::class, 'countRent']);
-Route::get('/countVent', [PropertyController::class, 'countVent']);
-Route::get('/CountTotal', [PropertyController::class, 'CountTotal']);
-
-/*Endpoints que se usan para el usuario - verificar cuenta*/
-Route::group(['middleware' => 'auth:sanctum'], function () {
-    Route::get('/verify-account', [VerifyAccount::class, 'sendCodeByEmail']);
-    Route::post('verify-account-check', [VerifyAccount::class, 'verifyCode']);
-});
-
-/**Endpoints para agregar los serivicos de la propiedad */
-Route::post('/AditionalService', [AditionalPropertiesController::class, 'store']);
-Route::delete('/AditionalService/{id}', [AditionalPropertiesController::class, 'destroy']);
-
-/**Endpoints para agregar la vista 3D de la propiedad */
-Route::post('/View3D', [View3DController::class, 'store']);
-Route::delete('/View3D/{id}', [View3DController::class, 'destroy']);
-
-/**Endpoints para admin React */
-Route::get('/propertiesAdmin', [PropertyController::class, 'indexAdmin']);
-Route::get('/showAdmin/{id}', [PropertyController::class, 'showAdmin']);
-
-Route::get('/generatePDF/{id}', [PropertyController::class, 'generatePDF']);
-
-/**Endpoints para admin React para usuarios de inmobiliaria */
-Route::get('/indexInm/{id}', [UserInmController::class, 'index']);
-Route::post('/registerUserInm', [UserInmController::class, 'create']);
-Route::post('/editUserInm/{id}', [UserInmController::class, 'update']);
-Route::delete('/destroyUserInm/{id}', [UserInmController::class, 'destroy']);

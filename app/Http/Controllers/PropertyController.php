@@ -441,12 +441,6 @@ class PropertyController extends BaseController
         }
     }
 
-    /*Se utiliza para depurar el código y obtener información sobre los datos que se están enviando a través del objeto Request.*/
-    public function saveImageProperty(Request $request)
-    {
-        dd($request->all());
-    }
-
     /*Este código define una función show que recupera una propiedad con el id proporcionado de la base de datos.*/
     public function show($id)
     {
@@ -548,13 +542,6 @@ class PropertyController extends BaseController
 
         // Retornar los resultados en formato JSON
         return response()->json($resultados);
-    }
-
-    /*Muestra todos los inmuebles almacenados en BD*/
-    public function allProperty()
-    {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')->latest()->get();
-        return $this->successResponse(['data' => $properties], 200);
     }
 
     /*Eliminar imagenes*/
