@@ -89,10 +89,31 @@ class AditionalPropertiesController extends BaseController
      * @param  \App\Models\AditionalProperties  $aditionalProperties
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, AditionalProperties $aditionalProperties)
+
+    public function update(Request $request, $id)
     {
-        //
+        $request->validate([
+            "name" => 'required',
+        ]);
+
+        $property = Property::find($request->property_id);
+        if ($property == null) {
+            return $this->errorResponse(['message' => 'No se encontró ninguna propiedad con el id especificado'], 404);
+        }
+
+        $aditionalProperty = AditionalProperties::find($id);
+        if ($aditionalProperty === null) {
+            return $this->errorResponse(['message' => 'No se encontró ningún registro adicional con el id especificado'], 404);
+        }
+
+        $aditionalProperty->update([
+            'name' => $request->input('name'),
+            'property_id' => $property->id,
+        ]);
+
+        return $this->successResponse(['data' => $aditionalProperty], 200);
     }
+
 
     /**
      * Remove the specified resource from storage.
@@ -102,8 +123,13 @@ class AditionalPropertiesController extends BaseController
      */
     public function destroy($id)
     {
-        $aditionalProperties = AditionalProperties::findOrFail($id);
-        $aditionalProperties->delete();
-        return $this->successResponse(['message' => 'El servicio se elimino correctamente de la propiedad'], 200);
+        $aditionalProperty = AditionalProperties::find($id);
+        if ($aditionalProperty === null) {
+            return $this->errorResponse(['message' => 'No se encontró ningún registro adicional con el id especificado'], 404);
+        }
+
+        $aditionalProperty->delete();
+
+        return $this->successResponse(['message' => 'El registro adicional ha sido eliminado exitosamente'], 200);
     }
 }

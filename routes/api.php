@@ -7,11 +7,13 @@ use App\Http\Controllers\Auth\VerifyAccount;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ModulsController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RuleController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\UserInmController;
+use App\Models\Moduls;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -23,7 +25,7 @@ Route::get('/pending/properties', [PropertyController::class, 'getPendingPropert
 // Endpoin para obtener el status pendiente de la propiedad del tipo de usuario
 Route::get('/pending/propertiesuser/{id}', [PropertyController::class, 'getPendingPropertiesuser']);
 // Endpoin para eliminar las imagenes de las propiedades
-Route::post('/deleteImage', [PropertyController::class, 'deleteImage']);
+Route::delete('/deleteImage', [PropertyController::class, 'deleteImage']);
 // Endpoin para obtener el status publico de la propiedad del admin
 Route::post('/properties/{propertyId}/publish', [PropertyController::class, 'publishProperty']);
 // Endpoin para obtener las propiedades con status publico
@@ -97,9 +99,9 @@ Route::delete('/destroyUserInm/{id}', [UserInmController::class, 'destroy']);
 // Endpoin para agregar los serivicos de la propiedad 
 Route::post('/AditionalService', [AditionalPropertiesController::class, 'store']);
 // Endpoin para editar los serivicos de la propiedad 
-Route::delete('/updateService/{id}', [AditionalPropertiesController::class, 'update']);
+Route::put('/updateService/{id}', [AditionalPropertiesController::class, 'update']);
 // Endpoin para eliminar los serivicos de la propiedad 
-Route::delete('/AditionalService/{id}', [AditionalPropertiesController::class, 'destroy']);
+Route::delete('/deleteService/{id}', [AditionalPropertiesController::class, 'destroy']);
 
 
 // Ruta resorurce de los usuarios para entrar a cualquier Endpoin index, store, etc
@@ -149,3 +151,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
         'phone' => $user->phone_number,
     ]);
 });
+
+
+//Ruta para los modulos de la Aplicacion Movil
+Route::resource('/moduls', ModulsController::class);
