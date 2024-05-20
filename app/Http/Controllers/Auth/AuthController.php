@@ -81,6 +81,7 @@ class   AuthController extends BaseController
                 'email' => $request->input('email'),
                 'last_name' => $request->input('last_name'),
                 'password' => Hash::make($randomPassword),
+                'type_user' => 4,
             ]);
 
             //return view('mail.contraseña');
