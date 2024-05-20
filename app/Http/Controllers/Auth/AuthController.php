@@ -64,6 +64,7 @@ class   AuthController extends BaseController
                 'name'  => 'required',
                 'phone_number'  => 'required',
                 'email'  => 'required',
+                'last_name' => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -78,6 +79,7 @@ class   AuthController extends BaseController
                 'name' => $request->input('name'),
                 'phone_number' => $request->input('phone_number'),
                 'email' => $request->input('email'),
+                'last_name' => $request->input('last_name'),
                 'password' => Hash::make($randomPassword),
             ]);
 
