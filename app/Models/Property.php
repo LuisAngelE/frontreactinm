@@ -15,10 +15,10 @@ class Property extends Model
 
     protected $fillable = [
         'name',
-        //        'address',
         'description',
         'user_id',
         'category_id',
+        'userInm_id',
         'status',
     ];
 
@@ -74,5 +74,10 @@ class Property extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function userInm()
+    {
+        return $this->belongsTo(usersInm::class, 'userInm_id');
     }
 }

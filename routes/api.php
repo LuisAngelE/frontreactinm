@@ -78,6 +78,8 @@ Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 Route::get('/visit', [BookingController::class, 'index']);
 // Endpoin para mostrar las visitas del tipo de usuario
 Route::get('/visitTypeUser/{id}', [BookingController::class, 'indexTypeUser']);
+//Endpoint para show de visita
+Route::get('/showVisit/{id}', [BookingController::class, 'showVisit']);
 // Endpoin para la alta de la visita
 Route::post('/property/book', [BookingController::class, 'store']);
 // Endpoin para la alta de la visita en la aplicacion movil 
@@ -94,6 +96,8 @@ Route::post('/registerUserInm', [UserInmController::class, 'create']);
 Route::post('/editUserInm/{id}', [UserInmController::class, 'update']);
 // Endpoin que elimina los usuarios de la inmobiliaria
 Route::delete('/destroyUserInm/{id}', [UserInmController::class, 'destroy']);
+// Endpoin que cuenta cuantos asesores hay registrados 
+Route::get('/countAse/{id}', [UserInmController::class, 'countAse']);
 
 
 // Endpoin para agregar los serivicos de la propiedad 

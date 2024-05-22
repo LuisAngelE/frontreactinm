@@ -37,7 +37,7 @@ class PropertyController extends BaseController
     3.- el where muestra los inmuebles publicados */
     public function index(Request $request)
     {
-        $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
+        $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', 3)
             ->latest();
 
@@ -98,7 +98,7 @@ class PropertyController extends BaseController
 
     public function indexAdmin(Request $request)
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', 3)
             ->latest();
 
@@ -127,7 +127,7 @@ class PropertyController extends BaseController
     {
 
         $user = Auth::user($id);
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', 3)
             ->where('user_id', $id)
             ->latest();
@@ -197,6 +197,7 @@ class PropertyController extends BaseController
                 'name' => $request->input('name'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
+                'userInm_id' => $request->input('userInm_id'),
                 'user_id' => $user,
                 'status' => Property::PENDING,
             ]);
@@ -274,6 +275,7 @@ class PropertyController extends BaseController
                 'name' => $request->input('name'),
                 'description' => $request->input('description'),
                 'category_id' => $request->input('category_id'),
+                'userInm_id' => $request->input('userInm_id'),
                 'status' =>  $request->input('status'),
             ]);
 
@@ -330,7 +332,7 @@ class PropertyController extends BaseController
 
             // $id=1;
             $propert = Property::withCount('images')->findOrFail($property_id);
-            $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')->findOrFail($property_id);
+            $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')->findOrFail($property_id);
             $services = AditionalProperties::where('property_id', $property->id)->get();
             // if (!$request->hasFile('image'))
             //     return $this->errorResponse('No se ha seleccionado ninguna imagen', 400);
@@ -344,7 +346,7 @@ class PropertyController extends BaseController
                     "url" => $url,
                 ]);
                 $count++;
-                $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')->findOrFail($property_id);
+                $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')->findOrFail($property_id);
 
 
                 return $this->successResponse(['data' => $property, 'services' => $services], 201);
@@ -357,7 +359,7 @@ class PropertyController extends BaseController
     /*Este código devuelve una lista de todas las propiedades pendientes de aprobación*/
     public function getPendingProperties()
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', Property::PENDING)->latest()->get();
 
         $count = 1;
@@ -382,7 +384,7 @@ class PropertyController extends BaseController
     {
 
         $user = Auth::user($id);
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', Property::PENDING)
             ->where('user_id', $id)
             ->latest()
@@ -444,7 +446,7 @@ class PropertyController extends BaseController
     /*Este código define una función show que recupera una propiedad con el id proporcionado de la base de datos.*/
     public function show($id)
     {
-        $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
+        $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             // ->join('addresses', 'properties.id', 'addresses.addressable_id')
             // ->join('states', 'states.id', 'addresses.state_id')
             // ->join('aditional_properties', 'aditional_properties.property_id', 'properties.id')
@@ -469,7 +471,7 @@ class PropertyController extends BaseController
 
     public function showAdmin($id)
     {
-        $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')->find($id);
+        $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')->find($id);
         $services = AditionalProperties::where('property_id', $id)->get();
         return $this->successResponse(['data' => $property, "services" => $services], 201);
     }
@@ -567,7 +569,7 @@ class PropertyController extends BaseController
 
     public function generatePDF(Request $request, $id)
     {
-        $properties = Property::with('address', 'details', 'rules', 'owner', 'images', 'category', 'views', 'AditionalProperties')
+        $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', 3)
             ->find($id);
 

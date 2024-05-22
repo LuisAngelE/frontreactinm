@@ -30,11 +30,40 @@ class BookingController extends BaseController
         $user = Auth::user();
 
         $bookVisit = Property::with('bookings')
-            ->where('user_id', $id)
+            ->where(function ($query) use ($id) {
+                $query->where('user_id', $id)
+                    ->orWhere('userInm_id', $id);
+            })
             ->whereHas('bookings')
             ->get(['id', 'name']);
 
         return $this->successResponse(['data' => $bookVisit], 200);
+    }
+
+
+    public function showVisit($id)
+    {
+        // Busca la propiedad por su ID junto con sus bookings e imágenes.
+        $bookVisit = Property::with('bookings', 'images')->find($id);
+
+        if (!$bookVisit) {
+            return response()->json(['error' => 'Property not found'], 404);
+        }
+
+        if ($bookVisit->images) {
+            $count = 1; // Inicializa el contador fuera del bucle de imágenes.
+            foreach ($bookVisit->images as $image) {
+                //Para entorno local
+                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $bookVisit->id . '_' . $count;
+
+                //Para entorno de producción
+                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $bookVisit->id . '_' . $count;
+                $count++;
+            }
+        }
+
+        // Si la propiedad existe, devuelve los detalles en una respuesta exitosa.
+        return response()->json(['data' => $bookVisit]);
     }
 
     public function store(Request $request)
@@ -45,6 +74,7 @@ class BookingController extends BaseController
             'message' => 'required',
             'phone' => 'required|string',
             'email' => 'required|email',
+            'property_id' => 'required',
         ]);
 
         try {
@@ -76,6 +106,7 @@ class BookingController extends BaseController
             'phone' => 'required',
             'email' => 'required',
             'datetime' => 'required',
+            'property_id' => 'required',
         ]);
 
         try {

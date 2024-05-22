@@ -143,4 +143,10 @@ class UserInmController extends BaseController
         $user->delete();
         return $this->successResponse(['message' => 'Asesor eliminado con éxito'], 200);
     }
+
+    public function countAse($user_id)
+    {
+        $count = usersInm::where('user_id', $user_id)->count();
+        return $this->successResponse(['count' => $count]);
+    }
 }
