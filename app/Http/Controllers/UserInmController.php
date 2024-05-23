@@ -145,6 +145,12 @@ class UserInmController extends BaseController
         return $this->successResponse(['message' => 'Asesor eliminado con éxito'], 200);
     }
 
+    public function countAsesores()
+    {
+        $count = usersInm::count();
+        return $this->successResponse(['count' => $count]);
+    }
+
     public function countAse($user_id)
     {
         $count = usersInm::where('user_id', $user_id)->count();
@@ -167,7 +173,7 @@ class UserInmController extends BaseController
 
         return response()->json(['propertiesForRent' => $propertiesForRent]);
     }
-    
+
     public function countVentInm($user_id)
     {
         $propertiesForSale = Property::where('user_id', $user_id)

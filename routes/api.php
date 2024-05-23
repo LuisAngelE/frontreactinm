@@ -94,7 +94,9 @@ Route::post('/registerUserInm', [UserInmController::class, 'create']);
 Route::post('/editUserInm/{id}', [UserInmController::class, 'update']);
 // Endpoin que elimina los usuarios de la inmobiliaria
 Route::delete('/destroyUserInm/{id}', [UserInmController::class, 'destroy']);
-// Endpoin que cuenta cuantos asesores hay registrados 
+// Endpoin que cuenta cuantos asesores hay registrados para admin
+Route::get('/countAsesores', [UserInmController::class, 'countAsesores']);
+// Endpoin que cuenta cuantos asesores hay registrados por inmobiliaria
 Route::get('/countAse/{id}', [UserInmController::class, 'countAse']);
 // Endpoin para contar todas las propiedades en el sistema 
 Route::get('/countPropertyInm/{id}', [UserInmController::class, 'countPropertyInm']);
