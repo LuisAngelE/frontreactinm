@@ -42,8 +42,6 @@ Route::get('/countProperty', [PropertyController::class, 'countProperty']);
 Route::get('/countRent', [PropertyController::class, 'countRent']);
 // Endpoin para contar todas las propiedades en venta
 Route::get('/countVent', [PropertyController::class, 'countVent']);
-// Endpoin para graficar los datos del sistema
-Route::get('/CountTotal', [PropertyController::class, 'CountTotal']);
 // Endpoint para mostrar todas las propiedad para el admin
 Route::get('/propertiesAdmin', [PropertyController::class, 'indexAdmin']);
 // Endpoint para mostrar mas detalles de las propiedades 
@@ -98,6 +96,12 @@ Route::post('/editUserInm/{id}', [UserInmController::class, 'update']);
 Route::delete('/destroyUserInm/{id}', [UserInmController::class, 'destroy']);
 // Endpoin que cuenta cuantos asesores hay registrados 
 Route::get('/countAse/{id}', [UserInmController::class, 'countAse']);
+// Endpoin para contar todas las propiedades en el sistema 
+Route::get('/countPropertyInm/{id}', [UserInmController::class, 'countPropertyInm']);
+// Endpoin para contar todas las propiedades en renta
+Route::get('/countRentInm/{id}', [UserInmController::class, 'countRentInm']);
+// Endpoin para contar todas las propiedades en venta
+Route::get('/countVentInm/{id}', [UserInmController::class, 'countVentInm']);
 
 
 // Endpoin para agregar los serivicos de la propiedad 

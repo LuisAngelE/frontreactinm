@@ -514,38 +514,6 @@ class PropertyController extends BaseController
         return response()->json(['propertiesForSale' => $propertiesForSale]);
     }
 
-    public function CountTotal()
-    {
-        // Obtener el total de inmuebles
-        $totalInmuebles = DB::table('properties')->count();
-
-        // Obtener el total de usuarios
-        $totalUsuarios = DB::table('users')->count();
-
-        // Obtener la cantidad de inmuebles en renta y venta
-        $inmueblesRenta =   Property::whereHas('rules', function ($query) {
-            $query->where('name', '=', 'Renta');
-        })->count();
-
-        $inmueblesVenta = Property::whereHas('rules', function ($query) {
-            $query->where('name', '=', 'Venta');
-        })->count();
-
-        // Crear un array con los resultados
-        $resultados = [
-            'inmuebles' => [
-                'total' =>
-                $totalInmuebles,
-                'renta' => $inmueblesRenta,
-                'venta' => $inmueblesVenta
-            ],
-            'usuarios' => $totalUsuarios
-        ];
-
-        // Retornar los resultados en formato JSON
-        return response()->json($resultados);
-    }
-
     /*Eliminar imagenes*/
     public function deleteImage(Request $request)
     {

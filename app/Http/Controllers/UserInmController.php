@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegisterRequest;
+use App\Models\Property;
 use App\Models\usersInm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -148,5 +149,32 @@ class UserInmController extends BaseController
     {
         $count = usersInm::where('user_id', $user_id)->count();
         return $this->successResponse(['count' => $count]);
+    }
+
+    public function countPropertyInm($user_id)
+    {
+        $count = Property::where('user_id', $user_id)->count();
+
+        return $this->successResponse(['count' => $count]);
+    }
+
+    public function countRentInm($user_id)
+    {
+        $propertiesForRent = Property::where('user_id', $user_id)
+            ->whereHas('rules', function ($query) {
+                $query->where('name', '=', 'Renta');
+            })->count();
+
+        return response()->json(['propertiesForRent' => $propertiesForRent]);
+    }
+    
+    public function countVentInm($user_id)
+    {
+        $propertiesForSale = Property::where('user_id', $user_id)
+            ->whereHas('rules', function ($query) {
+                $query->where('name', '=', 'Venta');
+            })->count();
+
+        return response()->json(['propertiesForSale' => $propertiesForSale]);
     }
 }
