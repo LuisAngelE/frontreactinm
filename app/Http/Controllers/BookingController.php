@@ -44,7 +44,7 @@ class BookingController extends BaseController
     public function showVisit($id)
     {
         // Busca la propiedad por su ID junto con sus bookings e imágenes.
-        $bookVisit = Property::with('bookings', 'images')->find($id);
+        $bookVisit = Property::with('bookings', 'images', 'rules', 'owner', 'userInm')->find($id);
 
         if (!$bookVisit) {
             return response()->json(['error' => 'Property not found'], 404);
