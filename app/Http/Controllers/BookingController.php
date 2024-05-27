@@ -40,11 +40,17 @@ class BookingController extends BaseController
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
-
     public function showVisit($id)
     {
-        // Busca la propiedad por su ID junto con sus bookings e imágenes.
-        $bookVisit = Property::with('bookings', 'images', 'rules', 'owner', 'userInm')->find($id);
+        // Busca la reserva por su ID.
+        $bookVisitId = Booking::find($id);
+
+        if (!$bookVisitId) {
+            return response()->json(['error' => 'Booking not found'], 404);
+        }
+
+        // Busca la propiedad relacionada con la reserva junto con sus bookings, imágenes, reglas, propietario y usuario de Inm.
+        $bookVisit = Property::with('owner', 'userInm', 'rules', 'images')->find($bookVisitId->property_id);
 
         if (!$bookVisit) {
             return response()->json(['error' => 'Property not found'], 404);
@@ -53,18 +59,22 @@ class BookingController extends BaseController
         if ($bookVisit->images) {
             $count = 1; // Inicializa el contador fuera del bucle de imágenes.
             foreach ($bookVisit->images as $image) {
-                //Para entorno local
-                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $bookVisit->id . '_' . $count;
+                // Para entorno local
+                // $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $bookVisit->id . '_' . $count;
 
-                //Para entorno de producción
+                // Para entorno de producción
                 $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $bookVisit->id . '_' . $count;
                 $count++;
             }
         }
 
         // Si la propiedad existe, devuelve los detalles en una respuesta exitosa.
-        return response()->json(['data' => $bookVisit]);
+        return response()->json([
+            'bookingData' => $bookVisitId,
+            'propertyData' => $bookVisit
+        ]);
     }
+
 
     public function store(Request $request)
     {
