@@ -9,11 +9,13 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ModulsController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\ReportBookingController;
 use App\Http\Controllers\RuleController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\UserInmController;
 use App\Models\Moduls;
+use App\Models\ReportBooking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -165,3 +167,5 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 //Ruta para los modulos de la Aplicacion Movil
 Route::resource('/moduls', ModulsController::class);
+//Ruta para los reportes de las visitas
+Route::resource('/reportBooking', ReportBookingController::class);

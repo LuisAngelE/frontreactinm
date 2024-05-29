@@ -22,8 +22,8 @@ class PropertyDetail extends Model
         'size_total',
         'laundry_room'
     ];
-    protected $hidden =[
-      'detailable_type',
+    protected $hidden = [
+        'detailable_type',
         'detailable_id',
         'created_at',
         'updated_at',
