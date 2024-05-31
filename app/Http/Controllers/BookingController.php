@@ -43,7 +43,7 @@ class BookingController extends BaseController
     public function showVisit($id)
     {
         // Busca la reserva por su ID.
-        $bookVisitId = Booking::find($id);
+        $bookVisitId = Booking::with('reportBooking')->findOrFail($id);
 
         if (!$bookVisitId) {
             return response()->json(['error' => 'Booking not found'], 404);
@@ -144,6 +144,7 @@ class BookingController extends BaseController
     public function destroy($id)
     {
         $booking = Booking::find($id);
+        $booking->reportBooking()->delete();
         if (!$booking) {
             return $this->errorResponse('Visita no encontrada', 404);
         }

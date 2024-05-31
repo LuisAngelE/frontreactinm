@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Property;
 use App\Models\ReportBooking;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 
 class ReportBookingController extends BaseController
@@ -81,8 +82,14 @@ class ReportBookingController extends BaseController
      */
     public function show($id)
     {
-        //
+        try {
+            $booking = Booking::with('reportBooking')->findOrFail($id);
+            return $this->successResponse(['data' => $booking], 200);
+        } catch (ModelNotFoundException $e) {
+            return $this->errorResponse('Resource not found', 404);
+        }
     }
+
 
     /**
      * Show the form for editing the specified resource.
