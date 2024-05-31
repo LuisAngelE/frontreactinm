@@ -18,4 +18,8 @@ class Booking extends Model
         'datetime',
         'user_id',
     ];
+    public function reportBooking()
+    {
+        return $this->hasMany(ReportBooking::class, 'report_id');
+    }
 }

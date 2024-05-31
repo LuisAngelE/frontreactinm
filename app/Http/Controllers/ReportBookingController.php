@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
+use App\Models\Property;
 use App\Models\ReportBooking;
 use Illuminate\Http\Request;
 
@@ -14,7 +16,8 @@ class ReportBookingController extends BaseController
      */
     public function index()
     {
-        //
+        $book = Booking::with('reportBooking')->get();
+        return $this->successResponse(['data' => $book], 200);
     }
 
     /**
@@ -45,6 +48,7 @@ class ReportBookingController extends BaseController
             'purchase_rent' => 'required',
             'because' => 'required',
             'service' => 'required',
+            'report_id' => 'required',
         ]);
 
         try {
@@ -60,6 +64,7 @@ class ReportBookingController extends BaseController
                 'because' => $request->input('because'),
                 'service' => $request->input('service'),
                 'observations' => $request->input('observations'),
+                'report_id' => $request->input('report_id'),
             ]);
 
             return response()->json(['success' => true, 'message' => 'Solicitud subida correctamente', 'data' => $book], 200);

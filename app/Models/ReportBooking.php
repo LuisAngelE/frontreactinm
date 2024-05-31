@@ -20,7 +20,8 @@ class ReportBooking extends Model
         'purchase_rent',
         'because',
         'service',
-        'observations'
+        'observations',
+        'report_id',
     ];
 
     protected $hidden = [
