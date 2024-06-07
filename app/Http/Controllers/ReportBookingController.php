@@ -111,8 +111,43 @@ class ReportBookingController extends BaseController
      */
     public function update(Request $request, $id)
     {
-        //
+        $request->validate([
+            'location' => 'required',
+            'spaces' => 'required',
+            'conservation' => 'required',
+            'distribution' => 'required',
+            'functionality' => 'required',
+            'price' => 'required',
+            'purchase_rent' => 'required',
+            'because' => 'required',
+            'service' => 'required',
+            'report_id' => 'required',
+        ]);
+
+        try {
+            $book = ReportBooking::findOrFail($id);
+
+            $book->update([
+                'location' => $request->input('location'),
+                'spaces' => $request->input('spaces'),
+                'conservation' => $request->input('conservation'),
+                'distribution' => $request->input('distribution'),
+                'functionality' => $request->input('functionality'),
+                'price' => $request->input('price'),
+                'comments' => $request->input('comments'),
+                'purchase_rent' => $request->input('purchase_rent'),
+                'because' => $request->input('because'),
+                'service' => $request->input('service'),
+                'observations' => $request->input('observations'),
+                'report_id' => $request->input('report_id'),
+            ]);
+
+            return response()->json(['success' => true, 'message' => 'Solicitud actualizada correctamente', 'data' => $book], 200);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error al actualizar la solicitud', 'error' => $e->getMessage()], 500);
+        }
     }
+
 
     /**
      * Remove the specified resource from storage.
