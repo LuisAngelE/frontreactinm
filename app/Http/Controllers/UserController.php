@@ -16,7 +16,24 @@ class UserController extends BaseController
     /*Este método devuelve una lista de usuarios con sus roles asociados.*/
     public function index()
     {
-        $users = User::with('imageProfile')->get();
+        $users = User::with('imageProfile', 'userInm')->get();
+
+        foreach ($users as $user) {
+            if ($user->imageProfile && $user->imageProfile->url) {
+                $user->image = 'https://mibien.s3.us-east-2.amazonaws.com/' . $user->imageProfile->url;
+            } else {
+                $user->image = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
+            }
+            // Opcional: Para evitar que la relación cargada (imageProfile) esté en la respuesta, puedes hacer:
+            $user->unsetRelation('imageProfile');
+        }
+
+        return $this->successResponse(['data' => $users], 201);
+    }
+
+    public function getUsersByType($type)
+    {
+        $users = User::with('imageProfile', 'userInm')->where('type_user', $type)->get();
 
         foreach ($users as $user) {
             if ($user->imageProfile && $user->imageProfile->url) {

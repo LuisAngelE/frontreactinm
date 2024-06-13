@@ -70,4 +70,8 @@ class User extends Authenticatable
     {
         return $this->type_user == User::AA;
     }
+    public function userInm()
+    {
+        return $this->hasMany(usersInm::class, 'user_id');
+    }
 }

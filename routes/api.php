@@ -122,6 +122,8 @@ Route::resource('/users', UserController::class);
 Route::put('/updateTypeUser/{id}', [UserController::class, 'updateTypeUser']);
 // Endpoin que cuenta cuantos usuatios hay registrados 
 Route::get('/countUser', [UserController::class, 'countUser']);
+// Endpoin que trae los usuario por el tipo de usuario
+Route::get('users/type/{type}', [UserController::class, 'getUsersByType']);
 
 
 // Endpoin para agregar la vista 3D de la propiedad 
