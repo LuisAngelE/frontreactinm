@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Mail\Contraseña;
+use App\Models\Booking;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -27,7 +28,7 @@ class   AuthController extends BaseController
     /*El middleware auth:sanctum verifica que el usuario esté autenticado en la aplicación utilizando el sistema de autenticación de Sanctum.*/
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['registerMovil', 'login', 'register', 'forgotPassword']);
+        $this->middleware('auth:sanctum')->except(['registerMovil', 'store', 'login', 'register', 'forgotPassword']);
     }
 
     /*1.- Primero, se crea un nuevo usuario utilizando los datos proporcionados en la solicitud de registro. 
@@ -55,6 +56,58 @@ class   AuthController extends BaseController
         $copyUser->image = null;
 
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user]);
+    }
+
+    public function store(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'name' => 'required',
+                'phone' => 'required|min:10',
+                'email' => 'required|email|min:5',
+                'last_name' => 'required',
+                'message' => 'required',
+                'property_id' => 'required',
+            ]);
+    
+            if ($validator->fails()) {
+                return response()->json($validator->errors()->all(), 400);
+            }
+    
+            $randomPassword = \Illuminate\Support\Str::random(8);
+    
+            $user = User::create([
+                'name' => $request->input('name'),
+                'phone_number' => $request->input('phone'),
+                'email' => $request->input('email'),
+                'last_name' => $request->input('last_name'),
+                'password' => Hash::make($randomPassword),
+                'type_user' => 4,
+            ]);
+    
+            Mail::to($request->input('email'))->send(new Contraseña($randomPassword, $user));
+    
+            $token = $user->createToken('auth_token')->plainTextToken;
+            if ($request->type_user) {
+                $user->email_verified_at = now();
+                $user->save();
+            }
+            $user->hasVerifiedEmail = false;
+    
+            // Guardar los datos de contacto en la base de datos
+            Booking::create([
+                'name' => $request->input('name'),
+                'last_name' => $request->input('last_name'),
+                'phone' => $request->input('phone'),
+                'email' => $request->input('email'),
+                'message' => $request->input('message'),
+                'property_id' => $request->input('property_id'),
+            ]);
+    
+            return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
     }
 
     public function registerMovil(Request $request)

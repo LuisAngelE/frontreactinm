@@ -72,6 +72,8 @@ Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
 Route::post('/forgotPassword', [AuthController::class, 'forgotPassword']);
 // Endpoin para editar la informacion del usuario autenticado
 Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
+// Endpoin para la alta de la visita y crea un usuario
+Route::post('/property/book', [AuthController::class, 'store']);
 
 
 // Endpoin para mostrar las visitas del admin 
@@ -80,8 +82,6 @@ Route::get('/visit', [BookingController::class, 'index']);
 Route::get('/visitTypeUser/{id}', [BookingController::class, 'indexTypeUser']);
 //Endpoint para show de visita
 Route::get('/showVisit/{id}', [BookingController::class, 'showVisit']);
-// Endpoin para la alta de la visita
-Route::post('/property/book', [BookingController::class, 'store']);
 // Endpoin para la alta de la visita en la aplicacion movil 
 Route::post('/bookMovil', [BookingController::class, 'storeMovil']);
 // Endpoin para eliminar la visita 
