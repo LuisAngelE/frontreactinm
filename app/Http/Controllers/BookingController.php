@@ -10,6 +10,7 @@ use App\Models\Property;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\Visita;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 
 class BookingController extends BaseController
@@ -75,68 +76,44 @@ class BookingController extends BaseController
         ]);
     }
 
-
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string',
-            'last_name' => 'required|string',
-            'message' => 'required',
-            'phone' => 'required|string',
-            'email' => 'required|email',
-            'property_id' => 'required',
-        ]);
-
         try {
-            $property = Property::with('bookings', 'user')->findOrFail($request->input('property_id'));
-
-            $book = $property->bookings()->create([
-                'name' => $request->input('name'),
-                'last_name' => $request->input('last_name'),
-                'message' => $request->input('message'),
-                'phone' => $request->input('phone'),
-                'email' => $request->input('email'),
-                'datetime' => $request->datetime,
+            // Validar la solicitud entrante
+            $validator = Validator::make($request->all(), [
+                'name' => 'required|string|max:255',
+                'phone' => 'required|string|min:10|max:15',
+                'email' => 'required|email|max:255',
+                'last_name' => 'required|string|max:255',
+                'message' => 'required|string',
+                'property_id' => 'required|integer|exists:properties,id',
             ]);
 
-            Mail::to($property->user->email)->send(new Visita($book, $property));
+            // Si la validación falla, devolver errores
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()->all()], 400);
+            }
 
-            return response()->json(['success' => true, 'message' => 'Solicitud subida correctamente', 'data' => $book], 200);
-        } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Error al subir la solicitud', 'error' => $e->getMessage()], 500);
-        }
-    }
-
-    public function storeMovil(Request $request)
-    {
-        $request->validate([
-            'name' => 'required',
-            'last_name' => 'required|string',
-            'message' => 'required',
-            'phone' => 'required',
-            'email' => 'required',
-            'datetime' => 'required',
-            'property_id' => 'required',
-        ]);
-
-        try {
+            // Buscar la propiedad con sus reservas
             $property = Property::with('bookings')->findOrFail($request->input('property_id'));
 
+            // Crear una nueva reserva
             $book = Booking::create([
                 'name' => $request->input('name'),
-                'last_name' => $request->input('last_name'),
-                'message' => $request->input('message'),
                 'phone' => $request->input('phone'),
                 'email' => $request->input('email'),
-                'datetime' => $request->datetime,
-                'user_id' => auth()->user()->id,
+                'last_name' => $request->input('last_name'),
+                'message' => $request->input('message'),
                 'property_id' => $property->id,
             ]);
 
+            // Enviar un correo electrónico al propietario de la propiedad
             Mail::to($property->user->email)->send(new Visita($book, $property));
 
+            // Responder con éxito
             return response()->json(['success' => true, 'message' => 'Solicitud subida correctamente', 'data' => $book], 200);
         } catch (\Exception $e) {
+            // Manejar errores y devolver una respuesta de error
             return response()->json(['success' => false, 'message' => 'Error al subir la solicitud', 'error' => $e->getMessage()], 500);
         }
     }

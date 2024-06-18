@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Mail\Contraseña;
+use App\Mail\Visita;
 use App\Models\Booking;
+use App\Models\Property;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -61,21 +63,25 @@ class   AuthController extends BaseController
     public function store(Request $request)
     {
         try {
+            // Validar la solicitud entrante
             $validator = Validator::make($request->all(), [
-                'name' => 'required',
-                'phone' => 'required|min:10',
-                'email' => 'required|email|min:5',
-                'last_name' => 'required',
-                'message' => 'required',
-                'property_id' => 'required',
+                'name' => 'required|string|max:255',
+                'phone' => 'required|string|min:10|max:15',
+                'email' => 'required|email|max:255',
+                'last_name' => 'required|string|max:255',
+                'message' => 'required|string',
+                'property_id' => 'required|integer|exists:properties,id',
             ]);
-    
+
+            // Si la validación falla, devolver errores
             if ($validator->fails()) {
-                return response()->json($validator->errors()->all(), 400);
+                return response()->json(['errors' => $validator->errors()->all()], 400);
             }
-    
+
+            // Generar una contraseña aleatoria
             $randomPassword = \Illuminate\Support\Str::random(8);
-    
+
+            // Crear un nuevo usuario
             $user = User::create([
                 'name' => $request->input('name'),
                 'phone_number' => $request->input('phone'),
@@ -84,28 +90,42 @@ class   AuthController extends BaseController
                 'password' => Hash::make($randomPassword),
                 'type_user' => 4,
             ]);
-    
+
+            // Enviar la contraseña generada al usuario por correo electrónico
             Mail::to($request->input('email'))->send(new Contraseña($randomPassword, $user));
-    
+
+            // Crear un token de autenticación para el usuario
             $token = $user->createToken('auth_token')->plainTextToken;
-            if ($request->type_user) {
+
+            // Verificar el email del usuario si 'type_user' está presente en la solicitud
+            if ($request->has('type_user')) {
                 $user->email_verified_at = now();
                 $user->save();
             }
+
+            // Inicializar la verificación de correo electrónico en falso
             $user->hasVerifiedEmail = false;
-    
-            // Guardar los datos de contacto en la base de datos
-            Booking::create([
+
+            // Buscar la propiedad con sus reservas
+            $property = Property::with('bookings')->findOrFail($request->input('property_id'));
+
+            // Crear una nueva reserva
+            $book = Booking::create([
                 'name' => $request->input('name'),
                 'last_name' => $request->input('last_name'),
                 'phone' => $request->input('phone'),
                 'email' => $request->input('email'),
                 'message' => $request->input('message'),
-                'property_id' => $request->input('property_id'),
+                'property_id' => $property->id,
             ]);
-    
+
+            // Enviar un correo electrónico al propietario de la propiedad
+            Mail::to($property->user->email)->send(new Visita($book, $property));
+
+            // Responder con éxito y el token de autenticación
             return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);
         } catch (\Exception $e) {
+            // Manejar errores y devolver una respuesta de error
             return response()->json(['message' => $e->getMessage()], 500);
         }
     }
@@ -244,35 +264,55 @@ class   AuthController extends BaseController
     public function updateProfileImage(Request $request)
     {
         try {
+            // Validar la solicitud entrante
             $validator = Validator::make($request->all(), [
-                'image'  => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
             ]);
 
+            // Si la validación falla, devolver errores
             if ($validator->fails()) {
-                return response()->json($validator->errors()->all(), 400);
+                return response()->json(['errors' => $validator->errors()->all()], 400);
             }
 
+            // Obtener el usuario autenticado
             $user = auth()->user();
 
+            // Verificar si se ha subido un archivo de imagen
             if ($request->hasFile('image')) {
+                // Obtener el contenido de la imagen y codificarlo en base64
                 $image = file_get_contents($request->file('image')->path());
                 $base64Image = base64_encode($image);
+
+                // Guardar la imagen y obtener la URL
                 $url = $this->saveImages($base64Image, 'profile', "{$user->id}");
 
+                // Actualizar o crear la relación de imagen de perfil del usuario
                 $user->imageProfile()->updateOrCreate([], [
-                    "url" => $url,
+                    'url' => $url,
                 ]);
-                // $user->image = $this->getS3URL($user->imageProfile->url, 'images');
 
+                // Incluir la URL completa de la imagen en la respuesta
+                $user->image = $this->getS3URL($url, 'profile');
 
-                return $this->successResponse(['data' => $user]);
+                // Devolver la respuesta de éxito con la URL de la imagen
+                return $this->successResponse(['data' => $user], 200);
             }
 
+            // Devolver una respuesta de éxito si no se subió ninguna imagen
             return $this->successResponse(['message' => 'Su perfil se ha actualizado correctamente'], 200);
         } catch (\Exception $e) {
+            // Manejar errores y devolver una respuesta de error
             return response()->json(['message' => $e->getMessage()], 500);
         }
     }
+
+    // En S3ImageManager.php
+    public function getS3URL($path, $type)
+    {
+        // Construir la URL completa en base al path y el tipo, evitando duplicación
+        return "https://mibien.s3.us-east-2.amazonaws.com/{$path}";
+    }
+
 
     /*Se actualiza la contraseña del usuario con la nueva contraseña proporcionada*/
     public function resetPassword(Request $request)
