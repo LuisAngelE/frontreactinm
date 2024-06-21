@@ -57,14 +57,21 @@ class BookingController extends BaseController
             return response()->json(['error' => 'Property not found'], 404);
         }
 
+        // Obtener el entorno de la aplicación
+        $environment = env('APP_ENV', 'local');
+        if ($environment === 'production') {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/';
+        } elseif ($environment === 'test') {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/test/properties/';
+        } else {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/';
+        }
+
+        // Actualizar la URL de las imágenes de la propiedad
         if ($bookVisit->images) {
             $count = 1; // Inicializa el contador fuera del bucle de imágenes.
             foreach ($bookVisit->images as $image) {
-                // Para entorno local
-                // $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $bookVisit->id . '_' . $count;
-
-                // Para entorno de producción
-                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $bookVisit->id . '_' . $count;
+                $image->url = $path . $bookVisit->id . '_' . $count;
                 $count++;
             }
         }

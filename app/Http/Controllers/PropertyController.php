@@ -32,9 +32,6 @@ class PropertyController extends BaseController
         $this->middleware('auth:sanctum')->except(['index', 'show', 'book', 'uploadImage', 'generatePDF', 'deleteImage']);
     }
 
-    /*1.- Este código devuelve una lista de las 5 últimas propiedades publicadas.
-    2.- También recorre las imágenes de cada propiedad y utiliza el método getS3URL() para generar una URL para cada imagen basada en el ID de la propiedad.
-    3.- el where muestra los inmuebles publicados */
     public function index(Request $request)
     {
         $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -69,30 +66,12 @@ class PropertyController extends BaseController
             });
         }
 
-        if (!empty($tipos) && is_array($tipos)) {
-            if (!empty(array_filter($tipos))) {
-                $properties = $properties->whereHas('rules', function ($query) use ($tipos) {
-                    $query->whereIn('services.name', $tipos);
-                });
-            }
-        }
-
         $properties = $properties->get();
 
-        $count = 1;
         foreach ($properties as $property) {
-            if ($property->images) {
-                foreach ($property->images as $image) {
-                    //Para entorno local
-                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
-
-                    //para entorno de produccion
-                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $count++;
-                }
-                $count = 1;
-            }
+            $this->generateImageUrls($property);
         }
+
         return $this->successResponse(['data' => $properties], 200);
     }
 
@@ -100,52 +79,27 @@ class PropertyController extends BaseController
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', 3)
-            ->latest();
+            ->latest()
+            ->get();
 
-        $properties = $properties->get();
-        $count = 1;
         foreach ($properties as $property) {
-            if ($property->images) {
-                foreach ($property->images as $image) {
-                    //Para entorno local
-                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
-
-                    //para entorno de produccion
-                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $count++;
-                }
-                $count = 1;
-            }
+            $this->generateImageUrls($property);
         }
 
         return $this->successResponse(['data' => $properties], 200);
     }
 
-
-
     public function IndexPerTypeUser($id)
     {
-
         $user = Auth::user($id);
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', 3)
             ->where('user_id', $id)
-            ->latest();
-        $properties = $properties->get();
+            ->latest()
+            ->get();
 
-        $count = 1;
         foreach ($properties as $property) {
-            if ($property->images) {
-                foreach ($property->images as $image) {
-                    //Para entorno local
-                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
-
-                    //para entorno de produccion
-                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $count++;
-                }
-                $count = 1;
-            }
+            $this->generateImageUrls($property);
         }
 
         return $this->successResponse(['data' => $properties], 200);
@@ -362,19 +316,8 @@ class PropertyController extends BaseController
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', Property::PENDING)->latest()->get();
 
-        $count = 1;
         foreach ($properties as $property) {
-            if ($property->images) {
-                foreach ($property->images as $image) {
-                    //Para entorno local
-                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
-
-                    //para entorno de produccion
-                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $count++;
-                }
-                $count = 1;
-            }
+            $this->generateImageUrls($property);
         }
 
         return $this->successResponse(['data' => $properties], 200);
@@ -382,7 +325,6 @@ class PropertyController extends BaseController
 
     public function getPendingPropertiesuser($id)
     {
-
         $user = Auth::user($id);
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', Property::PENDING)
@@ -390,19 +332,8 @@ class PropertyController extends BaseController
             ->latest()
             ->get();
 
-        $count = 1;
         foreach ($properties as $property) {
-            if ($property->images) {
-                foreach ($property->images as $image) {
-                    //Para entorno local
-                    //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
-
-                    //para entorno de produccion
-                    $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                    $count++;
-                }
-                $count = 1;
-            }
+            $this->generateImageUrls($property);
         }
 
         return $this->successResponse(['data' => $properties], 200);
@@ -447,25 +378,12 @@ class PropertyController extends BaseController
     public function show($id)
     {
         $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
-            // ->join('addresses', 'properties.id', 'addresses.addressable_id')
-            // ->join('states', 'states.id', 'addresses.state_id')
-            // ->join('aditional_properties', 'aditional_properties.property_id', 'properties.id')
             ->find($id);
-        // $property = Property::where('properties.id', $id)->join('images', 'images.imageable_id', 'properties.id')->get();
-        $count = 1;
+
         $services = AditionalProperties::where('property_id', $id)->get();
 
-        if ($property->images) {
-            foreach ($property->images as $image) {
-                //Para entorno local
-                //$image->url = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/' . $property->id . '_' . $count;
+        $property = $this->generateImageUrls($property);
 
-                //para entorno de produccion
-                $image->url = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/' . $property->id . '_' . $count;
-                $count++;
-            }
-            $count = 1;
-        }
         return $this->successResponse(['data' => $property, "services" => $services], 201);
     }
 
@@ -548,5 +466,25 @@ class PropertyController extends BaseController
         $pdf = Pdf::loadView('pdf.property_pdf', compact('properties'));
 
         return $pdf->download('propiedades.pdf');
+    }
+
+    private function generateImageUrls($property)
+    {
+        $environment = env('APP_ENV', 'local');
+        if ($environment === 'production') {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/';
+        } elseif ($environment === 'test') {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/test/properties/';
+        } else {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/';
+        }
+        if ($property->images) {
+            $count = 1;
+            foreach ($property->images as $image) {
+                $image->url = $path . $property->id . '_' . $count;
+                $count++;
+            }
+        }
+        return $property;
     }
 }

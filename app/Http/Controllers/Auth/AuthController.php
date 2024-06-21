@@ -136,7 +136,7 @@ class   AuthController extends BaseController
             $validator = Validator::make($request->all(), [
                 'name'  => 'required',
                 'phone_number'  => 'required',
-                'email'  => 'required',
+                'email'  => 'required|email|unique:users,email',
                 'last_name' => 'required',
             ]);
 
@@ -145,8 +145,9 @@ class   AuthController extends BaseController
             }
 
             $randomPassword = \Illuminate\Support\Str::random(8);
-
             $password = $randomPassword;
+
+            $defaultImageUrl = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
 
             $user = User::create([
                 'name' => $request->input('name'),
@@ -157,17 +158,35 @@ class   AuthController extends BaseController
                 'type_user' => 4,
             ]);
 
-            //return view('mail.contraseña');
+            $user->imageProfile()->create(['url' => $defaultImageUrl]);
+
             Mail::to($request->input('email'))->send(new Contraseña($password, $user));
 
             $token = $user->createToken('auth_token')->plainTextToken;
+
             if ($request->type_user) {
                 $user->email_verified_at = now();
                 $user->save();
             }
             $user->hasVerifiedEmail = false;
 
-            return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);
+            $image = $defaultImageUrl;
+
+            $userResponse = [
+                'id' => $user->id,
+                'name' => $user->name,
+                'last_name' => $user->last_name,
+                'type_user' => $user->type_user,
+                'phone_number' => $user->phone_number,
+                'email' => $user->email,
+                'image' => $image,
+            ];
+
+            return $this->successResponse([
+                'access_token' => $token,
+                'token_type' => 'Bearer',
+                'data' => $userResponse,
+            ], 201);
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 500);
         }
