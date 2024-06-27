@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 
 use App\Models\User;
+use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -73,27 +74,47 @@ class UserController extends BaseController
         return $this->successResponse(['message' => 'El usuario se ha eliminado exitosamente'], 200);
     }
 
-    /*Este código actualiza la información de un usuario*/
+    /* Este código actualiza la información de un usuario y su contraseña */
     public function updateTypeUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
 
-        $request->validate([
-            'name' => 'required',
-            'last_name' => 'required',
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
             'type_user' => 'required',
-            'phone_number' => 'required',
+            'phone_number' => 'required|string|max:15',
             'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'name.required' => 'Se requiere el nombre',
+            'last_name.required' => 'Se requiere el apellido',
+            'type_user.required' => 'Se requiere el tipo de usuario',
+            'phone_number.required' => 'Se requiere el número de teléfono',
+            'email.required' => 'Se requiere el correo electrónico',
+            'email.email' => 'El correo electrónico debe ser válido',
+            'email.unique' => 'El correo electrónico ya está en uso',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres',
+            'password.confirmed' => 'Las contraseñas no coinciden',
         ]);
+
+        if ($validator->fails()) {
+            return $this->errorResponse($validator->errors()->all(), 400);
+        }
 
         $user->name = $request->input('name');
         $user->last_name = $request->input('last_name');
         $user->phone_number = $request->input('phone_number');
         $user->email = $request->input('email');
         $user->type_user = $request->input('type_user');
+
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->input('password'));
+        }
+
         $user->save();
 
-        return $this->successResponse(['data' => $user, "message" => 'El usuario se ha modificado exitosamente'], 200);
+        return $this->successResponse(['data' => $user, 'message' => 'El usuario se ha modificado exitosamente'], 200);
     }
 
     /*Este código muestra la información de un usuario*/

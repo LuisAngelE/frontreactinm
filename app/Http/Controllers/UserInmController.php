@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegisterRequest;
+use Illuminate\Support\Facades\Validator;
 use App\Models\Property;
 use App\Models\usersInm;
 use Illuminate\Http\Request;
@@ -112,20 +113,39 @@ class UserInmController extends BaseController
     {
         $user = usersInm::with('owner')->findOrFail($id);
 
-        $request->validate([
-            'name' => 'required',
-            'last_name' => 'required',
-            'phone_number' => 'required',
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'phone_number' => 'required|string|max:15',
             'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'name.required' => 'Se requiere el nombre',
+            'last_name.required' => 'Se requiere el apellido',
+            'phone_number.required' => 'Se requiere el número de teléfono',
+            'email.required' => 'Se requiere el correo electrónico',
+            'email.email' => 'El correo electrónico debe ser válido',
+            'email.unique' => 'El correo electrónico ya está en uso',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres',
+            'password.confirmed' => 'Las contraseñas no coinciden',
         ]);
+
+        if ($validator->fails()) {
+            return $this->errorResponse($validator->errors()->all(), 400);
+        }
 
         $user->name = $request->input('name');
         $user->last_name = $request->input('last_name');
         $user->phone_number = $request->input('phone_number');
         $user->email = $request->input('email');
+
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->input('password'));
+        }
+
         $user->save();
 
-        return $this->successResponse(['data' => $user, "message" => 'El usuario se ha modificado exitosamente'], 200);
+        return $this->successResponse(['data' => $user, "message" => 'El Asesor se ha modificado exitosamente'], 200);
     }
 
 
