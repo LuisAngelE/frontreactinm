@@ -17,26 +17,65 @@ class BookingController extends BaseController
 {
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['index', 'indexTypeUser', 'store', 'destroy']);
+        $this->middleware('auth:sanctum')->except(['index', 'indexClient' . 'indexTypeUser', 'store', 'destroy']);
     }
 
-    public function index()
+    public function indexPending()
     {
-        $bookVisit = Property::with('bookings')->whereHas('bookings')->get(['id', 'name']);
+        $bookVisit = Booking::with('property')->where('status', Booking::PENDING)->latest()->get();
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
-    public function indexTypeUser($id)
+    public function indexTypeUserPending($id)
     {
         $user = Auth::user();
 
-        $bookVisit = Property::with('bookings')
-            ->where(function ($query) use ($id) {
+        $bookVisit = Booking::with('property')
+            ->where('status', Booking::PENDING)
+            ->whereHas('property', function ($query) use ($id) {
                 $query->where('user_id', $id)
                     ->orWhere('userInm_id', $id);
             })
-            ->whereHas('bookings')
-            ->get(['id', 'name']);
+            ->latest()
+            ->get();
+
+        return $this->successResponse(['data' => $bookVisit], 200);
+    }
+
+    public function indexApproved()
+    {
+        $bookVisit = Booking::with('property')->where('status', Booking::APPROVED)->latest()->get();
+        return $this->successResponse(['data' => $bookVisit], 200);
+    }
+
+    public function indexTypeUserApproved($id)
+    {
+        $user = Auth::user();
+
+        $bookVisit = Booking::with('property')
+            ->where('status', Booking::APPROVED)
+            ->whereHas('property', function ($query) use ($id) {
+                $query->where('user_id', $id)
+                    ->orWhere('userInm_id', $id);
+            })
+            ->latest()
+            ->get();
+
+        return $this->successResponse(['data' => $bookVisit], 200);
+    }
+
+    public function indexClient()
+    {
+        $bookVisit = Booking::with('property')->where('status', Booking::APPROVED)->latest()->get();
+
+        return $this->successResponse(['data' => $bookVisit], 200);
+    }
+
+    public function indexTypeUserClient($id)
+    {
+        $user = Auth::user();
+
+        $bookVisit = Booking::with('property')->where('status', Booking::APPROVED)->where('user_id', $id)->latest()->get();
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }
@@ -134,5 +173,43 @@ class BookingController extends BaseController
         }
         $booking->delete();
         return $this->successResponse(['message' => 'Visita eliminada con éxito'], 200);
+    }
+
+    public function approveVisit(int $bookingId)
+    {
+        // Busca la reserva por su ID y que esté pendiente
+        $booking = Booking::where('id', $bookingId)->where('status', Booking::PENDING)->first();
+
+        // Verifica si se encontró la reserva
+        if ($booking) {
+            // Cambia el estado de la reserva a aprobado
+            $booking->status = Booking::APPROVED;
+            $booking->save();
+
+            // Devuelve una respuesta indicando que la visita ha sido aprobada
+            return response()->json(['message' => "La visita con ID $bookingId ha sido aprobada."], 200);
+        } else {
+            // Devuelve una respuesta indicando que no se encontró la reserva pendiente
+            return response()->json(['message' => "No se encontró ninguna visita pendiente con el ID $bookingId."], 404);
+        }
+    }
+
+    public function revertToPending(int $bookingId)
+    {
+        // Busca la reserva por su ID y que esté aprobada
+        $booking = Booking::where('id', $bookingId)->where('status', Booking::APPROVED)->first();
+
+        // Verifica si se encontró la reserva
+        if ($booking) {
+            // Cambia el estado de la reserva a pendiente
+            $booking->status = Booking::PENDING;
+            $booking->save();
+
+            // Devuelve una respuesta indicando que la visita ha sido revertida a pendiente
+            return response()->json(['message' => "La visita con ID $bookingId ha sido revertida a pendiente."], 200);
+        } else {
+            // Devuelve una respuesta indicando que no se encontró la reserva aprobada
+            return response()->json(['message' => "No se encontró ninguna visita aprobada con el ID $bookingId."], 404);
+        }
     }
 }

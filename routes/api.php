@@ -76,16 +76,28 @@ Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 Route::post('/property/book', [AuthController::class, 'store']);
 
 
-// Endpoin para mostrar las visitas del admin 
-Route::get('/visit', [BookingController::class, 'index']);
-// Endpoin para mostrar las visitas del tipo de usuario
-Route::get('/visitTypeUser/{id}', [BookingController::class, 'indexTypeUser']);
+// Endpoin para mostrar las visitas pendientes del admin 
+Route::get('/visitPending', [BookingController::class, 'indexPending']);
+// Endpoin para mostrar las visitas pendientes del tipo de usuario
+Route::get('/visitTypeUserPending/{id}', [BookingController::class, 'indexTypeUserPending']);
+// Endpoin para mostrar las visitas aprovadas del admin 
+Route::get('/indexApproved', [BookingController::class, 'indexApproved']);
+// Endpoin para mostrar las visitas aprovadas del tipo de usuario
+Route::get('/indexTypeUserApproved/{id}', [BookingController::class, 'indexTypeUserApproved']);
+// Endpoin para mostrar las visitas del cliente admin
+Route::get('/indexClient', [BookingController::class, 'indexClient']);
+// Endpoin para mostrar las visitas del cliente por tipo de usuario
+Route::get('/indexTypeUserClient/{id}', [BookingController::class, 'indexTypeUserClient']);
 //Endpoint para show de visita
 Route::get('/showVisit/{id}', [BookingController::class, 'showVisit']);
 // Endpoin para la alta de la visita en la aplicacion movil 
 Route::post('/bookMovil', [BookingController::class, 'store']);
 // Endpoin para eliminar la visita 
 Route::delete('/visitDestroy/{id}', [BookingController::class, 'destroy']);
+// Endpoin para aprovar visitas
+Route::post('/booking/approve/{id}', [BookingController::class, 'approveVisit']);
+// Endpoin para revertir visitas aprobadas a pendientes
+Route::post('/booking/revert/{id}', [BookingController::class, 'revertToPending']);
 
 
 // Endpoin que muestra los usuarios de las inmobiliarias

@@ -81,18 +81,22 @@ class   AuthController extends BaseController
             // Generar una contraseña aleatoria
             $randomPassword = \Illuminate\Support\Str::random(8);
 
-            // Crear un nuevo usuario
-            $user = User::create([
-                'name' => $request->input('name'),
-                'phone_number' => $request->input('phone'),
-                'email' => $request->input('email'),
-                'last_name' => $request->input('last_name'),
-                'password' => Hash::make($randomPassword),
-                'type_user' => 4,
-            ]);
+            // Verificar si el usuario ya existe
+            $user = User::where('email', $request->input('email'))->first();
 
+            if (!$user) {
+                // Si el usuario no existe, crearlo
+                $user = User::create([
+                    'name' => $request->input('name'),
+                    'phone_number' => $request->input('phone'),
+                    'email' => $request->input('email'),
+                    'last_name' => $request->input('last_name'),
+                    'password' => Hash::make($randomPassword),
+                    'type_user' => 4,
+                ]);
+            }
             // Enviar la contraseña generada al usuario por correo electrónico
-            Mail::to($request->input('email'))->send(new Contraseña($randomPassword, $user));
+            //Mail::to($request->input('email'))->send(new Contraseña($randomPassword, $user));
 
             // Crear un token de autenticación para el usuario
             $token = $user->createToken('auth_token')->plainTextToken;
@@ -117,10 +121,12 @@ class   AuthController extends BaseController
                 'email' => $request->input('email'),
                 'message' => $request->input('message'),
                 'property_id' => $property->id,
+                'user_id' => $user->id,
+                'status' => Booking::PENDING,
             ]);
 
             // Enviar un correo electrónico al propietario de la propiedad
-            Mail::to($property->user->email)->send(new Visita($book, $property));
+            //aMail::to($property->user->email)->send(new Visita($book, $property));
 
             // Responder con éxito y el token de autenticación
             return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);
