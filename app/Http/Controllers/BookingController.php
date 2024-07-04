@@ -165,6 +165,44 @@ class BookingController extends BaseController
         }
     }
 
+    public function update(Request $request, $id)
+    {
+        try {
+            // Validar la solicitud entrante
+            $validator = Validator::make($request->all(), [
+                'name' => 'required|string|max:255',
+                'last_name' => 'required|string|max:255',
+                'phone' => 'required|string|min:10|max:15',
+                'email' => 'required|email|max:255',
+                'message' => 'required|string',
+                'property_id' => 'required|integer|exists:properties,id',
+            ]);
+
+            // Si la validación falla, devolver errores
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()->all()], 400);
+            }
+
+            $booking = Booking::findOrFail($id);
+
+            $booking->update([
+                'name' => $request->input('name'),
+                'last_name' => $request->input('last_name'),
+                'phone' => $request->input('phone'),
+                'email' => $request->input('email'),
+                'message' =>  $request->input('message'),
+                'property_id' =>  $request->input('property_id'),
+                'user_id' =>  $request->input('user_id'),
+                'status' => Booking::APPROVED,
+            ]);
+
+            return response()->json(['data' => $booking, 'message' => 'La visita se edito correctamente'], 200);
+        } catch (\Exception $e) {
+            // Manejar errores y devolver una respuesta de error
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
     public function destroy($id)
     {
         $booking = Booking::find($id);

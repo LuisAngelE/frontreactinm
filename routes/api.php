@@ -92,6 +92,8 @@ Route::get('/indexTypeUserClient/{id}', [BookingController::class, 'indexTypeUse
 Route::get('/showVisit/{id}', [BookingController::class, 'showVisit']);
 // Endpoin para la alta de la visita en la aplicacion movil 
 Route::post('/bookMovil', [BookingController::class, 'store']);
+// Endpoin para la alta de la visita en la aplicacion movil 
+Route::post('/bookEdit/{id}', [BookingController::class, 'update']);
 // Endpoin para eliminar la visita 
 Route::delete('/visitDestroy/{id}', [BookingController::class, 'destroy']);
 // Endpoin para aprovar visitas
