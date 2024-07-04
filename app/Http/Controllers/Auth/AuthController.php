@@ -96,7 +96,7 @@ class   AuthController extends BaseController
                 ]);
             }
             // Enviar la contraseña generada al usuario por correo electrónico
-            //Mail::to($request->input('email'))->send(new Contraseña($randomPassword, $user));
+            Mail::to($request->input('email'))->send(new Contraseña($randomPassword, $user));
 
             // Crear un token de autenticación para el usuario
             $token = $user->createToken('auth_token')->plainTextToken;
@@ -126,7 +126,7 @@ class   AuthController extends BaseController
             ]);
 
             // Enviar un correo electrónico al propietario de la propiedad
-            //aMail::to($property->user->email)->send(new Visita($book, $property));
+            Mail::to($property->user->email)->send(new Visita($book, $property));
 
             // Responder con éxito y el token de autenticación
             return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);

@@ -151,6 +151,7 @@ class BookingController extends BaseController
                 'last_name' => $request->input('last_name'),
                 'message' => $request->input('message'),
                 'property_id' => $property->id,
+                'status' => Booking::PENDING,
             ]);
 
             // Enviar un correo electrónico al propietario de la propiedad
