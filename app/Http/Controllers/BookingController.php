@@ -132,6 +132,7 @@ class BookingController extends BaseController
                 'email' => 'required|email|max:255',
                 'last_name' => 'required|string|max:255',
                 'message' => 'required|string',
+                'user_id' => 'requiered',
                 'property_id' => 'required|integer|exists:properties,id',
             ]);
 
@@ -150,6 +151,7 @@ class BookingController extends BaseController
                 'email' => $request->input('email'),
                 'last_name' => $request->input('last_name'),
                 'message' => $request->input('message'),
+                'user_id' => $request->input('user_id'),
                 'property_id' => $property->id,
                 'status' => Booking::PENDING,
             ]);
