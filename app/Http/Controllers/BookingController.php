@@ -66,7 +66,7 @@ class BookingController extends BaseController
 
     public function indexClient()
     {
-        $bookVisit = Booking::with('property')->where('status', Booking::APPROVED)->latest()->get();
+        $bookVisit = Booking::with('property')->latest()->get();
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }
@@ -75,7 +75,7 @@ class BookingController extends BaseController
     {
         $user = Auth::user();
 
-        $bookVisit = Booking::with('property')->where('status', Booking::APPROVED)->where('user_id', $id)->latest()->get();
+        $bookVisit = Booking::with('property')->where('user_id', $id)->latest()->get();
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }
@@ -195,7 +195,7 @@ class BookingController extends BaseController
                 'message' =>  $request->input('message'),
                 'property_id' =>  $request->input('property_id'),
                 'user_id' =>  $request->input('user_id'),
-                'status' => Booking::APPROVED,
+                'status' =>  $request->input('status'),
             ]);
 
             return response()->json(['data' => $booking, 'message' => 'La visita se edito correctamente'], 200);
