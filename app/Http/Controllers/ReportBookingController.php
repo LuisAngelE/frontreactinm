@@ -164,7 +164,7 @@ class ReportBookingController extends BaseController
     public function generatePDF($id)
     {
         // Busca la reserva por su ID.
-        $bookVisitId = Booking::with('reportBooking')->findOrFail($id);
+        $bookVisitId = Booking::with('reportBooking')->find($id);
 
         if (!$bookVisitId) {
             return response()->json(['error' => 'Booking not found'], 404);
