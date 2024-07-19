@@ -7,6 +7,8 @@ ya sea para definir nuevas clases, validar solicitudes o utilizar controladores 
 
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\RegisterRequest;
+use App\Mail\account;
+use App\Mail\ClientVisit;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -14,6 +16,7 @@ use App\Mail\Contraseña;
 use App\Mail\Visita;
 use App\Models\Booking;
 use App\Models\Property;
+use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -78,14 +81,13 @@ class   AuthController extends BaseController
                 return response()->json(['errors' => $validator->errors()->all()], 400);
             }
 
-            // Generar una contraseña aleatoria
-            $randomPassword = \Illuminate\Support\Str::random(8);
-
             // Verificar si el usuario ya existe
             $user = User::where('email', $request->input('email'))->first();
 
             if (!$user) {
-                // Si el usuario no existe, crearlo
+                // Si el usuario no existe, generamos una contraseña aleatoria y lo creamos
+                $randomPassword = \Illuminate\Support\Str::random(8);
+
                 $user = User::create([
                     'name' => $request->input('name'),
                     'phone_number' => $request->input('phone'),
@@ -94,24 +96,28 @@ class   AuthController extends BaseController
                     'password' => Hash::make($randomPassword),
                     'type_user' => 4,
                 ]);
+
+                // Crear un token de autenticación para el nuevo usuario
+                $token = $user->createToken('auth_token')->plainTextToken;
+
+                // Verificar el email del usuario si 'type_user' está presente en la solicitud
+                if ($request->has('type_user')) {
+                    $user->email_verified_at = now();
+                    $user->save();
+                }
+
+                // Inicializar la verificación de correo electrónico en falso
+                $user->hasVerifiedEmail = false;
+
+                // Enviar un correo electrónico al cliente de su cuenta generada
+                Mail::to($request->input('email'))->send(new account($user, $randomPassword));
+            } else {
+                // Crear un token de autenticación para el usuario existente
+                $token = $user->createToken('auth_token')->plainTextToken;
             }
-            // Enviar la contraseña generada al usuario por correo electrónico
-            Mail::to($request->input('email'))->send(new Contraseña($randomPassword, $user));
-
-            // Crear un token de autenticación para el usuario
-            $token = $user->createToken('auth_token')->plainTextToken;
-
-            // Verificar el email del usuario si 'type_user' está presente en la solicitud
-            if ($request->has('type_user')) {
-                $user->email_verified_at = now();
-                $user->save();
-            }
-
-            // Inicializar la verificación de correo electrónico en falso
-            $user->hasVerifiedEmail = false;
 
             // Buscar la propiedad con sus reservas
-            $property = Property::with('bookings')->findOrFail($request->input('property_id'));
+            $property = Property::with('address', 'address.state', 'address.municipality', 'bookings')->findOrFail($request->input('property_id'));
 
             // Crear una nueva reserva
             $book = Booking::create([
@@ -125,8 +131,13 @@ class   AuthController extends BaseController
                 'status' => Booking::PENDING,
             ]);
 
+            $booking = $book;
+
+            // Enviar un correo electrónico al cliente de la visita
+            Mail::to($request->input('email'))->send(new ClientVisit($book, $property));
+
             // Enviar un correo electrónico al propietario de la propiedad
-            Mail::to($property->user->email)->send(new Visita($book, $property));
+            Mail::to($property->user->email)->send(new Visita($booking, $property));
 
             // Responder con éxito y el token de autenticación
             return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);

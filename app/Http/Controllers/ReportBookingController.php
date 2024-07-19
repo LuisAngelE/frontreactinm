@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Property;
 use App\Models\ReportBooking;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 
@@ -158,5 +159,50 @@ class ReportBookingController extends BaseController
     public function destroy($id)
     {
         //
+    }
+
+    public function generatePDF($id)
+    {
+        // Busca la reserva por su ID.
+        $bookVisitId = Booking::with('reportBooking')->findOrFail($id);
+
+        if (!$bookVisitId) {
+            return response()->json(['error' => 'Booking not found'], 404);
+        }
+
+        // Busca la propiedad relacionada con la reserva junto con sus bookings, imágenes, reglas, propietario y usuario de Inm.
+        $bookVisit = Property::with('owner', 'userInm', 'rules', 'images')->find($bookVisitId->property_id);
+
+        if (!$bookVisit) {
+            return response()->json(['error' => 'Property not found'], 404);
+        }
+
+        // Obtener el entorno de la aplicación
+        $environment = env('APP_ENV', 'local');
+        if ($environment === 'production') {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/production/properties/';
+        } elseif ($environment === 'test') {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/test/properties/';
+        } else {
+            $path = 'https://mibien.s3.us-east-2.amazonaws.com/local/properties/';
+        }
+
+        // Actualizar la URL de las imágenes de la propiedad
+        if ($bookVisit->images) {
+            $count = 1; // Inicializa el contador fuera del bucle de imágenes.
+            foreach ($bookVisit->images as $image) {
+                $image->url = $path . $bookVisit->id . '_' . $count;
+                $count++;
+            }
+        }
+
+        // Generar el PDF usando la vista 'pdf.booking_report'
+        $pdf = Pdf::loadView('pdf.reportvisit_pdf', [
+            'bookingData' => $bookVisitId,
+            'propertyData' => $bookVisit
+        ]);
+
+        // Descargar el PDF
+        return $pdf->download('booking_report.pdf');
     }
 }

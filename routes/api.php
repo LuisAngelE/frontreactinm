@@ -185,3 +185,5 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::resource('/moduls', ModulsController::class);
 //Ruta para los reportes de las visitas
 Route::resource('/reportBooking', ReportBookingController::class);
+//Ruta para descargar PDF del reporte 
+Route::get('/PDFReport/{id}', [ReportBookingController::class, 'generatePDF']);
