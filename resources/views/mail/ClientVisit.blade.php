@@ -46,7 +46,7 @@
             margin-bottom: 10px;
         }
 
-        .button {
+        .button1 {
             display: block;
             width: fit-content;
             padding: 12px 24px;
@@ -102,8 +102,12 @@
 
             <h2>Si no realizaste esta solicitud o tienes alguna pregunta, por favor, contáctanos de inmediato.</h2>
 
-            <a href="https://admin.yocomparto.com.mx" class="button">Acceder a Yo Comparto</a>
-
+            <button class="button1" id="miBoton">Acceder a Yo Comparto</button>
+            <script>
+                document.getElementById("miBoton").addEventListener("click", function() {
+                    window.location.href = "http://admin.yocomparto.com.mx/";
+                });
+            </script>
         </div>
         <div class="footer">
             Agradecemos tu confianza en <span style="color: #F39F5A;">Yo Comparto.</span> ¡Que tengas una excelente
@@ -112,4 +116,5 @@
         </div>
     </div>
 </body>
+
 </html>
