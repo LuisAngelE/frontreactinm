@@ -133,6 +133,8 @@ class   AuthController extends BaseController
 
             $booking = $book;
 
+            //return view('mail.ClientVisit', compact('book', 'property'));
+
             // Enviar un correo electrónico al cliente de la visita
             Mail::to($request->input('email'))->send(new ClientVisit($book, $property));
 

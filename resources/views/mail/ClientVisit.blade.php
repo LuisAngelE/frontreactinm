@@ -81,9 +81,9 @@
 
             <h2>Nos complace informarte sobre los detalles de tu visita a la propiedad que has seleccionado:</h2>
 
-            <h2>Nombre de la Propiedad: <span style="color: #F39F5A;"> {{ $property->name }} </span></h2>
+            <h2>Nombre de la Propiedad: <span style="color: #F39F5A;">{{ $property->name }}</span></h2>
 
-            <h2>Descripcion: <span style="color: #F39F5A;">{{ $property->description }} </span></h2>
+            <h2>Descripción: <span style="color: #F39F5A;">{{ $property->description }}</span></h2>
 
             <h2>Dirección:
                 <span style="color: #F39F5A;">
@@ -98,16 +98,11 @@
                 </span>
             </h2>
 
-            <h2>Mensaje del Cliente: <span style="color: #F39F5A;"> {{ $book->message }} </span></h2>
+            <h2>Mensaje del Cliente: <span style="color: #F39F5A;">{{ $book->message }}</span></h2>
 
             <h2>Si no realizaste esta solicitud o tienes alguna pregunta, por favor, contáctanos de inmediato.</h2>
 
-            <button class="button1" id="miBoton">Acceder a Yo Comparto</button>
-            <script>
-                document.getElementById("miBoton").addEventListener("click", function() {
-                    window.location.href = "http://admin.yocomparto.com.mx/";
-                });
-            </script>
+            <a href="http://admin.yocomparto.com.mx/" class="button1">Acceder a Yo Comparto</a>
         </div>
         <div class="footer">
             Agradecemos tu confianza en <span style="color: #F39F5A;">Yo Comparto.</span> ¡Que tengas una excelente
