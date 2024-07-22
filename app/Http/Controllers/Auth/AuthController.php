@@ -133,6 +133,8 @@ class   AuthController extends BaseController
                 'status' => Booking::PENDING,
             ]);
 
+            $url = 'http://admin.yocomparto.com.mx/';
+
             $booking = $book;
 
             //return view('mail.ClientVisit', compact('book', 'property'));
