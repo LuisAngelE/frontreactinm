@@ -89,7 +89,7 @@
 
             <h2>Contraseña: <span style="color: #F39F5A;"> {{ $randomPassword }} </span></h2>
 
-            <a href="https://admin.yocomparto.com.mx" class="button">Acceder a Yo Comparto</a>
+            <a href="{{ $url }}" class="button">Acceder a Yo Comparto</a>
 
             <h2>Recuerda que tu seguridad es nuestra prioridad. No compartas tu contraseña con nadie. Si experimentas
                 algún problema al iniciar sesión, estamos aquí para ayudarte. Ponte en contacto con nuestro equipo de

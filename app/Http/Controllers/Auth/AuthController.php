@@ -109,8 +109,10 @@ class   AuthController extends BaseController
                 // Inicializar la verificación de correo electrónico en falso
                 $user->hasVerifiedEmail = false;
 
+                $url = 'http://admin.yocomparto.com.mx/';
+
                 // Enviar un correo electrónico al cliente de su cuenta generada
-                Mail::to($request->input('email'))->send(new account($user, $randomPassword));
+                Mail::to($request->input('email'))->send(new account($user, $randomPassword, $url));
             } else {
                 // Crear un token de autenticación para el usuario existente
                 $token = $user->createToken('auth_token')->plainTextToken;
@@ -136,10 +138,10 @@ class   AuthController extends BaseController
             //return view('mail.ClientVisit', compact('book', 'property'));
 
             // Enviar un correo electrónico al cliente de la visita
-            Mail::to($request->input('email'))->send(new ClientVisit($book, $property));
+            Mail::to($request->input('email'))->send(new ClientVisit($book, $property, $url));
 
             // Enviar un correo electrónico al propietario de la propiedad
-            Mail::to($property->user->email)->send(new Visita($booking, $property));
+            Mail::to($property->user->email)->send(new Visita($booking, $property, $url));
 
             // Responder con éxito y el token de autenticación
             return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);
@@ -152,6 +154,34 @@ class   AuthController extends BaseController
     public function registerMovil(Request $request)
     {
         try {
+            // Verificar si el usuario ya existe
+            $user = User::where('email', $request->input('email'))->first();
+
+            if ($user) {
+                // Crear un token de autenticación para el usuario existente
+                $token = $user->createToken('auth_token')->plainTextToken;
+
+                // Determinar si el usuario ha verificado su correo electrónico
+                $hasVerifiedEmail = $user->email_verified_at !== NULL;
+
+                // Obtener la URL de la imagen de perfil
+                $image = $user->imageProfile && $user->imageProfile->url
+                    ? 'https://mibien.s3.us-east-2.amazonaws.com/' . $user->imageProfile->url
+                    : 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
+
+                // Responder con éxito y el token de autenticación
+                return $this->successResponse([
+                    'access_token' => $token,
+                    'token_type' => 'Bearer',
+                    'data' => [
+                        'user' => $user,
+                        'has_verified_email' => $hasVerifiedEmail,
+                        'image' => $image
+                    ]
+                ], 200);
+            }
+
+            // Validar la solicitud entrante
             $validator = Validator::make($request->all(), [
                 'name'  => 'required',
                 'phone_number'  => 'required',
@@ -159,14 +189,13 @@ class   AuthController extends BaseController
                 'last_name' => 'required',
             ]);
 
+            // Si la validación falla, devolver errores
             if ($validator->fails()) {
-                return response()->json($validator->errors()->all(), 400);
+                return response()->json(['errors' => $validator->errors()->all()], 400);
             }
 
+            // Si el usuario no existe, generamos una contraseña aleatoria y lo creamos
             $randomPassword = \Illuminate\Support\Str::random(8);
-            $password = $randomPassword;
-
-            $defaultImageUrl = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
 
             $user = User::create([
                 'name' => $request->input('name'),
@@ -177,36 +206,38 @@ class   AuthController extends BaseController
                 'type_user' => 4,
             ]);
 
-            $user->imageProfile()->create(['url' => $defaultImageUrl]);
-
-            Mail::to($request->input('email'))->send(new Contraseña($password, $user));
-
+            // Crear un token de autenticación para el nuevo usuario
             $token = $user->createToken('auth_token')->plainTextToken;
 
-            if ($request->type_user) {
+            // Verificar el email del usuario si 'type_user' está presente en la solicitud
+            if ($request->has('type_user')) {
                 $user->email_verified_at = now();
                 $user->save();
             }
-            $user->hasVerifiedEmail = false;
 
-            $image = $defaultImageUrl;
+            // Obtener la URL de la imagen de perfil
+            $image = $user->imageProfile && $user->imageProfile->url
+                ? 'https://mibien.s3.us-east-2.amazonaws.com/' . $user->imageProfile->url
+                : 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
 
-            $userResponse = [
-                'id' => $user->id,
-                'name' => $user->name,
-                'last_name' => $user->last_name,
-                'type_user' => $user->type_user,
-                'phone_number' => $user->phone_number,
-                'email' => $user->email,
-                'image' => $image,
-            ];
 
-            return $this->successResponse([
+            $url = 'http://admin.yocomparto.com.mx/';
+
+            // Enviar un correo electrónico al cliente de su cuenta generada
+            Mail::to($request->input('email'))->send(new account($user, $randomPassword, $url));
+
+            // Responder con éxito y el token de autenticación
+            return $this->successRespoAnse([
                 'access_token' => $token,
                 'token_type' => 'Bearer',
-                'data' => $userResponse,
+                'data' => [
+                    'user' => $user,
+                    'has_verified_email' => false, // No se verifica en la creación, se verifica solo si 'type_user' está presente
+                    'image' => $image
+                ]
             ], 201);
         } catch (\Exception $e) {
+            // Manejar errores y devolver una respuesta de error
             return response()->json(['message' => $e->getMessage()], 500);
         }
     }

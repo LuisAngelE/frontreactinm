@@ -121,7 +121,7 @@
                     {{ \Carbon\Carbon::parse($booking->created_at)->translatedFormat('d \d\e F \d\e Y \a \l\a\s H:i') }}
                 </span>
             </h2>
-            <a href="https://admin.yocomparto.com.mx" class="button">Acceder a Yo Comparto para aprobar la visita</a>
+            <a href="{{ $url }}" class="button">Acceder a Yo Comparto para aprobar la visita</a>
         </div>
         <div class="footer">
             Agradecemos tu confianza en <span style="color: #F39F5A;">Yo Comparto.</span> ¡Que tengas una excelente

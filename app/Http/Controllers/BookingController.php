@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 /*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 
+use App\Mail\ClientVisit;
 use App\Models\Booking;
 use App\Models\Property;
 use Illuminate\Http\Request;
@@ -132,7 +133,6 @@ class BookingController extends BaseController
                 'email' => 'required|email|max:255',
                 'last_name' => 'required|string|max:255',
                 'message' => 'required|string',
-                'user_id' => 'requiered',
                 'property_id' => 'required|integer|exists:properties,id',
             ]);
 
@@ -151,13 +151,20 @@ class BookingController extends BaseController
                 'email' => $request->input('email'),
                 'last_name' => $request->input('last_name'),
                 'message' => $request->input('message'),
-                'user_id' => $request->input('user_id'),
                 'property_id' => $property->id,
                 'status' => Booking::PENDING,
+                'user_id' => $request->input('user_id'),
             ]);
 
+            $booking = $book;
+
+            $url = 'http://admin.yocomparto.com.mx/';
+
+            // Enviar un correo electrónico al cliente de la visita
+            Mail::to($request->input('email'))->send(new ClientVisit($book, $property, $url));
+
             // Enviar un correo electrónico al propietario de la propiedad
-            Mail::to($property->user->email)->send(new Visita($book, $property));
+            Mail::to($property->user->email)->send(new Visita($booking, $property, $url));
 
             // Responder con éxito
             return response()->json(['success' => true, 'message' => 'Solicitud subida correctamente', 'data' => $book], 200);

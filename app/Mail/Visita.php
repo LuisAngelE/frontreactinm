@@ -15,11 +15,13 @@ class Visita extends Mailable
 
     public $booking;
     public $property;
+    public $url;
 
-    public function __construct($booking, $property)
+    public function __construct($booking, $property, $url)
     {
         $this->booking = $booking;
         $this->property = $property;
+        $this->url = $url;
     }
 
     public function envelope()

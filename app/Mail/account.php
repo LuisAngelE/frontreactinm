@@ -15,11 +15,13 @@ class account extends Mailable
 
     public $book;
     public $randomPassword;
+    public $url;
 
-    public function __construct($book, $randomPassword)
+    public function __construct($book, $randomPassword, $url)
     {
         $this->book = $book;
         $this->randomPassword = $randomPassword;
+        $this->url = $url;
     }
 
     public function envelope()
