@@ -76,7 +76,7 @@
             <hr>
         </div>
         <div class="content">
-            <h2>Buen día estimado(a): <span style="color: #F39F5A;">{{ $book->name }} {{ $book->last_name }}</span>
+            <h2>Buen día estimado(a): <span style="color: #F39F5A;">{{ $user->name }} {{ $user->last_name }}</span>
             </h2>
 
             <h2>
@@ -85,7 +85,7 @@
                 visita programada.
             </h2>
 
-            <h2>Correo Electrónico: <span style="color: #F39F5A;"> {{ $book->email }} </span></h2>
+            <h2>Correo Electrónico: <span style="color: #F39F5A;"> {{ $user->email }} </span></h2>
 
             <h2>Contraseña: <span style="color: #F39F5A;"> {{ $randomPassword }} </span></h2>
 
@@ -106,3 +106,4 @@
 </body>
 
 </html>
+

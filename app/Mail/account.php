@@ -29,3 +29,4 @@ class Account extends Mailable
             ->view('mail.account');
     }
 }
+
