@@ -4,43 +4,28 @@ namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Mail\Mailables\Address;
 
-class account extends Mailable
+class Account extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $book;
+    public $user;
     public $randomPassword;
     public $url;
 
-    public function __construct($book, $randomPassword, $url)
+    public function __construct($user, $randomPassword, $url)
     {
-        $this->book = $book;
+        $this->user = $user;
         $this->randomPassword = $randomPassword;
         $this->url = $url;
     }
 
-    public function envelope()
+    public function build()
     {
-        return new Envelope(
-            from: new Address('soporte@wapizima.com.mx', 'Yo Comparto'),
-            subject: 'Información de tu cuenta',
-        );
-    }
-
-    public function content()
-    {
-        return new Content(
-            view: 'mail.account',
-        );
-    }
-
-    public function attachments()
-    {
-        return [];
+        return $this->from(new Address('soporte@wapizima.com.mx', 'Yo Comparto'))
+            ->subject('Información de tu cuenta')
+            ->view('mail.account');
     }
 }
