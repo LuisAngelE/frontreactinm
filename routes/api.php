@@ -76,14 +76,10 @@ Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 Route::post('/property/book', [AuthController::class, 'store']);
 
 
-// Endpoin para mostrar las visitas pendientes del admin 
+// Endpoin para mostrar las visitas del admin 
 Route::get('/visitPending', [BookingController::class, 'indexPending']);
-// Endpoin para mostrar las visitas pendientes del tipo de usuario
+// Endpoin para mostrar las visitas por tipo de usuario
 Route::get('/visitTypeUserPending/{id}', [BookingController::class, 'indexTypeUserPending']);
-// Endpoin para mostrar las visitas aprovadas del admin 
-Route::get('/indexApproved', [BookingController::class, 'indexApproved']);
-// Endpoin para mostrar las visitas aprovadas del tipo de usuario
-Route::get('/indexTypeUserApproved/{id}', [BookingController::class, 'indexTypeUserApproved']);
 // Endpoin para mostrar las visitas del cliente admin
 Route::get('/indexClient', [BookingController::class, 'indexClient']);
 // Endpoin para mostrar las visitas del cliente por tipo de usuario

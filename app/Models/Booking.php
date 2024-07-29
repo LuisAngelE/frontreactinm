@@ -9,6 +9,8 @@ class Booking extends Model
 {
     const PENDING = 1;
     const APPROVED  = 2;
+    const ATTENDED = 3;
+    const WITHOUT_ASSISTANCE = 4;
     use HasFactory;
     protected $fillable = [
         'name',

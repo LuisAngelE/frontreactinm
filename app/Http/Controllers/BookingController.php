@@ -23,7 +23,7 @@ class BookingController extends BaseController
 
     public function indexPending()
     {
-        $bookVisit = Booking::with('property')->where('status', Booking::PENDING)->latest()->get();
+        $bookVisit = Booking::with('property')->latest()->get();
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
@@ -32,7 +32,6 @@ class BookingController extends BaseController
         $user = Auth::user();
 
         $bookVisit = Booking::with('property')
-            ->where('status', Booking::PENDING)
             ->whereHas('property', function ($query) use ($id) {
                 $query->where('user_id', $id)
                     ->orWhere('userInm_id', $id);
@@ -42,29 +41,7 @@ class BookingController extends BaseController
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }
-
-    public function indexApproved()
-    {
-        $bookVisit = Booking::with('property')->where('status', Booking::APPROVED)->latest()->get();
-        return $this->successResponse(['data' => $bookVisit], 200);
-    }
-
-    public function indexTypeUserApproved($id)
-    {
-        $user = Auth::user();
-
-        $bookVisit = Booking::with('property')
-            ->where('status', Booking::APPROVED)
-            ->whereHas('property', function ($query) use ($id) {
-                $query->where('user_id', $id)
-                    ->orWhere('userInm_id', $id);
-            })
-            ->latest()
-            ->get();
-
-        return $this->successResponse(['data' => $bookVisit], 200);
-    }
-
+    
     public function indexClient()
     {
         $bookVisit = Booking::with('property')->latest()->get();
