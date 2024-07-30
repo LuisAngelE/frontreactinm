@@ -74,4 +74,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(usersInm::class, 'user_id');
     }
+
+    public function consultations()
+    {
+        return $this->hasMany(Consultation::class);
+    }
 }

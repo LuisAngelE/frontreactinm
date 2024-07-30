@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\VerifyAccount;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\consultationController;
 use App\Http\Controllers\ModulsController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\ReportBookingController;
@@ -199,3 +200,8 @@ Route::resource('/moduls', ModulsController::class);
 Route::resource('/reportBooking', ReportBookingController::class);
 //Ruta para descargar PDF del reporte 
 Route::get('/PDFReport/{id}', [ReportBookingController::class, 'generatePDF']);
+
+//Ruta para solicitar que quiere ser asesor
+Route::resource('/consultation', consultationController::class);
+//Cambia el tipo de usuario a 3 Asesor
+Route::get('/TypeUser/{id}', [consultationController::class, 'TypeUser']);
