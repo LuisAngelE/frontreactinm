@@ -29,7 +29,7 @@ class PropertyController extends BaseController
     En este caso, el middleware 'auth:sanctum' se aplica a todas las rutas excepto las siguientes: 'index', 'show', 'book', 'uploadImage', 'deleteImage'.*/
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['index', 'show', 'book', 'uploadImage', 'generatePDF', 'deleteImage']);
+        $this->middleware('auth:sanctum')->except(['index', 'uploadImage', 'generatePDF', 'deleteImage']);
     }
 
     public function index(Request $request)
@@ -356,13 +356,6 @@ class PropertyController extends BaseController
         }
     }
 
-    /*Este código devuelve una lista de todas las propiedades publicadas que están aprobadas*/
-    public function Approve()
-    {
-        $properties = Property::with('owner')->with('address')->where('status', Property::PUBLISHED)->latest()->get();
-        return $this->successResponse(['data' => $properties], 201);
-    }
-
     /*Regresa el estatus publico a pendiente de cuenado al ID*/
     public function BackPublishProperty(int $propertyId)
     {
@@ -375,19 +368,6 @@ class PropertyController extends BaseController
         } else {
             return "No se encontró ninguna propiedad pendiente con el ID $propertyId.";
         }
-    }
-
-    /*Este código define una función show que recupera una propiedad con el id proporcionado de la base de datos.*/
-    public function show($id)
-    {
-        $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
-            ->find($id);
-
-        $services = AditionalProperties::where('property_id', $id)->get();
-
-        $property = $this->generateImageUrls($property);
-
-        return $this->successResponse(['data' => $property, "services" => $services], 201);
     }
 
     public function showAdmin($id)
@@ -489,5 +469,105 @@ class PropertyController extends BaseController
             }
         }
         return $property;
+    }
+
+    public function SOLD(int $propertyId)
+    {
+        // Busca la reserva por su ID y que esté aprobada
+        $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
+
+        // Verifica si se encontró la reserva
+        if ($property) {
+            // Cambia el estado de la reserva a sin asistencia
+            $property->status = Property::SOLD;
+            $property->save();
+
+            // Devuelve una respuesta indicando que la visita ha sido marcada como sin asistencia
+            return response()->json(['message' => "La propiedad con ID $propertyId ha sido marcada como vendida."], 200);
+        } else {
+            // Devuelve una respuesta indicando que no se encontró la reserva aprobada
+            return response()->json(['message' => "No se encontró ninguna propiedad publicada con el ID $propertyId."], 404);
+        }
+    }
+
+    public function getSOLD()
+    {
+        $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
+            ->where('status', Property::SOLD)->latest()->get();
+
+        foreach ($properties as $property) {
+            $this->generateImageUrls($property);
+        }
+
+        return $this->successResponse(['data' => $properties], 200);
+    }
+
+    public function getSOLDTypeUser($id)
+    {
+        $user = Auth::user($id);
+        $properties = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
+            ->where('status', Property::SOLD)
+            ->where(function ($query) use ($id) {
+                $query->where('user_id', $id)
+                    ->orWhere('userInm_id', $id);
+            })
+            ->latest()
+            ->get();
+
+        foreach ($properties as $property) {
+            $this->generateImageUrls($property);
+        }
+
+        return $this->successResponse(['data' => $properties], 200);
+    }
+
+    public function RENTED(int $propertyId)
+    {
+        // Busca la reserva por su ID y que esté aprobada
+        $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
+
+        // Verifica si se encontró la reserva
+        if ($property) {
+            // Cambia el estado de la reserva a sin asistencia
+            $property->status = Property::RENTED;
+            $property->save();
+
+            // Devuelve una respuesta indicando que la visita ha sido marcada como sin asistencia
+            return response()->json(['message' => "La propiedad con ID $propertyId ha sido marcada como rentada."], 200);
+        } else {
+            // Devuelve una respuesta indicando que no se encontró la reserva aprobada
+            return response()->json(['message' => "No se encontró ninguna propiedad publicada con el ID $propertyId."], 404);
+        }
+    }
+
+    public function getRENTED()
+    {
+        $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
+            ->where('status', Property::RENTED)->latest()->get();
+
+        foreach ($properties as $property) {
+            $this->generateImageUrls($property);
+        }
+
+        return $this->successResponse(['data' => $properties], 200);
+    }
+
+    public function getRENTEDTypeUser($id)
+    {
+        $user = Auth::user($id);
+        $properties = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
+            ->where('status', Property::RENTED)
+            ->where(function ($query) use ($id) {
+                $query->where('user_id', $id)
+                    ->orWhere('userInm_id', $id);
+            })
+            ->latest()
+            ->get();
+
+        foreach ($properties as $property) {
+            $this->generateImageUrls($property);
+        }
+
+        return $this->successResponse(['data' => $properties], 200);
     }
 }

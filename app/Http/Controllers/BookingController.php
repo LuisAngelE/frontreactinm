@@ -41,7 +41,7 @@ class BookingController extends BaseController
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }
-    
+
     public function indexClient()
     {
         $bookVisit = Booking::with('property')->latest()->get();
@@ -232,6 +232,44 @@ class BookingController extends BaseController
 
             // Devuelve una respuesta indicando que la visita ha sido revertida a pendiente
             return response()->json(['message' => "La visita con ID $bookingId ha sido revertida a pendiente."], 200);
+        } else {
+            // Devuelve una respuesta indicando que no se encontró la reserva aprobada
+            return response()->json(['message' => "No se encontró ninguna visita aprobada con el ID $bookingId."], 404);
+        }
+    }
+
+    public function markAsAttended(int $bookingId)
+    {
+        // Busca la reserva por su ID y que esté aprobada
+        $booking = Booking::where('id', $bookingId)->where('status', Booking::APPROVED)->first();
+
+        // Verifica si se encontró la reserva
+        if ($booking) {
+            // Cambia el estado de la reserva a asistida
+            $booking->status = Booking::ATTENDED;
+            $booking->save();
+
+            // Devuelve una respuesta indicando que la visita ha sido marcada como asistida
+            return response()->json(['message' => "La visita con ID $bookingId ha sido marcada como asistida."], 200);
+        } else {
+            // Devuelve una respuesta indicando que no se encontró la reserva aprobada
+            return response()->json(['message' => "No se encontró ninguna visita aprobada con el ID $bookingId."], 404);
+        }
+    }
+
+    public function markAsWithoutAssistance(int $bookingId)
+    {
+        // Busca la reserva por su ID y que esté aprobada
+        $booking = Booking::where('id', $bookingId)->where('status', Booking::APPROVED)->first();
+
+        // Verifica si se encontró la reserva
+        if ($booking) {
+            // Cambia el estado de la reserva a sin asistencia
+            $booking->status = Booking::WITHOUT_ASSISTANCE;
+            $booking->save();
+
+            // Devuelve una respuesta indicando que la visita ha sido marcada como sin asistencia
+            return response()->json(['message' => "La visita con ID $bookingId ha sido marcada como sin asistencia."], 200);
         } else {
             // Devuelve una respuesta indicando que no se encontró la reserva aprobada
             return response()->json(['message' => "No se encontró ninguna visita aprobada con el ID $bookingId."], 404);

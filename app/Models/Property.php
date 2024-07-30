@@ -11,6 +11,8 @@ class Property extends Model
     const DRAFT = 1;
     const PENDING = 2;
     const PUBLISHED  = 3;
+    const SOLD  = 4;
+    const RENTED  = 5;
     use HasFactory;
 
     protected $fillable = [

@@ -30,8 +30,6 @@ Route::get('/pending/propertiesuser/{id}', [PropertyController::class, 'getPendi
 Route::delete('/deleteImage', [PropertyController::class, 'deleteImage']);
 // Endpoin para obtener el status publico de la propiedad del admin
 Route::post('/properties/{propertyId}/publish', [PropertyController::class, 'publishProperty']);
-// Endpoin para obtener las propiedades con status publico
-Route::get('/approve-properties', [PropertyController::class, 'Approve']);
 // Endpoin para regresar el status como pendiente de la propiedad
 Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'BackPublishProperty']);
 // Endpont para actulizar los datos de la propiedad
@@ -52,6 +50,20 @@ Route::get('/showAdmin/{id}', [PropertyController::class, 'showAdmin']);
 Route::get('/generatePDF/{id}', [PropertyController::class, 'generatePDF']);
 // Ruta resorurce para entrar a cualquier Endpoin index, store, etc
 Route::resource('/properties', PropertyController::class);
+
+// Endpoin para pasar al status vendida
+Route::post('/sold/{id}', [PropertyController::class, 'SOLD']);
+// Endpoin para ver las propiedades vendidas
+Route::get('/getSOLD', [PropertyController::class, 'getSOLD']);
+// Endpoin para ver las propiedades vendidas por tipo de usuario 
+Route::get('/getSOLDTypeUser/{id}', [PropertyController::class, 'getSOLDTypeUser']);
+
+// Endpoin para pasar al status rentada
+Route::post('/rented/{id}', [PropertyController::class, 'RENTED']);
+// Endpoin para ver las propiedades rentadas
+Route::get('/getRENTED', [PropertyController::class, 'getRENTED']);
+// Endpoin para ver las propiedades rentadas por tipo de usuario 
+Route::get('/getRENTEDTypeUser/{id}', [PropertyController::class, 'getRENTEDTypeUser']);
 
 
 // Endpoin para el perfil de usuario
@@ -96,6 +108,10 @@ Route::delete('/visitDestroy/{id}', [BookingController::class, 'destroy']);
 Route::post('/booking/approve/{id}', [BookingController::class, 'approveVisit']);
 // Endpoin para revertir visitas aprobadas a pendientes
 Route::post('/booking/revert/{id}', [BookingController::class, 'revertToPending']);
+// Endpoin para pasar al status asistio
+Route::post('/booking/Attended/{id}', [BookingController::class, 'markAsAttended']);
+// Endpoin para pasar al status no asistio
+Route::post('/booking/Assistance/{id}', [BookingController::class, 'markAsWithoutAssistance']);
 
 
 // Endpoin que muestra los usuarios de las inmobiliarias
