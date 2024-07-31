@@ -370,6 +370,13 @@ class PropertyController extends BaseController
         }
     }
 
+    public function show($id)
+    {
+        $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')->find($id);
+        $services = AditionalProperties::where('property_id', $id)->get();
+        return $this->successResponse(['data' => $property, "services" => $services], 201);
+    }
+
     public function showAdmin($id)
     {
         $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')->find($id);

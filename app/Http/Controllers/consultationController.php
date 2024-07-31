@@ -17,8 +17,20 @@ class consultationController extends Controller
      */
     public function index()
     {
-        // Retrieve all consultations
-        $consultations = Consultation::with('user')->get();
+        // Retrieve all consultations with related user and imageProfile
+        $consultations = Consultation::with('user', 'user.imageProfile')->get();
+
+        foreach ($consultations as $consultation) {
+            if ($consultation->user && $consultation->user->imageProfile && $consultation->user->imageProfile->url) {
+                $consultation->user->image = 'https://mibien.s3.us-east-2.amazonaws.com/' . $consultation->user->imageProfile->url;
+            } else {
+                $consultation->user->image = 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
+            }
+
+            // Opcional: Para evitar que la relación cargada (imageProfile) esté en la respuesta, puedes hacer:
+            $consultation->user->unsetRelation('imageProfile');
+        }
+
         return response()->json(['success' => true, 'data' => $consultations], 200);
     }
 
