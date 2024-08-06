@@ -172,7 +172,7 @@ class   AuthController extends BaseController
                     : 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
 
                 // Responder con éxito y el token de autenticación
-                return $this->successResponse([
+                return $this->response([
                     'access_token' => $token,
                     'token_type' => 'Bearer',
                     'data' => [
