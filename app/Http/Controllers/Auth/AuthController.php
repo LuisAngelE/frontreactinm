@@ -229,7 +229,7 @@ class   AuthController extends BaseController
             Mail::to($request->input('email'))->send(new account($user, $randomPassword, $url));
 
             // Responder con éxito y el token de autenticación
-            return $this->successRespoAnse([
+            return $this->response([
                 'access_token' => $token,
                 'token_type' => 'Bearer',
                 'data' => [
