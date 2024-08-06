@@ -172,7 +172,7 @@ class   AuthController extends BaseController
                     : 'https://yocomparto.com.mx/wp-content/uploads/2024/02/placeholder.png';
 
                 // Responder con éxito y el token de autenticación
-                return $this->response([
+                return $this->successResponse([
                     'access_token' => $token,
                     'token_type' => 'Bearer',
                     'data' => [
@@ -229,7 +229,7 @@ class   AuthController extends BaseController
             Mail::to($request->input('email'))->send(new account($user, $randomPassword, $url));
 
             // Responder con éxito y el token de autenticación
-            return $this->response([
+            return $this->successResponse([
                 'access_token' => $token,
                 'token_type' => 'Bearer',
                 'data' => [
