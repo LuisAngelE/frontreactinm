@@ -114,6 +114,7 @@
                 {{ \Carbon\Carbon::parse($bookingData->created_at)->translatedFormat('d \d\e F \d\e Y \a \l\a\s H:i') }}
             </p>
             <p><i class="fas fa-comments icon"></i> Comentarios del Cliente: {{ $bookingData->message }}</p>
+            <br><br><br><br>
 
             <h5><i class="fas fa-file-alt icon"></i> Información de Reporte:</h5>
             @php
