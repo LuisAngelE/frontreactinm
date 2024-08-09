@@ -453,9 +453,30 @@ class PropertyController extends BaseController
             return response()->json(['error' => 'Propiedad no encontrada'], 404);
         }
 
-        $pdf = Pdf::loadView('pdf.property_pdf', compact('properties'));
+        $iframe_src = $properties->address->iframe;
+        $coordinates = $this->extractCoordinates($iframe_src);
+
+        $pdf = Pdf::loadView('pdf.property_pdf', [
+            'properties' => $properties,
+            'latitude' => $coordinates['latitude'],
+            'longitude' => $coordinates['longitude']
+        ]);
 
         return $pdf->download('propiedades.pdf');
+    }
+
+    private function extractCoordinates($iframe_src)
+    {
+        preg_match('/2d(-?[0-9\.]+)/', $iframe_src, $longitude_matches);
+        preg_match('/3d(-?[0-9\.]+)/', $iframe_src, $latitude_matches);
+
+        $longitude = $longitude_matches[1] ?? 'No disponible';
+        $latitude = $latitude_matches[1] ?? 'No disponible';
+
+        return [
+            'latitude' => $latitude,
+            'longitude' => $longitude
+        ];
     }
 
     private function generateImageUrls($property)

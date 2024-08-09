@@ -3,11 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="wid8th=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Reporte de Visita - Yo Comparto</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
     <style>
         body {
             font-family: 'Arial', sans-serif;
@@ -16,8 +18,9 @@
         }
 
         .logo {
-            font-size: 3em;
+            font-size: 2.5em;
             color: #FFB93A;
+            text-align: center;
             margin-bottom: 20px;
         }
 
@@ -32,6 +35,7 @@
             max-height: 300px;
             object-fit: cover;
             border-radius: 10px;
+            border: 1px solid #ddd;
         }
 
         .footer {
@@ -40,262 +44,238 @@
             font-weight: bold;
             color: #666;
             margin-top: 30px;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
         }
 
-        .text-warning {
-            color: #E99B00;
+        table {
+            margin: auto;
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 20px;
         }
 
-        .text-dark {
-            color: #000000;
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+
+        .icon {
+            color: #FFB93A;
+            margin-right: 8px;
         }
 
         .section-title {
-            background-color: #F39F5A;
-            color: white;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-
-        .property-info,
-        .visit-info,
-        .report-info {
-            margin-bottom: 30px;
-        }
-
-        .info-title {
-            font-weight: bold;
+            color: #FFB93A;
             margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
         }
 
-        .report-section {
+        .section-content {
             margin-bottom: 20px;
-            background-color: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .report-section h6 {
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-
-        .report-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 5px 0;
-            border-bottom: 1px solid #ccc;
-        }
-
-        .report-item:last-child {
-            border-bottom: none;
         }
     </style>
 </head>
 
 <body>
-    <h1 class="text-center logo">Yo Comparto</h1>
-
-    <h5 class="text-warning section-title">Reporte de visita...</h5>
-    <div class="img-container">
-        @if (isset($propertyData->images[0]))
-            <img class="img" src="{{ $propertyData->images[0]['url'] }}" alt="Property Image">
-        @endif
-    </div>
-
-    <div class="property-info">
-        <h5 class="text-warning section-title">Información de la Propiedad:</h5>
-        <div class="info-title">Nombre:</div>
-        <p>{{ $propertyData->name }}</p>
-        <div class="info-title">De:</div>
-        <p>{{ $propertyData->owner->name }}</p>
-        @foreach ($propertyData->rules as $rule)
-            <div class="info-title">En:</div>
-            <p>{{ $rule->name }} $ {{ number_format($rule->detail->final_price, 2) }} MXN</p>
-        @endforeach
-        <div class="info-title">Descripción:</div>
-        <p>{{ $propertyData->description }}</p>
-    </div>
-
-    <div class="visit-info">
-        <h5 class="text-warning section-title">Detalles de la Visita:</h5>
-        <div class="info-title">Nombre del Cliente:</div>
-        <p>{{ $bookingData->name }} {{ $bookingData->last_name }}</p>
-        <div class="info-title">Correo Electrónico:</div>
-        <p>{{ $bookingData->email }}</p>
-        <div class="info-title">Número de Teléfono:</div>
-        <p>{{ $bookingData->phone }}</p>
-        <div class="info-title">Fecha Registrada de la Visita:</div>
-        <p>{{ \Carbon\Carbon::parse($bookingData->created_at)->translatedFormat('d \d\e F \d\e Y \a \l\a\s H:i') }}</p>
-        <div class="info-title">Comentarios del Cliente:</div>
-        <p>{{ $bookingData->message }}</p>
-    </div>
-
-    <div class="report-info">
-        <h5 class="text-warning section-title">Información de Reporte:</h5>
-        @php
-            $bookingData = json_decode($bookingData, true);
-            $reportBooking = $bookingData['report_booking'] ?? [];
-        @endphp
-
-        @if (!empty($reportBooking))
-            @foreach ($reportBooking as $report)
-                <div class="report-section">
-                    <div class="report-item">
-                        <h6>Ubicación:</h6>
-                        <div>
-                            @if ($report['location'] === 1)
-                                Muy Bien
-                            @elseif ($report['location'] === 2)
-                                Bien
-                            @elseif ($report['location'] === 3)
-                                Regular
-                            @elseif ($report['location'] === 4)
-                                Mal
-                            @else
-                                No especificado
-                            @endif
-                        </div>
-                    </div>
-                    <div class="report-item">
-                        <h6>Comentarios:</h6>
-                        <div>{{ $report['comments'] }}</div>
-                    </div>
-                    <div class="report-item">
-                        <h6>Espacios:</h6>
-                        <div>
-                            @if ($report['spaces'] === 1)
-                                Muy Bien
-                            @elseif ($report['spaces'] === 2)
-                                Bien
-                            @elseif ($report['spaces'] === 3)
-                                Regular
-                            @elseif ($report['spaces'] === 4)
-                                Mal
-                            @else
-                                No especificado
-                            @endif
-                        </div>
-                    </div>
-                    <div class="report-item">
-                        <h6>Considera esta propiedad como una alternativa de compra/renta?</h6>
-                        <div>
-                            @if ($report['purchase_rent'] === 1)
-                                Sí
-                            @elseif ($report['purchase_rent'] === 2)
-                                No
-                            @else
-                                No especificado
-                            @endif
-                        </div>
-                    </div>
-                    <div class="report-item">
-                        <h6>Estado de conservación:</h6>
-                        <div>
-                            @if ($report['conservation'] === 1)
-                                Muy Bien
-                            @elseif ($report['conservation'] === 2)
-                                Bien
-                            @elseif ($report['conservation'] === 3)
-                                Regular
-                            @elseif ($report['conservation'] === 4)
-                                Mal
-                            @else
-                                No especificado
-                            @endif
-                        </div>
-                    </div>
-                    <div class="report-item">
-                        <h6>¿Por qué?</h6>
-                        <div>{{ $report['because'] }}</div>
-                    </div>
-                    <div class="report-item">
-                        <h6>Distribución:</h6>
-                        <div>
-                            @if ($report['distribution'] === 1)
-                                Muy Bien
-                            @elseif ($report['distribution'] === 2)
-                                Bien
-                            @elseif ($report['distribution'] === 3)
-                                Regular
-                            @elseif ($report['distribution'] === 4)
-                                Mal
-                            @else
-                                No especificado
-                            @endif
-                        </div>
-                    </div>
-                    <div class="report-item">
-                        <h6>El servicio que ha recibido es:</h6>
-                        <div>
-                            @if ($report['service'] === 1)
-                                Muy Bien
-                            @elseif ($report['service'] === 2)
-                                Bien
-                            @elseif ($report['service'] === 3)
-                                Regular
-                            @elseif ($report['service'] === 4)
-                                Mal
-                            @else
-                                No especificado
-                            @endif
-                        </div>
-                    </div>
-                    <div class="report-item">
-                        <h6>Funcionalidad:</h6>
-                        <div>
-                            @if ($report['functionality'] === 1)
-                                Muy Bien
-                            @elseif ($report['functionality'] === 2)
-                                Bien
-                            @elseif ($report['functionality'] === 3)
-                                Regular
-                            @elseif ($report['functionality'] === 4)
-                                Mal
-                            @else
-                                No especificado
-                            @endif
-                        </div>
-                    </div>
-                    <div class="report-item">
-                        <h6>Observaciones:</h6>
-                        <div>{{ $report['observations'] }}</div>
-                    </div>
-                    <div class="report-item">
-                        <h6>Precio:</h6>
-                        <div>
-                            @if ($report['price'] === 1)
-                                Muy Bien
-                            @elseif ($report['price'] === 2)
-                                Bien
-                            @elseif ($report['price'] === 3)
-                                Regular
-                            @elseif ($report['price'] === 4)
-                                Mal
-                            @else
-                                No especificado
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        @else
-            <p>No hay detalles de reporte de reservas disponibles.</p>
-        @endif
-    </div>
+    <h1 class=" logo">Yo Comparto</h1>
 
     <div class="text-center">
-        <h5 class="text-dark">Firma del Cliente:</h5>
-        <br><br><br>
-        ____________________________________________________
+        <h5><i class="fas fa-building icon"></i> {{ $propertyData->name }}</h5>
+        <div class="img-container">
+            @if (isset($propertyData->images[0]))
+                <img class="img" src="{{ $propertyData->images[0]['url'] }}" alt="Property Image">
+            @endif
+        </div>
+
+        <div class="section-content">
+            <h5>Información de la Propiedad</h5>
+            <p><i class="fas fa-building icon"></i> {{ $propertyData->name }}</p>
+            <p><i class="fas fa-user icon"></i> De: {{ $propertyData->owner->name }}</p>
+            @foreach ($propertyData->rules as $rule)
+                <p><i class="fas fa-tags icon"></i> En: {{ $rule->name }} <i class="fas fa-dollar-sign icon"></i>
+                    ${{ number_format($rule->detail->final_price, 2) }} MXN</p>
+            @endforeach
+            <p><i class="fas fa-info-circle icon"></i> {{ $propertyData->description }}</p>
+
+            <h5>Detalles de la Visita:</h5>
+            <p><i class="fas fa-user icon"></i> Nombre del Cliente: {{ $bookingData->name }}
+                {{ $bookingData->last_name }}</p>
+            <p><i class="fas fa-envelope icon"></i> Correo Electrónico: {{ $bookingData->email }}</p>
+            <p><i class="fas fa-phone icon"></i> Número de Teléfono: {{ $bookingData->phone }}</p>
+            <p><i class="fas fa-calendar-day icon"></i> Fecha Registrada de la Visita:
+                {{ \Carbon\Carbon::parse($bookingData->created_at)->translatedFormat('d \d\e F \d\e Y \a \l\a\s H:i') }}
+            </p>
+            <p><i class="fas fa-comments icon"></i> Comentarios del Cliente: {{ $bookingData->message }}</p>
+
+            <h5><i class="fas fa-file-alt icon"></i> Información de Reporte:</h5>
+            @php
+                $bookingData = json_decode($bookingData, true);
+                $reportBooking = $bookingData['report_booking'] ?? [];
+            @endphp
+            @if (!empty($reportBooking))
+                @foreach ($reportBooking as $report)
+                    <table>
+                        <tr>
+                            <th><i class="fas fa-map-marker-alt icon"></i> Ubicación:</th>
+                            <td>
+                                @if ($report['location'] === 1)
+                                    Muy Bien
+                                @elseif ($report['location'] === 2)
+                                    Bien
+                                @elseif ($report['location'] === 3)
+                                    Regular
+                                @elseif ($report['location'] === 4)
+                                    Mal
+                                @else
+                                    No especificado
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-bed icon"></i> Espacios:</th>
+                            <td>
+                                @if ($report['spaces'] === 1)
+                                    Muy Bien
+                                @elseif ($report['spaces'] === 2)
+                                    Bien
+                                @elseif ($report['spaces'] === 3)
+                                    Regular
+                                @elseif ($report['spaces'] === 4)
+                                    Mal
+                                @else
+                                    No especificado
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-car icon"></i> Estado de conservación:</th>
+                            <td>
+                                @if ($report['conservation'] === 1)
+                                    Muy Bien
+                                @elseif ($report['conservation'] === 2)
+                                    Bien
+                                @elseif ($report['conservation'] === 3)
+                                    Regular
+                                @elseif ($report['conservation'] === 4)
+                                    Mal
+                                @else
+                                    No especificado
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-home icon"></i> Distribución:</th>
+                            <td>
+                                @if ($report['distribution'] === 1)
+                                    Muy Bien
+                                @elseif ($report['distribution'] === 2)
+                                    Bien
+                                @elseif ($report['distribution'] === 3)
+                                    Regular
+                                @elseif ($report['distribution'] === 4)
+                                    Mal
+                                @else
+                                    No especificado
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-bath icon"></i> Funcionalidad:</th>
+                            <td>
+                                @if ($report['functionality'] === 1)
+                                    Muy Bien
+                                @elseif ($report['functionality'] === 2)
+                                    Bien
+                                @elseif ($report['functionality'] === 3)
+                                    Regular
+                                @elseif ($report['functionality'] === 4)
+                                    Mal
+                                @else
+                                    No especificado
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-dollar-sign icon"></i> Precio:</th>
+                            <td>
+                                @if ($report['price'] === 1)
+                                    Muy Bien
+                                @elseif ($report['price'] === 2)
+                                    Bien
+                                @elseif ($report['price'] === 3)
+                                    Regular
+                                @elseif ($report['price'] === 4)
+                                    Mal
+                                @else
+                                    No especificado
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-comment-dots icon"></i> Comentarios:</th>
+                            <td>{{ $report['comments'] }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-check-circle icon"></i> Considera esta propiedad como una alternativa
+                                de compra/renta?:</th>
+                            <td>
+                                @if ($report['purchase_rent'] === 1)
+                                    Sí
+                                @elseif ($report['purchase_rent'] === 2)
+                                    No
+                                @else
+                                    No especificado
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-question-circle icon"></i> ¿Por qué?:</th>
+                            <td>{{ $report['because'] }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-star icon"></i> El servicio que ha recibido es:</th>
+                            <td>
+                                @if ($report['service'] === 1)
+                                    Muy Bien
+                                @elseif ($report['service'] === 2)
+                                    Bien
+                                @elseif ($report['service'] === 3)
+                                    Regular
+                                @elseif ($report['service'] === 4)
+                                    Mal
+                                @else
+                                    No especificado
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-eye icon"></i> Observaciones:</th>
+                            <td>{{ $report['observations'] }}</td>
+                        </tr>
+                    </table>
+                @endforeach
+            @else
+                <p><i class="fas fa-exclamation-triangle icon"></i> No hay detalles de reporte de reservas disponibles.
+                </p>
+            @endif
+
+            <h5 class="text-dark">Firma del Cliente:</h5>
+            <br><br><br>
+            ____________________________________________________
+        </div>
     </div>
 
     <div class="footer">
-        Agradecemos tu confianza en <span class="text-warning">Yo Comparto.</span> ¡Que tengas una excelente experiencia
-        utilizando nuestros servicios!
-        <hr>
+        Agradecemos tu confianza en <span style="color: #FFB93A;">Yo Comparto.</span> ¡Que tengas una excelente
+        experiencia utilizando nuestros servicios!
     </div>
 </body>
 
