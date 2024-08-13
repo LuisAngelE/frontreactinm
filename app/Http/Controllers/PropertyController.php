@@ -501,23 +501,30 @@ class PropertyController extends BaseController
 
     public function SOLD(int $propertyId)
     {
-        // Busca la reserva por su ID y que esté aprobada
         $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
 
-        // Verifica si se encontró la reserva
         if ($property) {
-            // Cambia el estado de la reserva a sin asistencia
             $property->status = Property::SOLD;
             $property->save();
 
-            // Devuelve una respuesta indicando que la visita ha sido marcada como sin asistencia
             return response()->json(['message' => "La propiedad con ID $propertyId ha sido marcada como vendida."], 200);
         } else {
-            // Devuelve una respuesta indicando que no se encontró la reserva aprobada
             return response()->json(['message' => "No se encontró ninguna propiedad publicada con el ID $propertyId."], 404);
         }
     }
+    public function SoldToPublished(int $propertyId)
+    {
+        $property = Property::where('id', $propertyId)->where('status', Property::SOLD)->first();
 
+        if ($property) {
+            $property->status = Property::PUBLISHED;
+            $property->save();
+
+            return response()->json(['message' => "La propiedad con ID $propertyId ha sido marcada como publicada."], 200);
+        } else {
+            return response()->json(['message' => "No se encontró ninguna propiedad vendida con el ID $propertyId."], 404);
+        }
+    }
     public function getSOLD()
     {
         $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -529,7 +536,6 @@ class PropertyController extends BaseController
 
         return $this->successResponse(['data' => $properties], 200);
     }
-
     public function getSOLDTypeUser($id)
     {
         $user = Auth::user($id);
@@ -549,25 +555,33 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
+
     public function RENTED(int $propertyId)
     {
-        // Busca la reserva por su ID y que esté aprobada
         $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
 
-        // Verifica si se encontró la reserva
         if ($property) {
-            // Cambia el estado de la reserva a sin asistencia
             $property->status = Property::RENTED;
             $property->save();
 
-            // Devuelve una respuesta indicando que la visita ha sido marcada como sin asistencia
             return response()->json(['message' => "La propiedad con ID $propertyId ha sido marcada como rentada."], 200);
         } else {
-            // Devuelve una respuesta indicando que no se encontró la reserva aprobada
             return response()->json(['message' => "No se encontró ninguna propiedad publicada con el ID $propertyId."], 404);
         }
     }
+    public function RentedToPublished(int $propertyId)
+    {
+        $property = Property::where('id', $propertyId)->where('status', Property::RENTED)->first();
 
+        if ($property) {
+            $property->status = Property::PUBLISHED;
+            $property->save();
+
+            return response()->json(['message' => "La propiedad con ID $propertyId ha sido publicada."], 200);
+        } else {
+            return response()->json(['message' => "No se encontró ninguna propiedad publicada con el ID $propertyId."], 404);
+        }
+    }
     public function getRENTED()
     {
         $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -579,7 +593,6 @@ class PropertyController extends BaseController
 
         return $this->successResponse(['data' => $properties], 200);
     }
-
     public function getRENTEDTypeUser($id)
     {
         $user = Auth::user($id);

@@ -54,6 +54,8 @@ Route::resource('/properties', PropertyController::class);
 
 // Endpoin para pasar al status vendida
 Route::post('/sold/{id}', [PropertyController::class, 'SOLD']);
+// Endpoin para regresar de vendida a publicada
+Route::post('/SoldToPublished/{id}', [PropertyController::class, 'SoldToPublished']);
 // Endpoin para ver las propiedades vendidas
 Route::get('/getSOLD', [PropertyController::class, 'getSOLD']);
 // Endpoin para ver las propiedades vendidas por tipo de usuario 
@@ -61,6 +63,8 @@ Route::get('/getSOLDTypeUser/{id}', [PropertyController::class, 'getSOLDTypeUser
 
 // Endpoin para pasar al status rentada
 Route::post('/rented/{id}', [PropertyController::class, 'RENTED']);
+// Endpoin para regresar de vendida a publicada
+Route::post('/RentedToPublished/{id}', [PropertyController::class, 'RentedToPublished']);
 // Endpoin para ver las propiedades rentadas
 Route::get('/getRENTED', [PropertyController::class, 'getRENTED']);
 // Endpoin para ver las propiedades rentadas por tipo de usuario 
