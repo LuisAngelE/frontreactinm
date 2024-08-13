@@ -94,7 +94,10 @@ class PropertyController extends BaseController
         $user = Auth::user($id);
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
             ->where('status', 3)
-            ->where('user_id', $id)
+            ->where(function ($query) use ($id) {
+                $query->where('user_id', $id)
+                    ->orWhere('userInm_id', $id);
+            })
             ->latest()
             ->get();
 
