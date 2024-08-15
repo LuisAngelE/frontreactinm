@@ -449,7 +449,7 @@ class PropertyController extends BaseController
     public function generatePDF(Request $request, $id)
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
-            ->where('status', 3)
+            ->where('status', '!=', Property::PENDING)
             ->find($id);
 
         if (!$properties) {
