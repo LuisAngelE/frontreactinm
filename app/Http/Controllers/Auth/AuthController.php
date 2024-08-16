@@ -163,9 +163,6 @@ class   AuthController extends BaseController
                 // Crear un token de autenticación para el usuario existente
                 $token = $user->createToken('auth_token')->plainTextToken;
 
-                // Determinar si el usuario ha verificado su correo electrónico
-                $hasVerifiedEmail = $user->email_verified_at !== NULL;
-
                 // Obtener la URL de la imagen de perfil
                 $image = $user->imageProfile && $user->imageProfile->url
                     ? 'https://mibien.s3.us-east-2.amazonaws.com/' . $user->imageProfile->url
@@ -177,7 +174,6 @@ class   AuthController extends BaseController
                     'token_type' => 'Bearer',
                     'data' => [
                         'user' => $user,
-                        'has_verified_email' => $hasVerifiedEmail,
                         'image' => $image
                     ]
                 ], 200);
@@ -213,7 +209,6 @@ class   AuthController extends BaseController
 
             // Verificar el email del usuario si 'type_user' está presente en la solicitud
             if ($request->has('type_user')) {
-                $user->email_verified_at = now();
                 $user->save();
             }
 
@@ -234,7 +229,6 @@ class   AuthController extends BaseController
                 'token_type' => 'Bearer',
                 'data' => [
                     'user' => $user,
-                    'has_verified_email' => false, // No se verifica en la creación, se verifica solo si 'type_user' está presente
                     'image' => $image
                 ]
             ], 201);
