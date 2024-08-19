@@ -66,12 +66,32 @@ class UserController extends BaseController
         return $this->successResponse(['data' => $users], 201);
     }
 
-    /*Este código corresponde a una función para eliminar un usuario de la base de datos.*/
     public function destroy($id)
     {
-        $users = User::findOrFail($id);
-        $users->delete();
-        return $this->successResponse(['message' => 'El usuario se ha eliminado exitosamente'], 200);
+        $user = User::find($id);
+
+        if (!$user) {
+            return response()->json(['message' => 'El usuario no existe'], 404);
+        }
+
+        // Eliminar todos los reportes relacionados a las visitas del usuario
+        foreach ($user->bookings as $booking) {
+            $booking->reportBooking()->delete();
+        }
+
+        // Eliminar todas las visitas relacionadas
+        $user->bookings()->delete();
+
+        // Eliminar todas las consultas de asesor relacionadas
+        $user->consultations()->delete();
+
+        // Eliminar todos los asesores relacionados si es inm
+        $user->userInm()->delete();
+
+        // Eliminar el usuario
+        $user->delete();
+
+        return $this->successResponse(['message' => 'El usuario y sus relaciones se han eliminado exitosamente'], 200);
     }
 
     /* Este código actualiza la información de un usuario y su contraseña */

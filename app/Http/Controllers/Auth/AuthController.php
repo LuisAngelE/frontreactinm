@@ -227,10 +227,9 @@ class   AuthController extends BaseController
             return $this->successResponse([
                 'access_token' => $token,
                 'token_type' => 'Bearer',
-                'data' => [
-                    'user' => $user,
-                    'image' => $image
-                ]
+                'data' => $user,
+                $image,
+
             ], 201);
         } catch (\Exception $e) {
             // Manejar errores y devolver una respuesta de error

@@ -9,7 +9,7 @@ class Consultation extends Model
 {
     use HasFactory;
 
-    protected $table = 'consultation'; 
+    protected $table = 'consultation';
 
     protected $fillable = [
         'name',
@@ -17,7 +17,7 @@ class Consultation extends Model
         'email',
         'phone',
         'message',
-        'user_id', 
+        'user_id',
     ];
 
     /**
