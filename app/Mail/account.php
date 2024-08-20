@@ -24,7 +24,7 @@ class Account extends Mailable
 
     public function build()
     {
-        return $this->from(new Address('soporte@wapizima.com.mx', 'Yo Comparto'))
+        return $this->from(new Address('soporte@yocomparto.com.mx', 'Yo Comparto'))
             ->subject('Información de tu cuenta')
             ->view('mail.account');
     }
