@@ -161,6 +161,9 @@ class UserInmController extends BaseController
         if (!$user) {
             return $this->errorResponse('Asesor no encontrado', 404);
         }
+        if ($user->properties()->exists()) {
+            return $this->errorResponse('No se puede eliminar el asesor porque tiene propiedades asociadas.', 400);
+        }
         $user->delete();
         return $this->successResponse(['message' => 'Asesor eliminado con éxito'], 200);
     }

@@ -85,4 +85,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Booking::class);
     }
+
+    public function properties()
+    {
+        return $this->hasMany(Property::class, 'user_id');
+    }
 }

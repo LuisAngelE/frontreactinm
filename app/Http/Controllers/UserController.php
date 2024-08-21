@@ -74,6 +74,10 @@ class UserController extends BaseController
             return response()->json(['message' => 'El usuario no existe'], 404);
         }
 
+        if ($user->properties()->exists()) {
+            return $this->errorResponse('No se puede eliminar el usuario porque tiene propiedades asociadas.', 400);
+        }
+
         // Eliminar todos los reportes relacionados a las visitas del usuario
         foreach ($user->bookings as $booking) {
             $booking->reportBooking()->delete();

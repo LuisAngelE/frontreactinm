@@ -49,4 +49,9 @@ class usersInm extends Authenticatable
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function properties()
+    {
+        return $this->hasMany(Property::class, 'userInm_id');
+    }
 }
