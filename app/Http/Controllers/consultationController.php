@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\consultation;
+use App\Models\Consultation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -69,7 +69,7 @@ class consultationController extends Controller
             }
 
             // Crear una nueva reserva
-            $consultation = consultation::create([
+            $consultation = Consultation::create([
                 'name' => $request->input('name'),
                 'last_name' => $request->input('last_name'),
                 'email' => $request->input('email'),

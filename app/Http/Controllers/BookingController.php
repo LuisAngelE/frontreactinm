@@ -162,6 +162,8 @@ class BookingController extends BaseController
                 'email' => 'required|email|max:255',
                 'message' => 'required|string',
                 'property_id' => 'required|integer|exists:properties,id',
+                'user_id' => 'required',
+                'status' => 'required',
             ]);
 
             // Si la validación falla, devolver errores
