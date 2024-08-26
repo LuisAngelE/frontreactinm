@@ -15,11 +15,13 @@ class Contraseña extends Mailable
 
     public $randomPassword;
     public $user;
+    public $url;
 
-    public function __construct($randomPassword, $user)
+    public function __construct($randomPassword, $user, $url)
     {
         $this->randomPassword = $randomPassword;
         $this->user = $user;
+        $this->url = $url;
     }
 
     public function envelope()

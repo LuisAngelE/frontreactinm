@@ -46,7 +46,7 @@
             margin-bottom: 10px;
         }
 
-        .button {
+        #button {
             display: block;
             width: fit-content;
             padding: 12px 24px;
@@ -121,7 +121,7 @@
                     {{ \Carbon\Carbon::parse($booking->created_at)->translatedFormat('d \d\e F \d\e Y \a \l\a\s H:i') }}
                 </span>
             </h2>
-            <a href="{{ $url }}" class="button">Acceder a Yo Comparto para aprobar la visita</a>
+            <a href="{{ $url }}" id="button">Acceder a Yo Comparto para aprobar la visita</a>
         </div>
         <div class="footer">
             Agradecemos tu confianza en <span style="color: #F39F5A;">Yo Comparto.</span> ¡Que tengas una excelente

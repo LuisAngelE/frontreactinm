@@ -46,7 +46,7 @@
             margin-bottom: 10px;
         }
 
-        .button {
+        #button {
             display: block;
             width: fit-content;
             padding: 12px 24px;
@@ -89,7 +89,7 @@
 
             <h2>Contraseña: <span style="color: #F39F5A;"> {{ $randomPassword }} </span></h2>
 
-            <a href="{{ $url }}" class="button">Acceder a Yo Comparto</a>
+            <a href="{{ $url }}" id="button">Acceder a Yo Comparto</a>
 
             <h2>Recuerda que tu seguridad es nuestra prioridad. No compartas tu contraseña con nadie. Si experimentas
                 algún problema al iniciar sesión, estamos aquí para ayudarte. Ponte en contacto con nuestro equipo de
@@ -106,4 +106,3 @@
 </body>
 
 </html>
-

@@ -15,13 +15,14 @@ class VerifyAccount extends BaseController
     {
         $user = \auth()->user();
         $code = $this->generateCode();
+        $url = 'https://admin.yocomparto.com.mx/verificar-cuenta';
         Codes::where('email', $user->email)->delete();
         Codes::create([
             'email' => $user->email,
             'code' => $code,
         ]);
-        Mail::to($user->email)->send(new \App\Mail\VerifyAccount($code));
 
+        Mail::to($user->email)->send(new \App\Mail\VerifyAccount($code, $url));
         return $this->successResponse(['message' => 'Se ha enviado un código a su correo para verificar su cuenta']);
     }
 

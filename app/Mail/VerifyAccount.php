@@ -14,10 +14,13 @@ class VerifyAccount extends Mailable
     use Queueable, SerializesModels;
 
     public $code;
+    public $url;
 
-    public function __construct($code)
+
+    public function __construct($code, $url)
     {
         $this->code = $code;
+        $this->url = $url;
     }
 
     public function envelope()

@@ -46,7 +46,7 @@
             margin-bottom: 10px;
         }
 
-        .button {
+        #button {
             display: block;
             width: fit-content;
             padding: 12px 24px;
@@ -102,7 +102,7 @@
 
             <h2>Si no realizaste esta solicitud o tienes alguna pregunta, por favor, contáctanos de inmediato.</h2>
 
-            <a href="{{ $url }}" class="button">Acceder a Yo Comparto para ver el status de mi visita </a>
+            <a href="{{ $url }}" id="button">Acceder a Yo Comparto para ver el status de mi visita </a>
         </div>
         <div class="footer">
             Agradecemos tu confianza en <span style="color: #F39F5A;">Yo Comparto.</span> ¡Que tengas una excelente

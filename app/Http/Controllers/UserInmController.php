@@ -45,6 +45,14 @@ class UserInmController extends BaseController
      */
     public function create(RegisterRequest $request)
     {
+        // Verifica si el usuario ya existe
+        $existingUser = usersInm::where('email', $request->input('email'))->first();
+
+        if ($existingUser) {
+            return $this->errorResponse('El correo electrónico ya está en uso.', 409); // 409 Conflict
+        }
+
+        // Si no existe, crea el nuevo usuario
         $user = usersInm::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
@@ -56,12 +64,13 @@ class UserInmController extends BaseController
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
+
         if ($request->type_user) {
             $user->email_verified_at = now();
             $user->save();
         }
-        $user->hasVerifiedEmail = false;
 
+        $user->hasVerifiedEmail = false;
         $copyUser = $user;
         $copyUser->image = null;
 

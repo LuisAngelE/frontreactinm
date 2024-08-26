@@ -441,12 +441,14 @@ class   AuthController extends BaseController
             return $this->errorResponse('El correo electrónico no está registrado en el sistema.', 404);
         }
 
+        $url = 'http://admin.yocomparto.com.mx/';
+
         $randomPassword = Str::random(8);
         $user->password = Hash::make($randomPassword);
         $user->save();
 
         // Enviar correo electrónico al usuario con la contraseña generada
-        Mail::to($user->email)->send(new Contraseña($randomPassword, $user));
+        Mail::to($user->email)->send(new Contraseña($randomPassword, $user, $url));
 
         return $this->successResponse('Se ha enviado un correo electrónico con la contraseña generada.', 200);
     }
