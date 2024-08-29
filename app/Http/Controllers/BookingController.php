@@ -44,7 +44,7 @@ class BookingController extends BaseController
 
     public function indexClient()
     {
-        $bookVisit = Booking::with('property')->latest()->get();
+        $bookVisit = Booking::with('property.address', 'property.details', 'property.rules', 'property.owner', 'property.userInm', 'property.images', 'property.category', 'property.views', 'property.AditionalProperties')->latest()->get();
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }
@@ -53,7 +53,7 @@ class BookingController extends BaseController
     {
         $user = Auth::user();
 
-        $bookVisit = Booking::with('property')->where('user_id', $id)->latest()->get();
+        $bookVisit = Booking::with('property.address', 'property.details', 'property.rules', 'property.owner', 'property.userInm', 'property.images', 'property.category', 'property.views', 'property.AditionalProperties')->where('user_id', $id)->latest()->get();
 
         return $this->successResponse(['data' => $bookVisit], 200);
     }
