@@ -40,6 +40,8 @@ class PropertyController extends BaseController
 
         $tipos = $request->input("tipos");
         $categorias = $request->input("categorias");
+        $state = $request->input("state");
+        $municipality = $request->input("municipality");
 
         // Verificar si $tipos y $categorias son arrays válidos
         if (!empty($tipos) && is_array($tipos) && !empty($categorias) && is_array($categorias)) {
@@ -56,6 +58,7 @@ class PropertyController extends BaseController
             }
         }
 
+        // Filtrar por nombre y direccion
         if ($request->has("name")) {
             $name = $request->input("name");
             $properties->where(function ($query) use ($name) {
@@ -63,6 +66,20 @@ class PropertyController extends BaseController
                     ->orWhereHas('address', function ($query) use ($name) {
                         $query->where('street_name', 'like', '%' . $name . '%');
                     });
+            });
+        }
+
+        // Filtrar por estado
+        if (!empty($state)) {
+            $properties = $properties->whereHas('address.state', function ($query) use ($state) {
+                $query->where('id', $state);
+            });
+        }
+
+        // Filtrar por municipio
+        if (!empty($municipality)) {
+            $properties = $properties->whereHas('address.municipality', function ($query) use ($municipality) {
+                $query->where('id', $municipality);
             });
         }
 

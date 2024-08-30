@@ -23,7 +23,7 @@ class BookingController extends BaseController
 
     public function indexPending()
     {
-        $bookVisit = Booking::with('property')->latest()->get();
+        $bookVisit = Booking::with('property.address', 'property.details', 'property.rules', 'property.owner', 'property.userInm', 'property.images', 'property.category', 'property.views', 'property.AditionalProperties')->latest()->get();
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
@@ -31,7 +31,7 @@ class BookingController extends BaseController
     {
         $user = Auth::user();
 
-        $bookVisit = Booking::with('property')
+        $bookVisit = Booking::with('property.address', 'property.details', 'property.rules', 'property.owner', 'property.userInm', 'property.images', 'property.category', 'property.views', 'property.AditionalProperties')
             ->whereHas('property', function ($query) use ($id) {
                 $query->where('user_id', $id)
                     ->orWhere('userInm_id', $id);
