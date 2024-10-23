@@ -15,14 +15,14 @@ class ClientVisit extends Mailable
 
     public $book;
     public $property;
-    public $url;
+    public $urlVisit;
 
 
-    public function __construct($book, $property, $url)
+    public function __construct($book, $property, $urlVisit)
     {
         $this->book = $book;
         $this->property = $property;
-        $this->url = $url;
+        $this->urlVisit = $urlVisit;
     }
 
     public function envelope()

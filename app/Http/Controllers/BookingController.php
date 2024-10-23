@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
+/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código,
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 
 use App\Mail\ClientVisit;
@@ -135,13 +135,15 @@ class BookingController extends BaseController
 
             $booking = $book;
 
-            $url = 'http://admin.yocomparto.com.mx/';
+            $urlVisit = 'https://admin.yocomparto.com.mx/VisitAccept';
+
+            $urlPropietario = 'https://admin.yocomparto.com.mx/VisitPending';
 
             // Enviar un correo electrónico al cliente de la visita
-            Mail::to($request->input('email'))->send(new ClientVisit($book, $property, $url));
+            Mail::to($request->input('email'))->send(new ClientVisit($book, $property, $urlVisit));
 
             // Enviar un correo electrónico al propietario de la propiedad
-            Mail::to($property->user->email)->send(new Visita($booking, $property, $url));
+            Mail::to($property->user->email)->send(new Visita($booking, $property, $urlPropietario));
 
             // Responder con éxito
             return response()->json(['success' => true, 'message' => 'Solicitud subida correctamente', 'data' => $book], 200);

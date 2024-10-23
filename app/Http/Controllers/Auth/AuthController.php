@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
-/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
+/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código,
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 
 use App\Http\Controllers\BaseController;
@@ -36,8 +36,8 @@ class   AuthController extends BaseController
         $this->middleware('auth:sanctum')->except(['registerMovil', 'store', 'login', 'register', 'forgotPassword']);
     }
 
-    /*1.- Primero, se crea un nuevo usuario utilizando los datos proporcionados en la solicitud de registro. 
-    2.- Luego, se genera un token de autenticación para el usuario recién registrado y se adjunta a la respuesta. 
+    /*1.- Primero, se crea un nuevo usuario utilizando los datos proporcionados en la solicitud de registro.
+    2.- Luego, se genera un token de autenticación para el usuario recién registrado y se adjunta a la respuesta.
     3.- También se establece que el correo electrónico del usuario no está verificado y se le asigna el rol 3 en la aplicación.*/
     public function register(RegisterRequest $request)
     {
@@ -135,15 +135,19 @@ class   AuthController extends BaseController
 
             $url = 'http://admin.yocomparto.com.mx/';
 
+            $urlVisit = 'https://admin.yocomparto.com.mx/VisitAccept';
+
+            $urlPropietario = 'https://admin.yocomparto.com.mx/VisitPending';
+
             $booking = $book;
 
             //return view('mail.ClientVisit', compact('book', 'property'));
 
             // Enviar un correo electrónico al cliente de la visita
-            Mail::to($request->input('email'))->send(new ClientVisit($book, $property, $url));
+            Mail::to($request->input('email'))->send(new ClientVisit($book, $property, $urlVisit));
 
             // Enviar un correo electrónico al propietario de la propiedad
-            Mail::to($property->user->email)->send(new Visita($booking, $property, $url));
+            Mail::to($property->user->email)->send(new Visita($booking, $property, $urlPropietario));
 
             // Responder con éxito y el token de autenticación
             return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user], 201);
@@ -402,7 +406,7 @@ class   AuthController extends BaseController
         return response(['message' => 'La contraseña ha sido cambiada correctamente'], 200);
     }
 
-    /*Si la validación es exitosa, se actualizan el nombre y el correo electrónico del usuario 
+    /*Si la validación es exitosa, se actualizan el nombre y el correo electrónico del usuario
     con los valores proporcionados por el usuario a través de $user->name y $user->email. */
     public function updateProfile(Request $request)
     {
