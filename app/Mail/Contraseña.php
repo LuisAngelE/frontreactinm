@@ -13,10 +13,15 @@ class Contraseña extends Mailable
 {
     use Queueable, SerializesModels;
 
+    // Variables públicas que estarán disponibles en la vista del correo
     public $randomPassword;
     public $user;
     public $url;
 
+    // Constructor que recibe:
+    // - $randomPassword: la contraseña generada para el usuario
+    // - $user: objeto con los datos del usuario (nombre, correo, etc.)
+    // - $url: enlace donde el usuario puede iniciar sesión u otra acción
     public function __construct($randomPassword, $user, $url)
     {
         $this->randomPassword = $randomPassword;
@@ -24,6 +29,7 @@ class Contraseña extends Mailable
         $this->url = $url;
     }
 
+    // Define el remitente y el asunto del correo
     public function envelope()
     {
         return new Envelope(
@@ -32,6 +38,7 @@ class Contraseña extends Mailable
         );
     }
 
+    // Define qué vista se usará como cuerpo del correo
     public function content()
     {
         return new Content(
@@ -39,6 +46,7 @@ class Contraseña extends Mailable
         );
     }
 
+    // En este caso no se adjuntan archivos al correo
     public function attachments()
     {
         return [];

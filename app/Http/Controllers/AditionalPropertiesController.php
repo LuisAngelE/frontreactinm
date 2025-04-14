@@ -15,31 +15,9 @@ class AditionalPropertiesController extends BaseController
     }
 
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    * Crea y almacena una nueva propiedad adicional asociada a una propiedad existente.
+    * Valida la existencia de la propiedad principal antes de crear el registro.
+    */
     public function store(Request $request)
     {
 
@@ -61,35 +39,12 @@ class AditionalPropertiesController extends BaseController
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\AditionalProperties  $aditionalProperties
-     * @return \Illuminate\Http\Response
-     */
-    public function show(AditionalProperties $aditionalProperties)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\AditionalProperties  $aditionalProperties
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(AditionalProperties $aditionalProperties)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\AditionalProperties  $aditionalProperties
-     * @return \Illuminate\Http\Response
-     */
-
+    * Actualiza una propiedad adicional existente verificando:
+    * - La existencia de la propiedad principal
+    * - La existencia del registro adicional
+    * - Valida el campo 'name' como requerido
+    * - Devuelve el registro actualizado
+    */
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -114,13 +69,10 @@ class AditionalPropertiesController extends BaseController
         return $this->successResponse(['data' => $aditionalProperty], 200);
     }
 
-
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\AditionalProperties  $aditionalProperties
-     * @return \Illuminate\Http\Response
-     */
+    * Elimina un registro de propiedades adicionales verificando su existencia previa.
+    * Devuelve mensaje de éxito o error si no encuentra el registro.
+    */
     public function destroy($id)
     {
         $aditionalProperty = AditionalProperties::find($id);

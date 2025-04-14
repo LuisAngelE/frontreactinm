@@ -8,12 +8,13 @@ use Spatie\Permission\Models\Role;
 
 class RolesController extends BaseController
 {
-
+    //Estos endpoints no estan en uso
     public function index()
     {
         $roles = Role::all();
         return $this->successResponse(['data' => $roles], 201);
     }
+
     public function getUsers(){
         $users = User::with('roles')->paginate(10);
         return $this->successResponse(['data' => $users], 201);

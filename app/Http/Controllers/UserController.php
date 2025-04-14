@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
+/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código,
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 
 use App\Models\User;
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class UserController extends BaseController
 {
-    /*Este método devuelve una lista de usuarios con sus roles asociados.*/
+    // Este método devuelve una lista de usuarios con sus roles asociados.
     public function index()
     {
         $users = User::with('imageProfile', 'userInm')->get();
@@ -32,6 +32,7 @@ class UserController extends BaseController
         return $this->successResponse(['data' => $users], 201);
     }
 
+    // Obtiene los usuarios por tipo y les asigna una imagen de perfil (por defecto si no tienen una)
     public function getUsersByType($type)
     {
         $users = User::with('imageProfile', 'userInm')->where('type_user', $type)->get();
@@ -49,8 +50,7 @@ class UserController extends BaseController
         return $this->successResponse(['data' => $users], 201);
     }
 
-
-    /*Se crea un nuevo usuario en la base de datos utilizando el método create del modelo User */
+    // Se crea un nuevo usuario en la base de datos utilizando el método create del modelo User
     public function store(Request $request)
     {
         $request->validate([
@@ -66,6 +66,7 @@ class UserController extends BaseController
         return $this->successResponse(['data' => $users], 201);
     }
 
+    // Elimina un usuario y todas sus relaciones asociadas si no tiene propiedades
     public function destroy($id)
     {
         $user = User::find($id);
@@ -98,7 +99,7 @@ class UserController extends BaseController
         return $this->successResponse(['message' => 'El usuario y sus relaciones se han eliminado exitosamente'], 200);
     }
 
-    /* Este código actualiza la información de un usuario y su contraseña */
+    // Este código actualiza la información de un usuario y su contraseña
     public function updateTypeUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
@@ -141,21 +142,21 @@ class UserController extends BaseController
         return $this->successResponse(['data' => $user, 'message' => 'El usuario se ha modificado exitosamente'], 200);
     }
 
-    /*Este código muestra la información de un usuario*/
+    // Este código muestra la información de un usuario
     public function show($id)
     {
         $users = User::select(['id', 'name', 'email'])->findOrFail($id);
         return $this->successResponse(['data' => $users]);
     }
 
-    /*Este código devuelve el recuento del número total de usuarios.*/
+    // Este código devuelve el recuento del número total de usuarios.
     public function countUser()
     {
         $count = User::count();
         return $this->successResponse(['count' => $count]);
     }
 
-    /*Este código devuelve un array asociativo que contiene los nombres y los IDs de todos los roles en la base de datos*/
+    // Este código devuelve un array asociativo que contiene los nombres y los IDs de todos los roles en la base de datos
     public function roles()
     {
         $roles = Role::all('id', 'name');

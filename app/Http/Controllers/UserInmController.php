@@ -12,13 +12,14 @@ use Illuminate\Support\Facades\Hash;
 
 class UserInmController extends BaseController
 {
-
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    /*Este método devuelve una lista de usuarios de las inmobiliarias.*/
+    * Obtiene los usuarios inmobiliarios asociados a un usuario propietario con sus imágenes de perfil.
+    * - Filtra usuarios inmobiliarios por ID de usuario propietario
+    * - Incluye relaciones de propietario (owner) e imagen de perfil (imageProfile)
+    * - Formatea URLs completas para imágenes (S3 o placeholder)
+    * - Ordena resultados por los más recientes
+    * - Elimina la relación imageProfile de la respuesta final
+    */
     public function index($id)
     {
         $user = Auth::user($id);
@@ -37,12 +38,11 @@ class UserInmController extends BaseController
         return $this->successResponse(['data' => $users], 200);
     }
 
-
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    * Crea un nuevo usuario inmobiliario y genera un token de acceso.
+    * Valida la unicidad del email, crea el usuario con los datos proporcionados,
+    * genera token de autenticación y maneja la verificación de email según type_user.
+    */
     public function create(RegisterRequest $request)
     {
         // Verifica si el usuario ya existe
@@ -77,47 +77,26 @@ class UserInmController extends BaseController
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         //
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         //
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * Actualiza los datos de un asesor inmobiliario existente.
+     * Valida y actualiza la información básica (nombre, email, teléfono) y contraseña.
+     * Incluye mensajes personalizados de validación en español.
      */
-
     public function update(Request $request, $id)
     {
         $user = usersInm::with('owner')->findOrFail($id);
@@ -157,13 +136,11 @@ class UserInmController extends BaseController
         return $this->successResponse(['data' => $user, "message" => 'El Asesor se ha modificado exitosamente'], 200);
     }
 
-
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    * Elimina un asesor inmobiliario si no tiene propiedades asociadas.
+    * Verifica la existencia del asesor y que no tenga propiedades registradas
+    * antes de proceder con la eliminación.
+    */
     public function destroy($id)
     {
         $user = usersInm::find($id);
@@ -177,18 +154,27 @@ class UserInmController extends BaseController
         return $this->successResponse(['message' => 'Asesor eliminado con éxito'], 200);
     }
 
+    /**
+    * Obtiene el conteo total de asesores inmobiliarios registrados.
+    */
     public function countAsesores()
     {
         $count = usersInm::count();
         return $this->successResponse(['count' => $count]);
     }
 
+    /**
+    * Cuenta los asesores inmobiliarios asociados a un usuario específico.
+    */
     public function countAse($user_id)
     {
         $count = usersInm::where('user_id', $user_id)->count();
         return $this->successResponse(['count' => $count]);
     }
 
+    /**
+    * Cuenta las propiedades asociadas a un usuario inmobiliario específico.
+    */
     public function countPropertyInm($user_id)
     {
         $count = Property::where('user_id', $user_id)->count();
@@ -196,6 +182,12 @@ class UserInmController extends BaseController
         return $this->successResponse(['count' => $count]);
     }
 
+    /**
+    * Cuenta las propiedades en renta asociadas a un usuario inmobiliario.
+    * Filtra propiedades por:
+    * - ID de usuario
+    * - Regla de tipo "Renta"
+    */
     public function countRentInm($user_id)
     {
         $propertiesForRent = Property::where('user_id', $user_id)
@@ -206,6 +198,12 @@ class UserInmController extends BaseController
         return response()->json(['propertiesForRent' => $propertiesForRent]);
     }
 
+    /**
+    * Cuenta las propiedades en venta asociadas a un usuario inmobiliario.
+    * Filtra propiedades por:
+    * - ID de usuario asignado (user_id)
+    * - Regla de tipo "Venta" en sus normas
+    */
     public function countVentInm($user_id)
     {
         $propertiesForSale = Property::where('user_id', $user_id)

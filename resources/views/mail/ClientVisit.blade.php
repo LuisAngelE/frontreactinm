@@ -1,3 +1,14 @@
+<!--
+Este es el código HTML para el correo electrónico que informa al usuario sobre los detalles de la visita a la propiedad que han seleccionado.
+El correo contiene la siguiente información personalizada:
+- Nombre y apellido del usuario
+- Nombre y descripción de la propiedad
+- Dirección de la propiedad
+- Fecha de registro de la visita
+- Mensaje del cliente
+- Enlace para acceder a la plataforma "Yo Comparto" para verificar el estado de la visita
+Esta plantilla está diseñada para proporcionar la información relevante al usuario de manera clara y visualmente atractiva.
+-->
 <!DOCTYPE html>
 <html lang="es-MX">
 

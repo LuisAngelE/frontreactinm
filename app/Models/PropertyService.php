@@ -8,5 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class PropertyService extends Model
 {
     use HasFactory;
-    protected $table = 'property_services';
+
+    // Se define la tabla relacionada en la base de datos
+    protected $table = 'property_services';  // La tabla 'property_services' almacena los servicios asociados a las propiedades.
 }

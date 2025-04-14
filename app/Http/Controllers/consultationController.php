@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Validator;
 class consultationController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    * Obtiene todas las consultas con sus usuarios asociados e imágenes de perfil.
+    * - Carga las relaciones de usuario y su imagen de perfil
+    * - Formatea la URL completa de la imagen (S3 o placeholder)
+    * - Elimina la relación imageProfile de la respuesta final
+    * - Devuelve los datos estructurados en formato JSON
+    */
     public function index()
     {
         // Retrieve all consultations with related user and imageProfile
@@ -35,21 +37,10 @@ class consultationController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    * Crea una nueva consulta/registro con los datos proporcionados.
+    * Valida y almacena los datos requeridos (nombre, apellido, email, teléfono, mensaje y user_id).
+    * Devuelve la consulta creada o errores de validación/operación.
+    */
     public function store(Request $request)
     {
         try {
@@ -87,11 +78,8 @@ class consultationController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    * Obtiene los detalles de una consulta específica incluyendo los datos del usuario asociado.
+    */
     public function show($id)
     {
         try {
@@ -104,25 +92,11 @@ class consultationController extends Controller
         }
     }
 
-
     /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    * Actualiza una consulta existente con los datos proporcionados.
+    * Valida y actualiza parcialmente los campos de la consulta (name, last_name, email, phone, message).
+    * Requiere que el user_id exista en la base de datos.
+    */
     public function update(Request $request, $id)
     {
         try {
@@ -156,10 +130,8 @@ class consultationController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * Elimina una consulta específica de la base de datos.
+     * Busca y elimina la consulta mediante su ID. Maneja casos donde la consulta no existe.
      */
     public function destroy($id)
     {
@@ -178,6 +150,10 @@ class consultationController extends Controller
         }
     }
 
+     /**
+     * Actualiza el tipo de usuario a 3 (valor específico) para un usuario existente.
+     * Busca al usuario por ID y actualiza su campo type_user. Maneja errores si el usuario no existe.
+     */
     public function TypeUser($id)
     {
         try {

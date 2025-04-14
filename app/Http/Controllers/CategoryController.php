@@ -10,7 +10,7 @@ class CategoryController extends BaseController
     /*verifica que el usuario que está realizando la solicitud esté autenticado mediante el uso de tokens de autenticación de Sanctum.*/
     public function __construct()
     {
-    $this->middleware('auth:sanctum')->except(['index']);
+        $this->middleware('auth:sanctum')->except(['index']);
     }
 
     /*recupera todas las categorías de la base de datos*/
@@ -21,7 +21,8 @@ class CategoryController extends BaseController
     }
 
     /*recupera una categoría de la base de datos con el id*/
-    public function show($id){
+    public function show($id)
+    {
         $category = Category::select(['id', 'name'])->findOrFail($id);
         return $this->successResponse(['data' => $category]);
     }
@@ -39,7 +40,8 @@ class CategoryController extends BaseController
     }
 
     /*actualiza una categoría en la base de datos con el id especificado.*/
-    public function update(Request $request, $id){
+    public function update(Request $request, $id)
+    {
         $request->validate([
             'name' => 'required|unique:categories',
         ]);
@@ -50,12 +52,13 @@ class CategoryController extends BaseController
     }
 
     /*elimina una categoría de la base de datos con el id proporcionado.*/
-    public function destroy($id){
+    public function destroy($id)
+    {
         $category = Category::findOrFail($id);
-        if($category->properties()->count() > 0){
+        if ($category->properties()->count() > 0) {
             return $this->errorResponse('No se puede eliminar esta categoria', 409);
         }
         $category->delete();
-        return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente' ], 200);
+        return $this->successResponse(['message' => 'La categoria se ha eliminado exitosamente'], 200);
     }
 }

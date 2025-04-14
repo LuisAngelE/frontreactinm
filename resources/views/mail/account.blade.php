@@ -1,3 +1,13 @@
+<!--
+Este es el código HTML para el correo electrónico que se envía al usuario tras crear su cuenta en "Yo Comparto".
+El correo contiene los siguientes detalles:
+- Nombre completo del usuario
+- Información sobre la creación exitosa de su cuenta
+- Correo electrónico y contraseña generada
+- Enlace para acceder a la plataforma "Yo Comparto"
+- Instrucciones de seguridad y soporte
+El diseño está enfocado en proporcionar la información de manera clara y profesional.
+-->
 <!DOCTYPE html>
 <html lang="es-MX">
 

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 class ContactController extends BaseController
 {
+    // Endpoint no en uso
     public function save(Request $request)
     {
         $request->validate(['fb' => 'required', 'linkedin' => 'required', 'whatsapp' => 'required', 'phone' => 'required', 'instagram' => 'required',]);

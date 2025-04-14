@@ -1,3 +1,14 @@
+<!--
+Este es el código HTML para el correo electrónico de verificación de correo electrónico de "Yo Comparto".
+El correo se utiliza para enviar un código de verificación al usuario,
+para que pueda completar el proceso de verificación de su cuenta.
+El contenido personalizado incluye:
+- Mensaje de bienvenida al usuario
+- Título sobre la verificación del correo
+- Código de verificación generado
+- Enlace para ingresar el código
+- Información sobre la validez del código (30 minutos)
+-->
 <!DOCTYPE html>
 <html lang="es-MX">
 

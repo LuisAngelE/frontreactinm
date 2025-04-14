@@ -1,3 +1,8 @@
+{{-- Este archivo HTML genera una ficha técnica detallada para mostrar la información de una propiedad en el sitio web "Yo Comparto".
+Incluye detalles como la ubicación, precio, características (habitaciones, baños, estacionamiento),
+amenidades, servicios adicionales, contacto del propietario, y una galería de imágenes de la propiedad.
+También incluye un mapa estático de Google Maps con la ubicación exacta de la propiedad y una sección de referencias.
+Se hace uso de Bootstrap para el diseño responsivo y Font Awesome para los íconos que acompañan la información. --}}
 <!DOCTYPE html>
 <html lang="en">
 

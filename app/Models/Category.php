@@ -8,11 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 class Category extends Model
 {
     use HasFactory;
+
+    // Campo que se puede llenar de forma masiva
     protected $fillable = [
-        'name',
+        'name', // Nombre de la categoría
     ];
 
-    public function properties(){
+    // Relación uno a muchos: una categoría puede tener muchas propiedades
+    public function properties()
+    {
         return $this->hasMany(Property::class);
     }
 }

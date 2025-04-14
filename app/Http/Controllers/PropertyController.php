@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código, 
+/*Las sentencias *use* se utilizan para importar clases que se utilizarán en el código,
 ya sea para definir nuevas clases, validar solicitudes o utilizar controladores existentes.*/
 
 use App\Models\Property;
@@ -25,13 +25,21 @@ class PropertyController extends BaseController
 {
     use S3ImageManager;
 
-    /*El método __construct() se llama cuando se crea una instancia del controlador y se usa aquí para definir los middleware que se aplican a las diferentes rutas. 
-    En este caso, el middleware 'auth:sanctum' se aplica a todas las rutas excepto las siguientes: 'index', 'show', 'book', 'uploadImage', 'deleteImage'.*/
+    /*
+    El método __construct() se llama cuando se crea una instancia del controlador y se utiliza para definir los middleware que se aplican a las rutas.
+    En este caso, el middleware 'auth:sanctum' se aplica a todas las rutas del controlador, excepto a las siguientes: 'index', 'uploadImage', 'generatePDF', 'deleteImage'.
+    */
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['index', 'uploadImage', 'generatePDF', 'deleteImage']);
     }
 
+    /*
+    El método 'index' obtiene una lista de propiedades con información relacionada, como dirección, detalles, reglas, propietario, imágenes, categoría y vistas.
+    Aplica filtros dinámicos a las propiedades basadas en parámetros de entrada como 'tipos', 'categorias', 'name', 'state' y 'municipality'.
+    Si los parámetros 'tipos' y 'categorias' son arrays válidos, se aplican filtros de búsqueda para coincidir con servicios específicos y categorías.
+    El método también filtra propiedades por nombre o dirección. Finalmente, se generan las URLs de las imágenes para cada propiedad y se devuelve la respuesta con los resultados obtenidos.
+    */
     public function index(Request $request)
     {
         $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -92,6 +100,11 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
+    /*
+    El método 'indexAdmin' obtiene todas las propiedades con información relacionada como dirección, detalles, reglas, propietario, usuario inmobiliario, imágenes, categoría, vistas y propiedades adicionales.
+    Se filtran las propiedades con un estado de 3 (probablemente propiedades activas o disponibles), y se ordenan por la fecha más reciente.
+    Luego, se generan las URLs de las imágenes para cada propiedad y se devuelve una respuesta con los resultados obtenidos.
+    */
     public function indexAdmin(Request $request)
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -106,6 +119,12 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
+    /*
+    El método 'IndexPerTypeUser' obtiene las propiedades asociadas a un usuario específico, identificado por su ID.
+    Primero, obtiene el usuario autenticado a través de 'Auth::user($id)'. Luego, filtra las propiedades con un estado de 3 (probablemente propiedades activas o disponibles) y que están asociadas al usuario, ya sea por 'user_id' o 'userInm_id'.
+    Las propiedades se ordenan por la fecha más reciente y se recuperan junto con su información relacionada, como dirección, detalles, reglas, propietario, usuario inmobiliario, imágenes, categoría, vistas y propiedades adicionales.
+    Finalmente, se generan las URLs de las imágenes para cada propiedad y se devuelve la respuesta con los resultados obtenidos.
+    */
     public function IndexPerTypeUser($id)
     {
         $user = Auth::user($id);
@@ -125,7 +144,11 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
-    /*Guarda todos los datos del inmueble en base de datos*/
+    /*
+    El método 'store' se encarga de validar y registrar una nueva propiedad en el sistema. Primero, valida que todos los campos requeridos estén presentes en la solicitud. Si algún campo falta o es incorrecto, devuelve un error 400 con los mensajes de validación.
+    Dependiendo del tipo de usuario ('type_user'), determina si la propiedad está asociada a un usuario inmobiliario (usersInm) o a un usuario autenticado, y luego crea una nueva propiedad con la información proporcionada.
+    Después, asocia las reglas y detalles de la propiedad, como la edad, número de habitaciones, tamaño y otros, junto con la dirección de la propiedad. Finalmente, retorna una respuesta exitosa con los datos de la propiedad recién creada.
+    */
     public function store(Request $request)
     {
         try {
@@ -211,7 +234,12 @@ class PropertyController extends BaseController
         }
     }
 
-    /*Actuliza todos los datos del inmueble*/
+    /*
+    El método 'update' permite actualizar los detalles de una propiedad existente. Primero, valida que todos los campos requeridos estén presentes en la solicitud; si alguno falta o es incorrecto, se devuelve un error 400 con los mensajes de validación.
+    Luego, busca la propiedad por su ID y actualiza sus atributos principales como nombre, descripción, categoría, usuario inmobiliario y estado.
+    A continuación, actualiza las reglas asociadas a la propiedad, eliminando las reglas anteriores y asociando las nuevas con los valores de precio final y comisión proporcionados.
+    También actualiza los detalles de la propiedad, como edad, número de habitaciones, estacionamientos, remodelaciones, baños, tamaño y más. Finalmente, actualiza la dirección de la propiedad con la nueva información y devuelve la propiedad actualizada con un mensaje de éxito.
+    */
     public function update(Request $request, $id)
     {
         try {
@@ -292,7 +320,11 @@ class PropertyController extends BaseController
         }
     }
 
-    /*Este código maneja la subida de imágenes a un objeto de propiedad*/
+    /*
+    El método 'uploadImage' permite cargar una imagen para una propiedad específica. Primero, valida que la solicitud contenga un archivo de imagen. Si la validación falla, devuelve un error 400 con los mensajes de error.
+    Luego, busca la propiedad por su ID y cuenta cuántas imágenes están asociadas a ella. Si el archivo de imagen está presente, se obtiene su contenido y se convierte a base64, luego se guarda en el sistema de almacenamiento utilizando una función llamada 'saveImages'.
+    La imagen guardada se asocia con la propiedad en la base de datos. Después de guardar la imagen, el método vuelve a cargar la propiedad con sus relaciones y servicios adicionales y devuelve la propiedad actualizada junto con los servicios en formato JSON con un código de éxito 201.
+    */
     public function uploadImage(Request $request, $property_id)
     {
         try {
@@ -330,7 +362,9 @@ class PropertyController extends BaseController
         }
     }
 
-    /*Este código devuelve una lista de todas las propiedades pendientes de aprobación*/
+    /*
+    El método 'getPendingProperties' obtiene todas las propiedades que tienen un estado de "PENDING". Carga las relaciones necesarias para obtener detalles completos de las propiedades. Luego, recorre cada propiedad generando las URLs de las imágenes asociadas. Finalmente, devuelve las propiedades en formato JSON con un código de éxito 200.
+    */
     public function getPendingProperties()
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -343,6 +377,9 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
+    /*
+    El método 'getPendingPropertiesuser' obtiene todas las propiedades con estado "PENDING" asociadas a un usuario específico. Filtra las propiedades que pertenecen al usuario autenticado o a un usuario inmobiliario. Carga las relaciones necesarias para obtener los detalles completos de las propiedades. Luego, recorre cada propiedad generando las URLs de las imágenes asociadas. Finalmente, devuelve las propiedades en formato JSON con un código de éxito 200.
+    */
     public function getPendingPropertiesuser($id)
     {
         $user = Auth::user($id);
@@ -362,7 +399,11 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
-    /*Este código publica una propiedad pendiente especificada por su ID*/
+    /*
+    Esta función publica una propiedad pendiente dada su ID.
+    Busca la propiedad con el estado "pendiente" y, si existe, cambia su estado a "publicada".
+    Si no se encuentra, devuelve un mensaje indicando que no fue encontrada.
+    */
     public function publishProperty(int $propertyId)
     {
         $property = Property::where('id', $propertyId)->where('status', Property::PENDING)->first();
@@ -376,7 +417,11 @@ class PropertyController extends BaseController
         }
     }
 
-    /*Regresa el estatus publico a pendiente de cuenado al ID*/
+    /*
+    Esta función cambia el estado de una propiedad publicada a pendiente, dado su ID.
+    Busca la propiedad con el estado "publicada" y, si existe, cambia su estado a "pendiente".
+    Si no se encuentra, devuelve un mensaje indicando que no fue encontrada.
+    */
     public function BackPublishProperty(int $propertyId)
     {
         $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
@@ -390,6 +435,10 @@ class PropertyController extends BaseController
         }
     }
 
+    /*
+    Este endpoint muestra los detalles de una propiedad con su ID, incluyendo relaciones como dirección, detalles, propietario e imágenes.
+    También obtiene los servicios adicionales relacionados con la propiedad.
+    */
     public function show($id)
     {
         $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')->find($id);
@@ -397,6 +446,10 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $property, "services" => $services], 201);
     }
 
+    /*
+    Este endpoint muestra los detalles completos de una propiedad para el administrador, dada su ID.
+    Recupera la propiedad con sus relaciones y obtiene los servicios adicionales relacionados.
+    */
     public function showAdmin($id)
     {
         $property = Property::with('address', 'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')->find($id);
@@ -405,7 +458,11 @@ class PropertyController extends BaseController
     }
 
 
-    /*Elimina la categoria en base de datos*/
+    /*
+    Este endpoint elimina una propiedad dada su ID.
+    Elimina primero las propiedades adicionales y las reservas asociadas,
+    y luego elimina la propiedad de la base de datos.
+    */
     public function destroy($id)
     {
         $property = Property::findOrFail($id);
@@ -442,7 +499,10 @@ class PropertyController extends BaseController
         return response()->json(['propertiesForSale' => $propertiesForSale]);
     }
 
-    /*Eliminar imagenes*/
+    /*
+    Este endpoint elimina una propiedad por su ID, eliminando primero las propiedades adicionales y reservas asociadas,
+    y luego la propiedad de la base de datos.
+    */
     public function deleteImage(Request $request)
     {
         $this->validate(
@@ -463,6 +523,11 @@ class PropertyController extends BaseController
         return response()->json(['message' => 'Image deleted successfully'], 200);
     }
 
+    /*
+    Este endpoint genera un archivo PDF con los detalles de una propiedad dada su ID.
+    Recupera la propiedad junto con sus relaciones y, si no está pendiente, genera un PDF con la información y las coordenadas de la propiedad.
+    Si no se encuentra la propiedad, retorna un error 404.
+    */
     public function generatePDF(Request $request, $id)
     {
         $properties = Property::with('address', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -485,6 +550,11 @@ class PropertyController extends BaseController
         return $pdf->download('propiedades.pdf');
     }
 
+    /*
+    Esta función extrae las coordenadas de latitud y longitud de un iframe dado.
+    Utiliza expresiones regulares para obtener los valores de latitud y longitud desde el atributo `src` del iframe.
+    Si no se encuentran las coordenadas, devuelve "No disponible".
+    */
     private function extractCoordinates($iframe_src)
     {
         preg_match('/2d(-?[0-9\.]+)/', $iframe_src, $longitude_matches);
@@ -499,6 +569,11 @@ class PropertyController extends BaseController
         ];
     }
 
+    /*
+    Esta función genera las URLs completas de las imágenes asociadas a una propiedad.
+    Dependiendo del entorno (producción, prueba o local), se asigna una ruta base diferente para las imágenes almacenadas en S3.
+    Si la propiedad tiene imágenes, se les asigna la URL correspondiente con el nombre de la propiedad y un contador.
+    */
     private function generateImageUrls($property)
     {
         $environment = env('APP_ENV', 'local');
@@ -519,6 +594,11 @@ class PropertyController extends BaseController
         return $property;
     }
 
+    /*
+    Este endpoint cambia el estado de una propiedad a "vendida" dada su ID.
+    Busca la propiedad con el estado "publicada" y, si existe, cambia su estado a "vendida".
+    Si no se encuentra la propiedad, retorna un error 404.
+    */
     public function SOLD(int $propertyId)
     {
         $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
@@ -532,6 +612,12 @@ class PropertyController extends BaseController
             return response()->json(['message' => "No se encontró ninguna propiedad publicada con el ID $propertyId."], 404);
         }
     }
+
+    /*
+    Este endpoint cambia el estado de una propiedad de "vendida" a "publicada" dada su ID.
+    Busca la propiedad con el estado "vendida" y, si existe, cambia su estado a "publicada".
+    Si no se encuentra la propiedad, retorna un error 404.
+    */
     public function SoldToPublished(int $propertyId)
     {
         $property = Property::where('id', $propertyId)->where('status', Property::SOLD)->first();
@@ -545,6 +631,11 @@ class PropertyController extends BaseController
             return response()->json(['message' => "No se encontró ninguna propiedad vendida con el ID $propertyId."], 404);
         }
     }
+
+    /*
+    Este endpoint obtiene todas las propiedades con estado "vendida", incluyendo sus relaciones.
+    Genera las URLs de las imágenes para cada propiedad antes de retornar la respuesta.
+    */
     public function getSOLD()
     {
         $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -556,6 +647,12 @@ class PropertyController extends BaseController
 
         return $this->successResponse(['data' => $properties], 200);
     }
+
+    /*
+    Este endpoint obtiene todas las propiedades vendidas asociadas a un usuario (por ID).
+    Filtra por `user_id` o `userInm_id` y carga las relaciones necesarias.
+    También genera las URLs de las imágenes para cada propiedad.
+    */
     public function getSOLDTypeUser($id)
     {
         $user = Auth::user($id);
@@ -575,7 +672,11 @@ class PropertyController extends BaseController
         return $this->successResponse(['data' => $properties], 200);
     }
 
-
+    /*
+    Este endpoint cambia el estado de una propiedad a "rentada" dada su ID.
+    Busca la propiedad con el estado "publicada" y, si existe, actualiza su estado a "rentada".
+    Si no se encuentra, retorna un error 404.
+    */
     public function RENTED(int $propertyId)
     {
         $property = Property::where('id', $propertyId)->where('status', Property::PUBLISHED)->first();
@@ -589,6 +690,12 @@ class PropertyController extends BaseController
             return response()->json(['message' => "No se encontró ninguna propiedad publicada con el ID $propertyId."], 404);
         }
     }
+
+    /*
+    Este endpoint cambia el estado de una propiedad de "rentada" a "publicada" dada su ID.
+    Busca la propiedad con estado "rentada" y, si existe, actualiza su estado a "publicada".
+    Si no se encuentra, retorna un error 404.
+    */
     public function RentedToPublished(int $propertyId)
     {
         $property = Property::where('id', $propertyId)->where('status', Property::RENTED)->first();
@@ -602,6 +709,11 @@ class PropertyController extends BaseController
             return response()->json(['message' => "No se encontró ninguna propiedad publicada con el ID $propertyId."], 404);
         }
     }
+
+    /*
+    Este endpoint obtiene todas las propiedades con estado "rentada", incluyendo sus relaciones.
+    Genera las URLs de las imágenes para cada propiedad antes de retornar la respuesta.
+    */
     public function getRENTED()
     {
         $properties = Property::with('address',  'address.state', 'address.municipality', 'details', 'rules', 'owner', 'userInm', 'images', 'category', 'views', 'AditionalProperties')
@@ -613,6 +725,11 @@ class PropertyController extends BaseController
 
         return $this->successResponse(['data' => $properties], 200);
     }
+
+    /*
+    Este endpoint obtiene todas las propiedades con estado "rentada" asociadas a un usuario o asesor inmobiliario específico.
+    Incluye sus relaciones y genera las URLs de las imágenes antes de devolver la respuesta.
+    */
     public function getRENTEDTypeUser($id)
     {
         $user = Auth::user($id);

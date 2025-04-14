@@ -9,6 +9,7 @@ class Appraisal extends Model
 {
     use HasFactory;
 
+    // Relación polimórfica uno a uno con Address
     public function address()
     {
         return $this->morphOne(Address::class, 'addressable');

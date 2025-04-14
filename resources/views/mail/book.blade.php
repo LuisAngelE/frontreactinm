@@ -1,3 +1,15 @@
+<!--
+Este es el código HTML para el correo electrónico que informa al propietario de la propiedad sobre una solicitud de visita.
+El correo incluye los siguientes detalles:
+- Nombre del propietario
+- Nombre y apellido del cliente que solicitó la visita
+- Nombre y descripción de la propiedad
+- Correo electrónico del cliente
+- Asunto del cliente
+- Fecha de registro de la visita
+- Enlace para acceder a la plataforma "Yo Comparto" y aprobar la visita
+La plantilla está diseñada para ser clara, organizada y atractiva visualmente.
+-->
 <!DOCTYPE html>
 <html lang="es-MX">
 

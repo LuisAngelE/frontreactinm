@@ -19,28 +19,28 @@ class Visita extends Mailable
 
     public function __construct($booking, $property, $urlPropietario)
     {
-        $this->booking = $booking;
-        $this->property = $property;
-        $this->urlPropietario = $urlPropietario;
+        $this->booking = $booking;                 // Información de la cita o visita
+        $this->property = $property;               // Información del inmueble
+        $this->urlPropietario = $urlPropietario;   // Enlace para el propietario (ver detalles, confirmar, etc.)
     }
 
     public function envelope()
     {
         return new Envelope(
-            from: new Address('soporte@yocomparto.com.mx', 'Yo Comparto'),
-            subject: 'Visita de Propiedad ',
+            from: new Address('soporte@yocomparto.com.mx', 'Yo Comparto'), // Remitente
+            subject: 'Visita de Propiedad ', // Asunto del correo
         );
     }
 
     public function content()
     {
         return new Content(
-            view: 'mail.book',
+            view: 'mail.book', // Vista Blade que se usa para mostrar el contenido del correo
         );
     }
 
     public function attachments()
     {
-        return [];
+        return []; // No se adjuntan archivos
     }
 }

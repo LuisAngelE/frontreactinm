@@ -9,9 +9,12 @@ class Image extends Model
 {
     use HasFactory;
 
+    // Campos que se pueden llenar de forma masiva
     protected $fillable = [
-        'url',
+        'url', // URL de la imagen
     ];
+
+    // Relación polimórfica: puede pertenecer a distintos modelos
     public function imageable()
     {
         return $this->morphTo();

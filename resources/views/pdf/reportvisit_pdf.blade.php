@@ -1,3 +1,9 @@
+{{--Este archivo HTML genera un reporte detallado sobre la visita a una propiedad en el sitio "Yo Comparto".
+El reporte incluye información completa sobre la propiedad (nombre, propietario, descripción, precio, imágenes),
+detalles sobre la visita (nombre del cliente, correo, teléfono, fecha y comentarios del cliente), y un análisis completo de la propiedad
+con indicadores de evaluación sobre la ubicación, espacios, conservación, distribución, funcionalidad, precio, y el servicio recibido.
+Además, incluye una sección para que el cliente firme electrónicamente el reporte, utilizando Bootstrap para un diseño limpio y responsivo
+y Font Awesome para los íconos que acompañan la información presentada en tablas. --}}
 <!DOCTYPE html>
 <html lang="en">
 

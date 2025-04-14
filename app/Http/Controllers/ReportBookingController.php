@@ -11,33 +11,19 @@ use Illuminate\Http\Request;
 
 class ReportBookingController extends BaseController
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    // Lista todas las reservas junto con sus reportes asociados
     public function index()
     {
         $book = Booking::with('reportBooking')->get();
         return $this->successResponse(['data' => $book], 200);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    // Almacena una nueva solicitud de reporte de visita con los datos validados
     public function store(Request $request)
     {
         $request->validate([
@@ -75,12 +61,7 @@ class ReportBookingController extends BaseController
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    // Muestra una reserva específica junto con su reporte asociado
     public function show($id)
     {
         try {
@@ -91,25 +72,12 @@ class ReportBookingController extends BaseController
         }
     }
 
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    // Actualiza una solicitud de reporte de visita con los datos proporcionados
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -149,18 +117,12 @@ class ReportBookingController extends BaseController
         }
     }
 
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         //
     }
 
+    // Genera un PDF con la información de una reserva y su propiedad relacionada
     public function generatePDF($id)
     {
         // Busca la reserva por su ID.

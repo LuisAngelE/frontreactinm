@@ -17,7 +17,10 @@ class ClientVisit extends Mailable
     public $property;
     public $urlVisit;
 
-
+    // Constructor que recibe los datos necesarios para construir el correo:
+    // - $book: los datos de la reserva (visita)
+    // - $property: información de la propiedad que se va a visitar
+    // - $urlVisit: enlace para consultar más información o confirmar la visita
     public function __construct($book, $property, $urlVisit)
     {
         $this->book = $book;
@@ -25,6 +28,7 @@ class ClientVisit extends Mailable
         $this->urlVisit = $urlVisit;
     }
 
+    // Método envelope() configura el remitente y el asunto del correo.
     public function envelope()
     {
         return new Envelope(
@@ -33,6 +37,7 @@ class ClientVisit extends Mailable
         );
     }
 
+    // Método content() indica qué vista Blade se usará como contenido del correo.
     public function content()
     {
         return new Content(
@@ -40,6 +45,7 @@ class ClientVisit extends Mailable
         );
     }
 
+    // Método attachments() retorna un arreglo de archivos adjuntos, en este caso está vacío.
     public function attachments()
     {
         return [];

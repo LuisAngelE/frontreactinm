@@ -16,17 +16,30 @@ use Illuminate\Support\Facades\Auth;
 
 class BookingController extends BaseController
 {
+    /**
+    * Verifica que el usuario esté autenticado en la aplicación utilizando el sistema de autenticación de Sanctum.
+    */
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['index', 'indexClient' . 'indexTypeUser', 'store', 'destroy']);
     }
 
+    /**
+    * Obtiene todas las reservas pendientes con relaciones completas de propiedad,
+    * ordenadas por las más recientes primero.
+    */
     public function indexPending()
     {
         $bookVisit = Booking::with('property.address', 'property.details', 'property.rules', 'property.owner', 'property.userInm', 'property.images', 'property.category', 'property.views', 'property.AditionalProperties')->latest()->get();
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
+    /**
+    * Obtiene todas las reservas pendientes asociadas a un usuario (propietario o administrador inmobiliario),
+    * incluyendo todos los datos relacionados de las propiedades.
+    * $id ID del usuario (propietario o administrador)
+    * Listado de reservas con relaciones completas
+    */
     public function indexTypeUserPending($id)
     {
         $user = Auth::user();
@@ -42,6 +55,10 @@ class BookingController extends BaseController
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
+    /**
+    * Obtiene el listado completo de reservas de clientes con todas las relaciones de propiedad,
+    * ordenadas desde la más reciente a la más antigua.
+    */
     public function indexClient()
     {
         $bookVisit = Booking::with('property.address', 'property.details', 'property.rules', 'property.owner', 'property.userInm', 'property.images', 'property.category', 'property.views', 'property.AditionalProperties')->latest()->get();
@@ -49,6 +66,11 @@ class BookingController extends BaseController
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
+    /**
+    * Obtiene todas las reservas de un cliente específico, incluyendo todos los datos relacionados de las propiedades.
+    * $id ID del cliente a consultar
+    * Listado de reservas con relaciones completas, ordenadas por fecha descendente
+    */
     public function indexTypeUserClient($id)
     {
         $user = Auth::user();
@@ -58,6 +80,13 @@ class BookingController extends BaseController
         return $this->successResponse(['data' => $bookVisit], 200);
     }
 
+    /**
+    * Muestra los detalles completos de una reserva específica y su propiedad asociada.
+    * - Busca la reserva por ID incluyendo su reporte asociado
+    * - Obtiene la propiedad relacionada con todos sus datos (dueño, imágenes, reglas, etc.)
+    * - Genera las URLs correctas para las imágenes según el entorno (producción/test/local)
+    * - Devuelve un JSON estructurado con ambos conjuntos de datos
+    */
     public function showVisit($id)
     {
         // Busca la reserva por su ID.
@@ -100,6 +129,11 @@ class BookingController extends BaseController
         ]);
     }
 
+    /**
+    * Crea una nueva reserva de visita para una propiedad y envía notificaciones por email.
+    * Valida los datos de entrada, crea el registro de reserva y envía emails de confirmación
+    * tanto al cliente como al propietario. Maneja errores con respuestas JSON apropiadas.
+    */
     public function store(Request $request)
     {
         try {
@@ -153,6 +187,11 @@ class BookingController extends BaseController
         }
     }
 
+    /**
+    * Actualiza los datos de una reserva de visita existente.
+    * Valida los campos requeridos y actualiza el registro de reserva.
+    * Maneja errores de validación y excepciones con respuestas JSON apropiadas.
+    */
     public function update(Request $request, $id)
     {
         try {
@@ -193,6 +232,12 @@ class BookingController extends BaseController
         }
     }
 
+    /**
+    * Elimina una reserva de visita y su reporte asociado.
+    * Busca la reserva por ID, elimina primero su reporte relacionado
+    * y luego la reserva misma. Devuelve respuestas apropiadas
+    * en caso de éxito o si la reserva no existe.
+    */
     public function destroy($id)
     {
         $booking = Booking::find($id);
@@ -204,6 +249,11 @@ class BookingController extends BaseController
         return $this->successResponse(['message' => 'Visita eliminada con éxito'], 200);
     }
 
+    /**
+    * Aprueba una visita pendiente cambiando su estado a "APROBADA".
+    * Busca la reserva por ID verificando que esté en estado PENDIENTE.
+    * Devuelve respuesta JSON con el resultado de la operación.
+    */
     public function approveVisit(int $bookingId)
     {
         // Busca la reserva por su ID y que esté pendiente
@@ -223,6 +273,11 @@ class BookingController extends BaseController
         }
     }
 
+    /**
+    * Revierte una visita aprobada a estado PENDIENTE.
+    * Busca la reserva por ID verificando que esté en estado APROBADA.
+    * Actualiza el estado a PENDIENTE y retorna respuesta JSON con el resultado.
+    */
     public function revertToPending(int $bookingId)
     {
         // Busca la reserva por su ID y que esté aprobada
@@ -242,6 +297,11 @@ class BookingController extends BaseController
         }
     }
 
+    /**
+    * Marca una visita aprobada como ASISTIDA
+    * Busca la reserva por ID verificando que esté en estado APROBADA.
+    * Actualiza el estado a ASISTIDA y retorna respuesta JSON con el resultado.
+    */
     public function markAsAttended(int $bookingId)
     {
         // Busca la reserva por su ID y que esté aprobada
@@ -261,6 +321,11 @@ class BookingController extends BaseController
         }
     }
 
+    /**
+    * Marca una visita aprobada como "sin asistencia".
+    * Verifica que exista una reserva con el ID proporcionado y estado APROBADA,
+    * actualiza su estado a WITHOUT_ASSISTANCE y retorna la respuesta correspondiente.
+    */
     public function markAsWithoutAssistance(int $bookingId)
     {
         // Busca la reserva por su ID y que esté aprobada

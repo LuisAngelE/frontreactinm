@@ -10,32 +10,21 @@ use App\Models\View3D;
 
 class View3DController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         //
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    * Crea y almacena una nueva vista 3D asociada a una propiedad existente.
+    * Valida el campo 'link' como requerido y verifica la existencia de la propiedad.
+    * Devuelve la vista 3D creada o un error si la propiedad no existe.
+    */
     public function store(Request $request)
     {
 
@@ -56,46 +45,25 @@ class View3DController extends Controller
         return $this->successResponse(['data' => $view3D], 201);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
         //
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    * Elimina una vista 3D específica por su ID.
+    * Busca y elimina el registro de vista 3D, devolviendo un mensaje de confirmación.
+    */
     public function destroy($id)
     {
         $view3D = view3D::findOrFail($id);

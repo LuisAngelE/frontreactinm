@@ -1,3 +1,14 @@
+<!--
+Este es el código HTML para el correo electrónico de "Yo Comparto".
+El correo se utiliza para enviar una nueva contraseña temporal al usuario,
+junto con un enlace para acceder a su cuenta. Incluye un diseño básico con
+una estructura de contenedor y estilo de texto.
+El contenido personalizado incluye:
+- Nombre y apellido del usuario
+- Correo electrónico del usuario
+- Contraseña generada
+- Enlace para acceder a la cuenta
+-->
 <!DOCTYPE html>
 <html lang="es-MX">
 

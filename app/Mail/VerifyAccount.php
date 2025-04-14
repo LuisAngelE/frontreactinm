@@ -16,30 +16,29 @@ class VerifyAccount extends Mailable
     public $code;
     public $url;
 
-
     public function __construct($code, $url)
     {
-        $this->code = $code;
-        $this->url = $url;
+        $this->code = $code; // Código de verificación que el usuario debe usar
+        $this->url = $url;   // Enlace para verificar la cuenta
     }
 
     public function envelope()
     {
         return new Envelope(
             from: new Address('soporte@yocomparto.com.mx', 'Yo Comparto'),
-            subject: 'Verificación de tu cuenta',
+            subject: 'Verificación de tu cuenta', // Asunto del correo
         );
     }
 
     public function content()
     {
         return new Content(
-            view: 'mail.verify-account',
+            view: 'mail.verify-account', // Vista Blade del correo
         );
     }
 
     public function attachments()
     {
-        return [];
+        return []; // No se envían archivos adjuntos
     }
 }

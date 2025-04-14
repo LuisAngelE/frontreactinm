@@ -30,15 +30,18 @@ class   AuthController extends BaseController
     public array $loginRules;
     public array $ruleMessages;
 
-    /*El middleware auth:sanctum verifica que el usuario esté autenticado en la aplicación utilizando el sistema de autenticación de Sanctum.*/
+    /**
+    * Verifica que el usuario esté autenticado en la aplicación utilizando el sistema de autenticación de Sanctum.
+    */
     public function __construct()
     {
         $this->middleware('auth:sanctum')->except(['registerMovil', 'store', 'login', 'register', 'forgotPassword']);
     }
 
-    /*1.- Primero, se crea un nuevo usuario utilizando los datos proporcionados en la solicitud de registro.
-    2.- Luego, se genera un token de autenticación para el usuario recién registrado y se adjunta a la respuesta.
-    3.- También se establece que el correo electrónico del usuario no está verificado y se le asigna el rol 3 en la aplicación.*/
+    /**
+    * Crea un nuevo usuario, genera un token de acceso y devuelve los datos del registro.
+    * Si type_user está definido, marca el email como verificado automáticamente.
+    */
     public function register(RegisterRequest $request)
     {
         $user = User::create([
@@ -63,6 +66,10 @@ class   AuthController extends BaseController
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user]);
     }
 
+    /**
+    * Registra una reserva de propiedad. Si el usuario no existe, lo crea con contraseña aleatoria
+    * y envía correos de confirmación al cliente y propietario. Devuelve un token de acceso.
+    */
     public function store(Request $request)
     {
         try {
@@ -157,6 +164,11 @@ class   AuthController extends BaseController
         }
     }
 
+    /**
+    * Registra un usuario móvil o autentica uno existente.
+    * Si es nuevo, genera contraseña aleatoria, envía email de bienvenida
+    * y devuelve token de acceso con datos del usuario.
+    */
     public function registerMovil(Request $request)
     {
         try {
@@ -241,18 +253,15 @@ class   AuthController extends BaseController
         }
     }
 
-    /*El objetivo de este método es permitir que un usuario se autentique en la aplicación a través de su correo electrónico y contraseña.*/
+    /**
+    * Autentica un usuario (normal o usersInm), genera token de acceso
+    * y devuelve datos básicos del usuario con su imagen de perfil.
+    */
     public function login(Request $request)
     {
         $request->validate(
             ['email' => 'required|string|email|max:255', 'password' => 'required|string',]
         );
-
-        // if (!Auth::attempt($request->only('email', 'password')))
-        //     return $this->errorResponse('Credenciales incorrectas. Intenta nuevamente.', 401);
-
-        // $user = User::with('imageProfile')->with('roles.per missions:id,name')->where('email', $request->input('email'))->firstOrFail();
-        // Primero intenta autenticar usando el modelo User
 
         if (Auth::attempt($request->only('email', 'password'))) {
             $user = Auth::user();
@@ -293,14 +302,19 @@ class   AuthController extends BaseController
         return $this->successResponse(['access_token' => $token, 'token_type' => 'Bearer', 'data' => $user,]);
     }
 
-    /*Esta es una función en un controlador de Laravel que maneja la solicitud de cierre de sesión de un usuario.*/
+    /**
+    * Cierra la sesión del usuario eliminando todos sus tokens de acceso.
+    */
     public function logout()
     {
         auth()->user()->tokens()->delete();
         return $this->successResponse(['message' => 'Su sesión ha sido cerrada']);
     }
 
-    /*Devuelve la información del usuario autenticado actualmente*/
+    /**
+    * Obtiene y formatea los datos del usuario autenticado, incluyendo
+    * estado de verificación de email y URL de imagen de perfil.
+    */
     public function me()
     {
         $user = auth()->user();
@@ -328,7 +342,11 @@ class   AuthController extends BaseController
         return $this->successResponse(['data' => $user]);
     }
 
-    /*Este método recibe una solicitud para actualizar la imagen de perfil del usuario autenticado.*/
+    /**
+    * Actualiza la imagen de perfil del usuario autenticado.
+    * Acepta imágenes en formatos JPEG, PNG, JPG o GIF (hasta 2MB).
+    * Guarda la imagen en S3 y devuelve la URL actualizada.
+    */
     public function updateProfileImage(Request $request)
     {
         try {
@@ -374,15 +392,23 @@ class   AuthController extends BaseController
         }
     }
 
-    // En S3ImageManager.php
+    /**
+    * Genera la URL completa de un archivo almacenado en S3.
+    * $path Ruta relativa del archivo en el bucket
+    * $type Tipo de recurso (no utilizado actualmente)
+    * URL completa del archivo en S3
+    */
     public function getS3URL($path, $type)
     {
         // Construir la URL completa en base al path y el tipo, evitando duplicación
         return "https://mibien.s3.us-east-2.amazonaws.com/{$path}";
     }
 
-
-    /*Se actualiza la contraseña del usuario con la nueva contraseña proporcionada*/
+    /**
+    * Actualiza la contraseña del usuario autenticado.
+    * Valida que las contraseñas coincidan y cumplan con los requisitos mínimos (8 caracteres).
+    * Devuelve mensaje de éxito o errores de validación.
+    */
     public function resetPassword(Request $request)
     {
         $user = Auth::user();
@@ -406,8 +432,11 @@ class   AuthController extends BaseController
         return response(['message' => 'La contraseña ha sido cambiada correctamente'], 200);
     }
 
-    /*Si la validación es exitosa, se actualizan el nombre y el correo electrónico del usuario
-    con los valores proporcionados por el usuario a través de $user->name y $user->email. */
+    /**
+    * Actualiza los datos básicos del perfil del usuario autenticado.
+    * Valida y actualiza: nombre, apellido, teléfono y email (verificando unicidad).
+    * Devuelve los datos actualizados del usuario.
+    */
     public function updateProfile(Request $request)
     {
         $user = auth()->user();
@@ -429,6 +458,11 @@ class   AuthController extends BaseController
         return $this->successResponse(['data' => $user]);
     }
 
+    /**
+    * Proceso de recuperación de contraseña: genera una contraseña temporal aleatoria,
+    * la envía por email al usuario y actualiza su contraseña en el sistema.
+    * Valida que el email exista en la base de datos antes de proceder.
+    */
     public function forgotPassword(Request $request)
     {
         $validator = Validator::make($request->only(['email']), [
