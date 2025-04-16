@@ -8,15 +8,13 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\consultationController;
-use App\Http\Controllers\ModulsController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\ReportBookingController;
 use App\Http\Controllers\RuleController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\UserInmController;
-use App\Models\Moduls;
-use App\Models\ReportBooking;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -35,9 +33,9 @@ Route::post('/properties/{propertyId}/publish', [PropertyController::class, 'pub
 Route::post('/properties/{propertyId}/pending', [PropertyController::class, 'BackPublishProperty']);
 // Endpont para actulizar los datos de la propiedad
 Route::post('/update/p/{id}', [PropertyController::class, 'update']);
-// Endpoin para el index de las propiedades por tipo de usuario 
+// Endpoin para el index de las propiedades por tipo de usuario
 Route::get('/propertiesPerUser/{id}', [PropertyController::class, 'IndexPerTypeUser']);
-// Endpoin para contar todas las propiedades en el sistema 
+// Endpoin para contar todas las propiedades en el sistema
 Route::get('/countProperty', [PropertyController::class, 'countProperty']);
 // Endpoin para contar todas las propiedades en renta
 Route::get('/countRent', [PropertyController::class, 'countRent']);
@@ -45,7 +43,7 @@ Route::get('/countRent', [PropertyController::class, 'countRent']);
 Route::get('/countVent', [PropertyController::class, 'countVent']);
 // Endpoint para mostrar todas las propiedad para el admin
 Route::get('/propertiesAdmin', [PropertyController::class, 'indexAdmin']);
-// Endpoint para mostrar mas detalles de las propiedades 
+// Endpoint para mostrar mas detalles de las propiedades
 Route::get('/showAdmin/{id}', [PropertyController::class, 'showAdmin']);
 // Endpoint para descargar ficha tecnica de la propiedad
 Route::get('/generatePDF/{id}', [PropertyController::class, 'generatePDF']);
@@ -58,7 +56,7 @@ Route::post('/sold/{id}', [PropertyController::class, 'SOLD']);
 Route::post('/SoldToPublished/{id}', [PropertyController::class, 'SoldToPublished']);
 // Endpoin para ver las propiedades vendidas
 Route::get('/getSOLD', [PropertyController::class, 'getSOLD']);
-// Endpoin para ver las propiedades vendidas por tipo de usuario 
+// Endpoin para ver las propiedades vendidas por tipo de usuario
 Route::get('/getSOLDTypeUser/{id}', [PropertyController::class, 'getSOLDTypeUser']);
 
 // Endpoin para pasar al status rentada
@@ -67,7 +65,7 @@ Route::post('/rented/{id}', [PropertyController::class, 'RENTED']);
 Route::post('/RentedToPublished/{id}', [PropertyController::class, 'RentedToPublished']);
 // Endpoin para ver las propiedades rentadas
 Route::get('/getRENTED', [PropertyController::class, 'getRENTED']);
-// Endpoin para ver las propiedades rentadas por tipo de usuario 
+// Endpoin para ver las propiedades rentadas por tipo de usuario
 Route::get('/getRENTEDTypeUser/{id}', [PropertyController::class, 'getRENTEDTypeUser']);
 
 
@@ -79,9 +77,9 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/register', [AuthController::class, 'register']);
 // Endpoin para registrar al usuario en la Aplicacion Movil
 Route::post('/registerMovil', [AuthController::class, 'registerMovil']);
-// Endpoin para desloguear al usuario 
+// Endpoin para desloguear al usuario
 Route::post('/logout', [AuthController::class, 'logout']);
-// Endpoin para desloguear al usuario 
+// Endpoin para desloguear al usuario
 Route::post('/profile/image/update', [AuthController::class, 'updateProfileImage']);
 // Endpoin para cambiar la contraseña del usuario
 Route::post('/resetPassword', [AuthController::class, 'resetPassword']);
@@ -93,7 +91,7 @@ Route::put('/updateProfile', [AuthController::class, 'updateProfile']);
 Route::post('/property/book', [AuthController::class, 'store']);
 
 
-// Endpoin para mostrar las visitas del admin 
+// Endpoin para mostrar las visitas del admin
 Route::get('/visitPending', [BookingController::class, 'indexPending']);
 // Endpoin para mostrar las visitas por tipo de usuario
 Route::get('/visitTypeUserPending/{id}', [BookingController::class, 'indexTypeUserPending']);
@@ -103,11 +101,11 @@ Route::get('/indexClient', [BookingController::class, 'indexClient']);
 Route::get('/indexTypeUserClient/{id}', [BookingController::class, 'indexTypeUserClient']);
 //Endpoint para show de visita
 Route::get('/showVisit/{id}', [BookingController::class, 'showVisit']);
-// Endpoin para la alta de la visita en la aplicacion movil 
+// Endpoin para la alta de la visita en la aplicacion movil
 Route::post('/bookMovil', [BookingController::class, 'store']);
-// Endpoin para la alta de la visita en la aplicacion movil 
+// Endpoin para la alta de la visita en la aplicacion movil
 Route::post('/bookEdit/{id}', [BookingController::class, 'update']);
-// Endpoin para eliminar la visita 
+// Endpoin para eliminar la visita
 Route::delete('/visitDestroy/{id}', [BookingController::class, 'destroy']);
 // Endpoin para aprovar visitas
 Route::post('/booking/approve/{id}', [BookingController::class, 'approveVisit']);
@@ -131,7 +129,7 @@ Route::delete('/destroyUserInm/{id}', [UserInmController::class, 'destroy']);
 Route::get('/countAsesores', [UserInmController::class, 'countAsesores']);
 // Endpoin que cuenta cuantos asesores hay registrados por inmobiliaria
 Route::get('/countAse/{id}', [UserInmController::class, 'countAse']);
-// Endpoin para contar todas las propiedades en el sistema 
+// Endpoin para contar todas las propiedades en el sistema
 Route::get('/countPropertyInm/{id}', [UserInmController::class, 'countPropertyInm']);
 // Endpoin para contar todas las propiedades en renta
 Route::get('/countRentInm/{id}', [UserInmController::class, 'countRentInm']);
@@ -139,11 +137,11 @@ Route::get('/countRentInm/{id}', [UserInmController::class, 'countRentInm']);
 Route::get('/countVentInm/{id}', [UserInmController::class, 'countVentInm']);
 
 
-// Endpoin para agregar los serivicos de la propiedad 
+// Endpoin para agregar los serivicos de la propiedad
 Route::post('/AditionalService', [AditionalPropertiesController::class, 'store']);
-// Endpoin para editar los serivicos de la propiedad 
+// Endpoin para editar los serivicos de la propiedad
 Route::put('/updateService/{id}', [AditionalPropertiesController::class, 'update']);
-// Endpoin para eliminar los serivicos de la propiedad 
+// Endpoin para eliminar los serivicos de la propiedad
 Route::delete('/deleteService/{id}', [AditionalPropertiesController::class, 'destroy']);
 
 
@@ -151,17 +149,17 @@ Route::delete('/deleteService/{id}', [AditionalPropertiesController::class, 'des
 Route::resource('/users', UserController::class);
 // Endpoin para editar la informacion de cualquier usuario
 Route::put('/updateTypeUser/{id}', [UserController::class, 'updateTypeUser']);
-// Endpoin que cuenta cuantos usuatios hay registrados 
+// Endpoin que cuenta cuantos usuatios hay registrados
 Route::get('/countUser', [UserController::class, 'countUser']);
 // Endpoin que trae los usuario por el tipo de usuario
 Route::get('users/type/{type}', [UserController::class, 'getUsersByType']);
 
 
-// Endpoin para agregar la vista 3D de la propiedad 
+// Endpoin para agregar la vista 3D de la propiedad
 Route::post('/View3D', [View3DController::class, 'store']);
-// Endpoin para eliminar la vista 3D de la propiedad 
+// Endpoin para eliminar la vista 3D de la propiedad
 Route::delete('/View3D/{id}', [View3DController::class, 'destroy']);
-// Endpoin para saber si es renta o venta 
+// Endpoin para saber si es renta o venta
 Route::get('/sale/rules', RuleController::class);
 
 
@@ -197,12 +195,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     ]);
 });
 
-
-//Ruta para los modulos de la Aplicacion Movil
-Route::resource('/moduls', ModulsController::class);
 //Ruta para los reportes de las visitas
 Route::resource('/reportBooking', ReportBookingController::class);
-//Ruta para descargar PDF del reporte 
+//Ruta para descargar PDF del reporte
 Route::get('/PDFReport/{id}', [ReportBookingController::class, 'generatePDF']);
 
 //Ruta para solicitar que quiere ser asesor

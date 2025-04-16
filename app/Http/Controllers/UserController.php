@@ -155,11 +155,4 @@ class UserController extends BaseController
         $count = User::count();
         return $this->successResponse(['count' => $count]);
     }
-
-    // Este código devuelve un array asociativo que contiene los nombres y los IDs de todos los roles en la base de datos
-    public function roles()
-    {
-        $roles = Role::all('id', 'name');
-        return $this->successResponse(['data' => $roles], 200);
-    }
 }
