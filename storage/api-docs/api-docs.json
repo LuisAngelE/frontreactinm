@@ -2950,6 +2950,75 @@
                 ]
             }
         },
+        "/api/View3D": {
+            "post": {
+                "tags": [
+                    "Vista 3D"
+                ],
+                "summary": "Crear vista 3D para una propiedad",
+                "operationId": "614ed9130026ff3bcf0f46c2b8accb5c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "link",
+                                    "property_id"
+                                ],
+                                "properties": {
+                                    "link": {
+                                        "type": "string",
+                                        "example": "https://example.com/view3d"
+                                    },
+                                    "property_id": {
+                                        "type": "integer",
+                                        "example": 184
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Vista 3D creada correctamente"
+                    },
+                    "400": {
+                        "description": "La propiedad no fue encontrada"
+                    }
+                }
+            }
+        },
+        "/api/View3D/{id}": {
+            "delete": {
+                "tags": [
+                    "Vista 3D"
+                ],
+                "summary": "Eliminar vista 3D por ID",
+                "operationId": "b540d69b8262a1c3810387c7b3a77b06",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la vista 3D a eliminar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Vista 3D eliminada correctamente"
+                    },
+                    "404": {
+                        "description": "Vista 3D no encontrada"
+                    }
+                }
+            }
+        },
         "/api/consultation": {
             "get": {
                 "tags": [
@@ -3485,6 +3554,10 @@
         {
             "name": "Verificación de cuenta",
             "description": "Verificación de cuenta"
+        },
+        {
+            "name": "Vista 3D",
+            "description": "Vista 3D"
         }
     ]
 }
