@@ -1368,6 +1368,1136 @@
                 ]
             }
         },
+        "/api/properties": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Filtrar y obtener propiedades activas",
+                "operationId": "bad873c9a48c51a475f093caad793f59",
+                "parameters": [
+                    {
+                        "name": "tipos",
+                        "in": "query",
+                        "description": "Tipos de servicio (array de nombres)",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "categorias",
+                        "in": "query",
+                        "description": "Categorías de propiedad (array de nombres)",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "state",
+                        "in": "query",
+                        "description": "ID del estado",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "municipality",
+                        "in": "query",
+                        "description": "ID del municipio",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "description": "Nombre de la propiedad o calle",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado de propiedades filtradas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/propertiesAdmin": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener todas las propiedades activas para el administrador",
+                "operationId": "f1fb32b573ed84a7199c32b983d80dc5",
+                "responses": {
+                    "200": {
+                        "description": "Lista de propiedades activas con información detallada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/propertiesPerUser/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener propiedades asociadas a un usuario específico",
+                "operationId": "81a7d3493373559d07488ae135062268",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID del usuario",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de propiedades activas asociadas al usuario",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/property/images/{property_id}": {
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Subir una imagen para una propiedad específica",
+                "operationId": "2eb0c2b81b8b94b7ff58dcaf755f680c",
+                "parameters": [
+                    {
+                        "name": "property_id",
+                        "in": "path",
+                        "description": "ID de la propiedad",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "file"
+                                ],
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Imagen subida correctamente y propiedad actualizada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "services": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error de validación o archivo no válido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "La imagen no es válida"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error interno del servidor",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Error al guardar la imagen"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pending/properties": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener propiedades pendientes",
+                "operationId": "90db83c65fb1cb71b0db57f064270298",
+                "responses": {
+                    "200": {
+                        "description": "Lista de propiedades con estado 'PENDING' y detalles completos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error al obtener las propiedades",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Error al cargar las propiedades pendientes"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pending/propertiesuser/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener propiedades pendientes asociadas a un usuario específico",
+                "operationId": "7f512e0cb36d9bc2820ae291b7a5a95a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID del usuario para filtrar las propiedades asociadas",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de propiedades con estado 'PENDING' asociadas al usuario especificado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error al obtener las propiedades",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Error al cargar las propiedades pendientes"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/properties/{propertyId}/publish": {
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Publicar una propiedad pendiente",
+                "operationId": "3a946133d4f5bd4f14acd0979d5c4af7",
+                "parameters": [
+                    {
+                        "name": "propertyId",
+                        "in": "path",
+                        "description": "ID de la propiedad que se desea publicar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mensaje indicando que la propiedad ha sido publicada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "La propiedad con ID 123 ha sido publicada."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No se encontró ninguna propiedad pendiente con el ID especificado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No se encontró ninguna propiedad pendiente con el ID 123."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error al intentar publicar la propiedad",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Error al intentar publicar la propiedad."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/properties/{propertyId}/pending": {
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Cambiar el estado de una propiedad publicada a pendiente",
+                "operationId": "9e70fe6e937343e7f65097570ed8fc95",
+                "parameters": [
+                    {
+                        "name": "propertyId",
+                        "in": "path",
+                        "description": "ID de la propiedad que se desea cambiar a pendiente",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mensaje indicando que la propiedad ha sido cambiada a pendiente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "La propiedad con ID 123 ha sido pendiente."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No se encontró ninguna propiedad publicada con el ID especificado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No se encontró ninguna propiedad publicada con el ID 123."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error al intentar cambiar el estado de la propiedad",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Error al intentar cambiar el estado de la propiedad."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/properties/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Mostrar detalles de una propiedad",
+                "operationId": "a97622f81a137c27531d07ed0184d969",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la propiedad",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detalles de la propiedad",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "services": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Propiedad no encontrada"
+                    },
+                    "500": {
+                        "description": "Error al obtener la propiedad"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Eliminar una propiedad",
+                "operationId": "48811a56b339366f8fb6f967a153e97e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la propiedad a eliminar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Propiedad eliminada correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "La propiedad se ha eliminado exitosamente"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/showAdmin/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener una propiedad por ID (vista administrador)",
+                "operationId": "8c94acb02e790b5f5cec481fc11e1690",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la propiedad",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Propiedad encontrada con datos relacionados",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "services": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/countProperty": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Contar todas las propiedades",
+                "operationId": "cc6703edff81dc95e97c3477fcfd3631",
+                "responses": {
+                    "200": {
+                        "description": "Total de propiedades",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "count": {
+                                            "type": "integer",
+                                            "example": 150
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/countRent": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Contar propiedades en renta",
+                "operationId": "bed6e75fcef9639ad74634856c02d085",
+                "responses": {
+                    "200": {
+                        "description": "Total de propiedades en renta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "propertiesForRent": {
+                                            "type": "integer",
+                                            "example": 45
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/countVent": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Contar propiedades en venta",
+                "operationId": "45649fddc431522973140ee6f2c4dd55",
+                "responses": {
+                    "200": {
+                        "description": "Total de propiedades en venta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "propertiesForSale": {
+                                            "type": "integer",
+                                            "example": 70
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/generatePDF/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Generar PDF de una propiedad",
+                "operationId": "6527b0c1bc06a86bfc44e4a3250d5287",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la propiedad",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PDF generado correctamente (archivo descargable)",
+                        "content": {
+                            "application/pdf": {}
+                        }
+                    },
+                    "404": {
+                        "description": "Propiedad no encontrada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Propiedad no encontrada"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/sold/{id}": {
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Marcar propiedad como vendida",
+                "operationId": "5406db4bc3a748e7202c87d3d1be61a0",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la propiedad publicada",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Propiedad marcada como vendida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "La propiedad con ID 123 ha sido marcada como vendida."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Propiedad no encontrada o no publicada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No se encontró ninguna propiedad publicada con el ID 123."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/SoldToPublished/{id}": {
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Cambiar estado de 'vendida' a 'publicada'",
+                "operationId": "20fde3009516891d01f31c18803021fe",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la propiedad vendida",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Propiedad marcada como publicada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "La propiedad con ID 123 ha sido marcada como publicada."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Propiedad no encontrada o no vendida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No se encontró ninguna propiedad vendida con el ID 123."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/getSOLD": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener todas las propiedades vendidas",
+                "operationId": "7f9ecbabf9b00661fe04f9de2451c0bd",
+                "responses": {
+                    "200": {
+                        "description": "Lista de propiedades vendidas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "example": "vendida"
+                                                    },
+                                                    "images": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string",
+                                                            "format": "url"
+                                                        }
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/getSOLDTypeUser/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener propiedades vendidas asociadas a un usuario",
+                "operationId": "0d4d2b5e5dcc7a03a8a2f0596086820e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID del usuario",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de propiedades vendidas asociadas al usuario"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/rented/{id}": {
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Marcar propiedad como rentada",
+                "operationId": "18035baf2e16b1b1a7c1549189e593c6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la propiedad",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Propiedad marcada como rentada"
+                    },
+                    "404": {
+                        "description": "Propiedad no encontrada o no publicada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/RentedToPublished/{id}": {
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Cambiar propiedad de rentada a publicada",
+                "operationId": "21140f2abbb7b2fc6eb84dbd5ccd2194",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la propiedad",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Propiedad marcada como publicada"
+                    },
+                    "404": {
+                        "description": "Propiedad no encontrada o no rentada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/getRENTED": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener propiedades rentadas",
+                "operationId": "64697430612f400f9be4649c5f900ff1",
+                "responses": {
+                    "200": {
+                        "description": "Lista de propiedades rentadas"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/getRENTEDTypeUser/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener propiedades rentadas por usuario o asesor",
+                "operationId": "3849180c5eab45c3bc1d6cb804368e6d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID del usuario o asesor",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de propiedades rentadas asociadas al usuario"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/reportBooking": {
             "get": {
                 "tags": [
@@ -3540,16 +4670,16 @@
             "description": "Autenticación"
         },
         {
+            "name": "Propiedades",
+            "description": "Propiedades"
+        },
+        {
             "name": "Reportes de Reservas",
             "description": "Reportes de Reservas"
         },
         {
             "name": "Usuarios Inmobiliarios",
             "description": "Usuarios Inmobiliarios"
-        },
-        {
-            "name": "Propiedades",
-            "description": "Propiedades"
         },
         {
             "name": "Verificación de cuenta",
